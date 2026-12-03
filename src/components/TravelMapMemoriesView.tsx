@@ -9,6 +9,7 @@ import { MapContainer, TileLayer, Marker, CircleMarker, GeoJSON, useMap } from '
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import COUNTRIES_GEO from '../data/countriesGeo';
+import { WanderlustEqualEarthMap } from './WanderlustEqualEarthMap';
 import { landmarkArtFor } from '../utils/landmarkArt';
 import {
   MapPin,
@@ -1038,63 +1039,17 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
               : 'relative w-full h-[62vh] min-h-[26rem] z-0'
           }
         >
-          <MapContainer
-            key={isMapFullscreen ? 'map-fullscreen' : 'map-inline'}
-            center={[30, 15]}
-            zoom={2.2}
-            minZoom={2}
-            maxZoom={16}
-            worldCopyJump
-            zoomControl={false}
-            attributionControl={false}
-            className="w-full h-full"
-            style={{ background: 'transparent' }}
-          >
-            <TileLayer
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              maxZoom={19}
-            />
-            <ZoomWatcher onZoom={setMapZoom} />
-            <MapFlyer target={memoryFly} />
-
-            {/* Country colouring — Visited / Current / Dream countries filled on the world map */}
-            <GeoJSON
-              key={geoLayerKey || 'geo-base'}
-              data={COUNTRIES_GEO as any}
-              style={styleCountryFeature as any}
-            />
-
-            {/* Microstate colouring — tiny countries the boundary dataset
-                omits get a coloured dot at their own coordinates */}
-            <MicroDotLayer dots={microCountryDots} />
-
-            
-
-            {/* My memory journal CITY dots — dark halo ring + solid colour dot so cities
-                stand out clearly from the filled country shapes underneath */}
-            
-
-            {/* Water-droplet journal pins — the traveller's passport profile
-                pic pinned at each memory's location (memory photo as fallback).
-                Tap one to fly to its place on the timeline below. */}
-            {visibleMemoryDots.map(({ mem, pin }) => (
-                <Marker
-                  key={`drop-${mem.id}`}
-                  position={[pin.lat, pin.lng]}
-                  icon={memoryDotIcon(
-                    STATUS_STYLES[mem.status].dot,
-                    mem.status === 'Dream Next' || pin.approx
-                  )}
-                  eventHandlers={{ click: () => flyToMemory(mem) }}
-                />
-              ))}
-
-            
-
-
-            
-          </MapContainer>
+          <WanderlustEqualEarthMap
+            countries={COUNTRIES_GEO}
+            countryStyle={styleCountryFeature}
+            locations={visibleMemoryDots.map(({ mem, pin }) => ({
+              id: String(mem.id), lat: pin.lat, lng: pin.lng,
+              label: [mem.destination, mem.country].filter(Boolean).join(', '),
+              color: STATUS_STYLES[mem.status].dot,
+              onSelect: () => flyToMemory(mem)
+            }))}
+            microstates={microCountryDots}
+          />
 
           {/* Full-screen controls row — compact layer toggles floating on the map */}
           {isMapFullscreen && (

@@ -263,7 +263,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
   const websiteLabel = websiteUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
   const pageShellCls = (p: number) =>
-    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md min-h-[31rem] touch-pan-y select-none ${
+    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[36rem] sm:h-[38rem] touch-pan-y select-none ${
       p === 0
         ? 'wl-passport-cover bg-[#0c0a09] text-stone-100 shadow-xl'
         : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#0e0820] border border-stone-200 dark:border-violet-900/40 shadow-xl'
@@ -410,9 +410,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
                       >
                         <PassportStamp
                           country={homeStamp.country}
-                          year="HOME"
-                          cities={homeStamp.cities.length > 0 ? homeStamp.cities : ['home']}
-                          bottomText={getTranslation('immigrationCleared')}
+                          year=""
+                          cities={homeStamp.cities}
+                          bottomText="HOME"
                           className="w-full h-full"
                         />
                       </div>
@@ -423,7 +423,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 {/* Passport data strip */}
                 <div className="mt-7 pt-5 border-t border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-700 dark:text-stone-400">
                       Departure
                     </div>
                     <div className="mt-1 font-mono font-semibold text-stone-200 truncate">
@@ -431,19 +431,19 @@ export const PassportView: React.FC<PassportViewProps> = ({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-700 dark:text-stone-400">
                       Arrival
                     </div>
                     <div className="mt-1 font-mono font-semibold text-stone-200">World</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-700 dark:text-stone-400">
                       {getTranslation('passportSince')}
                     </div>
                     <div className="mt-1 font-mono font-semibold text-stone-200">{memberSince}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-500">ID</div>
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-stone-700 dark:text-stone-400">ID</div>
                     <div className="mt-1 font-mono font-semibold text-violet-300">
                       WL·{String(
                         currentUser.id.split('').reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 1000000, 7)
@@ -517,7 +517,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                     {getTranslation('passportEmpty')}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-5 sm:gap-8 py-3 sm:py-6">
+                  <div className="grid grid-cols-2 gap-4 sm:gap-6 py-3 sm:py-5">
                     {stampPages[p - 1].map((st, i) => (
                       <div key={`${st.country}-${st.year}`} className="flex items-center justify-center min-w-0">
                         <div

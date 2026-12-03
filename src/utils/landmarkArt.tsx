@@ -148,8 +148,8 @@ export const PassportStamp: React.FC<{ country: string; year: string; cities: st
         <div className="h-[36%] aspect-square rounded-full border-2 border-current/60 bg-white/80 shadow-sm flex items-center justify-center overflow-hidden" aria-hidden>
           <span className="text-[clamp(24px,3.3vw,43px)] leading-none">{flag}</span>
         </div>
-        <div className="max-w-full text-[clamp(8px,0.9vw,11px)] leading-tight font-semibold break-words" style={{fontFamily:'Georgia,serif'}}>{cityLine || (bottomText ? 'HOME' : 'VISITED')}</div>
-        <div className="text-[clamp(7px,0.85vw,11px)] font-black tracking-[0.13em] uppercase">{bottomText ? 'HOME · '+year : '✦ '+year+' ✦'}</div>
+        <div className="max-w-full text-[clamp(8px,0.9vw,11px)] leading-tight font-semibold break-words" style={{fontFamily:'Georgia,serif'}}>{cityLine || (bottomText ? '' : 'VISITED')}</div>
+        <div className="text-[clamp(7px,0.85vw,11px)] font-black tracking-[0.13em] uppercase">{bottomText ? 'HOME' : '✦ '+year+' ✦'}</div>
       </div>
     </div>
   );
