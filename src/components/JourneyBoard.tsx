@@ -1024,8 +1024,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     }`;
 
   return (
-    <div className="space-y-4 min-w-0 w-full max-w-none">
-      <div className="flex items-center justify-between gap-3 px-1 py-2">
+    <div className="wl-reference-itinerary space-y-4 min-w-0 w-full max-w-none">
+      <div className="wl-reference-itinerary-heading flex items-center justify-between gap-3 px-1 py-2">
         <h2 className="font-display font-bold text-lg text-slate-950 dark:text-white">Your itinerary</h2>
         <button type="button" onClick={() => setManageDaysOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950 px-3 py-2 text-xs font-bold text-blue-700 dark:text-blue-200 hover:bg-blue-100">
           <CalendarDays className="w-4 h-4" /> Manage days
@@ -1033,7 +1033,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
       </div>
 
       {/* Horizontal date tab bar — Overview + one pill per day (owns the map too) */}
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-thin">
+      <div className="wl-reference-daytabs flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-thin">
         <button type="button" onClick={() => setActiveDay(0)} className={pillCls(activeDay === 0)}>
           <RouteIcon className="w-3.5 h-3.5" />
           <span>{getTranslation('overview')}</span>
@@ -1062,13 +1062,13 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
       </div>
 
       {manageDaysOpen && (
-        <div className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white border border-blue-100 dark:border-slate-700">
+        <div className="wl-reference-sheet-backdrop fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="wl-reference-sheet w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white border border-blue-100 dark:border-slate-700">
             <div className="flex items-start justify-between gap-3 mb-5">
               <div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-300 mb-1">WANDERLUST · YOUR JOURNEY</div><h2 className="text-xl font-extrabold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Add or remove days from your journey.</p></div>
               <button type="button" aria-label="Close" onClick={() => setManageDaysOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5" /></button>
             </div>
-            <div className="space-y-2">
+            <div className="wl-reference-dayrows space-y-2">
               {itinerary.days.map((d,i) => (
                 <div key={d.dayNumber} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (draggedDay.current !== null) reorderDay(draggedDay.current, d.dayNumber); draggedDay.current = null; }} className="flex items-center gap-3 rounded-2xl border border-blue-100 dark:border-slate-700 bg-blue-50/50 dark:bg-slate-800 p-3">
                   <span draggable onDragStart={e => { draggedDay.current = d.dayNumber; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { draggedDay.current = null; }} role="button" tabIndex={0} aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder" className="cursor-grab active:cursor-grabbing touch-none text-slate-400 hover:text-blue-600"><GripVertical className="w-5 h-5" /></span>
@@ -1078,13 +1078,13 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addDay} className="w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white py-3 font-bold shadow-sm"><Plus className="w-5 h-5" /> Add day</button>
+            <button type="button" onClick={addDay} className="wl-reference-add-day w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white py-3 font-bold shadow-sm"><Plus className="w-5 h-5" /> Add day</button>
           </div>
         </div>
       )}
       {pendingDeleteDay !== null && (
         <div className="fixed inset-0 z-[2600] flex items-center justify-center bg-slate-950/60 p-4">
-          <div role="alertdialog" aria-modal="true" aria-label="Remove itinerary day" className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 text-slate-950 dark:text-white">
+          <div role="alertdialog" aria-modal="true" aria-label="Remove itinerary day" className="wl-reference-delete-dialog w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 text-slate-950 dark:text-white">
             <div className="mx-auto w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><Trash2 className="w-7 h-7" /></div>
             <div className="text-center"><h2 className="text-xl font-extrabold">Remove Day {pendingDeleteDay}?</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">This day contains saved activities, notes or photos. Choose what happens to them.</p></div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Move activities to another day</label>

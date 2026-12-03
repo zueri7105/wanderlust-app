@@ -656,3 +656,27 @@ html.dark .wl-timeline-line-dream {
 html:not(.dark) .wl-passport-cover { color: #17243b; }
 html:not(.dark) .wl-passport-cover .text-slate-400,
 html:not(.dark) .wl-passport-cover .text-stone-400 { color: #475569; }
+
+/* WanderLust approved day-management reference: visual treatment only. */
+.wl-reference-trip {position:relative; isolation:isolate; width:100%;}
+.wl-reference-trip::before {content:""; position:absolute; z-index:-1; pointer-events:none; inset:-24px -18px auto; height:390px; background:radial-gradient(ellipse 280px 140px at 89% 25%,rgba(139,190,240,.30),transparent 85%),radial-gradient(ellipse 250px 140px at 76% 40%,rgba(153,199,244,.30),transparent 85%);}
+.wl-reference-trip::after {content:""; position:absolute; z-index:-1; pointer-events:none; right:0; top:38px; width:min(45%,420px); height:175px; opacity:.33; background:#9dc8f1; clip-path:polygon(0 100%,16% 75%,33% 83%,55% 28%,67% 9%,78% 19%,100% 75%,100% 100%); border-radius:55% 55% 0 0;}
+.wl-reference-brand {position:absolute; top:0; left:50%; transform:translateX(-50%); color:#0755b8; font-family:"Brush Script MT","Segoe Script","Apple Chancery",cursive; font-size:clamp(23px,2.5vw,34px); font-style:italic; font-weight:600; white-space:nowrap; line-height:1.3; pointer-events:none;}
+.wl-reference-brand span {font-family:system-ui,sans-serif; font-size:.65em; display:inline-block; transform:rotate(-20deg);}
+.wl-reference-masthead {padding-top:3.2rem !important;}
+.wl-reference-tabs {background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; gap:10px !important;}
+.wl-reference-tabs>button {border-radius:999px !important; background:rgba(248,251,255,.90); border:1px solid rgba(191,214,237,.9); box-shadow:0 3px 9px rgba(38,84,139,.08);}
+.wl-reference-tabs>button.bg-blue-600 {background:#0877ef !important; border-color:#0877ef; color:white !important;}
+.wl-reference-itinerary {background:linear-gradient(145deg,rgba(233,243,255,.82),rgba(208,229,251,.72)); border-radius:30px; padding:clamp(12px,2.3vw,24px); box-shadow:0 5px 22px rgba(51,104,166,.045);}
+.wl-reference-itinerary-heading {padding:4px 2px 8px !important;}
+.wl-reference-itinerary-heading>button {background:rgba(255,255,255,.84) !important; border-color:#b9d0ed !important; border-radius:999px !important; color:#0755b8 !important;}
+.wl-reference-daytabs>button {border-radius:999px !important; box-shadow:0 2px 5px rgba(35,80,128,.08);}
+.wl-reference-sheet-backdrop {backdrop-filter:blur(4px);}
+.wl-reference-sheet {border-radius:30px !important; background:#fbfdff !important; box-shadow:0 22px 65px rgba(20,52,92,.22) !important;}
+.wl-reference-dayrows>div {background:#fff !important; border:1px solid #dce5ee !important; border-radius:18px !important; padding:13px !important;}
+.wl-reference-dayrows>div:has(:focus-visible) {outline:2px solid #2680f0;}
+.wl-reference-add-day {background:#d9eafe !important; color:#0755b8 !important; border-radius:18px !important; box-shadow:none !important;}
+.wl-reference-add-day:hover {background:#c7dfff !important;}
+.wl-reference-delete-dialog {background:#fff !important; box-shadow:0 22px 65px rgba(20,52,92,.25) !important;}
+@media(max-width:640px) {.wl-reference-brand {top:3px; font-size:24px;} .wl-reference-masthead {padding-top:3rem !important;} .wl-reference-trip::after {width:52%; height:125px; top:50px;} .wl-reference-sheet {border-radius:30px 30px 0 0 !important; padding-bottom:max(22px,env(safe-area-inset-bottom)) !important;} .wl-reference-tabs {gap:5px !important;} .wl-reference-tabs>button {padding-left:8px !important;padding-right:8px !important;}}
+@media(prefers-reduced-motion:reduce) {.wl-reference-trip * {scroll-behavior:auto !important;}}
