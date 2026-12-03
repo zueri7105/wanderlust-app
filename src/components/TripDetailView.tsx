@@ -157,10 +157,10 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
     <button
       type="button"
       onClick={() => setTab(key)}
-      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+      className={`flex-1 min-w-0 justify-center inline-flex items-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
         tab === key
           ? 'bg-blue-600 text-white shadow-sm'
-          : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 bg-blue-50/50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700'
+          : 'text-slate-600 dark:text-slate-200 hover:text-blue-700 hover:bg-white dark:hover:bg-slate-700 bg-transparent'
       }`}
     >
       <Icon className="w-3.5 h-3.5" />
@@ -169,13 +169,13 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
   );
 
   return (
-    <div className="space-y-5 max-w-[1600px] mx-auto">
+    <div className="space-y-3 sm:space-y-4 max-w-[1600px] mx-auto">
       {/* Masthead: back link + big destination + trip meta */}
-      <div className="space-y-4 rounded-3xl border border-blue-100 dark:border-slate-700 bg-gradient-to-br from-blue-50 via-white to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-6 shadow-sm">
+      <div className="space-y-3 sm:space-y-4 px-1 sm:px-2 py-2 sm:py-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 hover:scale-[1.03] transition-all cursor-pointer shadow-md"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:brightness-110 transition-all cursor-pointer shadow-md"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{getTranslation('backToTrips').replace('← ', '')}</span>
@@ -195,7 +195,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
               className="min-w-0 flex-1 max-w-xl rounded-xl border-2 border-blue-400 bg-white dark:bg-slate-900 px-3 py-2 font-display text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white" />
           ) : (
             <>
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
               <button type="button" aria-label="Rename trip" title="Rename trip" onClick={() => { setRenameDraft(itinerary.name || ''); setRenaming(true); }} className="shrink-0 rounded-xl p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-slate-800"><Pencil className="w-5 h-5" /></button>
             </>
           )}
@@ -247,9 +247,9 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         </div>
 
         {/* Page tabs: Trips (default) / Trip costs / Travel Guide */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-blue-100 dark:border-slate-700">
-          {tabPill('plan', getTranslation('navTrips'), RouteIcon)}
-          {tabPill('costs', getTranslation('tripCostsTitle'), Wallet)}
+        <div className="flex items-center gap-1 sm:gap-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-blue-100 dark:border-slate-700 p-1.5 shadow-sm max-w-2xl">
+          {tabPill('plan', 'Itinerary', RouteIcon)}
+          {tabPill('costs', 'Costs', Wallet)}
           {tabPill('guide', getTranslation('travelGuideTab'), BookOpen)}
         </div>
       </div>
