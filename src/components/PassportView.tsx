@@ -175,6 +175,14 @@ export const PassportView: React.FC<PassportViewProps> = ({
       );
     }, 0)
   );
+  // Summary uses existing trip records; no duplicate identity or first-journey fields.
+  const uniqueCities = new Set(
+    itineraries.flatMap(it => splitCities(it.destination).map(city => `${(it.country || '').trim().toLowerCase()}|${city.toLowerCase()}`))
+      .filter(Boolean)
+  );
+  const recordedPlaces = itineraries.reduce((total, it) => total + (it.days || []).reduce((n, day) => n + stopsForDay(day).length, 0), 0);
+  const recordedDays = itineraries.reduce((total, it) => total + (it.days || []).length, 0);
+  const countryCount = new Set(itineraries.map(it => (it.country || it.destination.split(',').pop() || '').trim().toLowerCase()).filter(Boolean)).size;
   const languages = currentUser.languages || [];
   const hobbies = currentUser.interests || [];
   // Year the traveller registered with WanderLust — persisted on first launch
@@ -442,6 +450,25 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         currentUser.id.split('').reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 1000000, 7)
                       ).padStart(6, '0')}
                     </div>
+                  </div>
+                </div>
+                {/* Use the formerly empty lower half of the original passport. */}
+                <div className="mt-8 sm:mt-12 mb-12 pt-5 border-t border-white/15">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-200/80 mb-4">Travel record</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-5">
+                    {([
+                      ['Countries', countryCount.toLocaleString()],
+                      ['Cities', uniqueCities.size.toLocaleString()],
+                      ['Places', recordedPlaces.toLocaleString()],
+                      ['Trips', itineraries.length.toLocaleString()],
+                      ['Recorded days', recordedDays.toLocaleString()],
+                      ['Distance', `${totalDistanceKm.toLocaleString()} km`]
+                    ] as const).map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <div className="text-[9px] uppercase tracking-[0.18em] text-stone-400">{label}</div>
+                        <div className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-white tabular-nums break-words">{value}</div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
