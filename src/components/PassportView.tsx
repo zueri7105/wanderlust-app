@@ -117,6 +117,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
       const cities = splitCities(it.destination);
       const existing = byCountry.get(key);
       if (existing) {
+        // The home stamp is profile-only. Never mutate its city list with
+        // itinerary destinations (this caused unrelated provinces/cities).
+        if (homeStamp && existing === homeStamp) return;
         cities.forEach((c) => {
           if (!existing.cities.some((x) => x.toLowerCase() === c.toLowerCase())) existing.cities.push(c);
         });
@@ -152,7 +155,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
       setFlip(null);
       setTargetPage(null);
       flipTimer.current = null;
-    }, 380);
+    }, 240);
   };
   useEffect(() => () => {
     if (flipTimer.current !== null) window.clearTimeout(flipTimer.current);
@@ -551,23 +554,11 @@ export const PassportView: React.FC<PassportViewProps> = ({
         <div className="wl-spine absolute inset-y-3 left-0 w-2.5 rounded-l-[2rem] bg-gradient-to-b from-violet-950 via-stone-950 to-violet-950 dark:from-black dark:via-violet-950 dark:to-black z-20" aria-hidden>
           <div className="absolute inset-y-4 left-1/2 -translate-x-1/2 border-l-2 border-dotted border-violet-300/40" />
         </div>
-        {flip === null || targetPage === null ? (
-          <BookPage p={page} />
-        ) : flip === 'next' ? (
-          <>
-            {/* the next page sits perfectly still underneath */}
-            <BookPage p={targetPage} />
-            {/* the page you were on turns away over the spine, book-style */}
-            <BookPage p={page} swing="next" />
-          </>
-        ) : (
-          <>
-            {/* turning back: the current page STAYS PUT — the previous page
-                swings back in over the spine from the left, like a real book */}
-            <BookPage p={page} />
-            <BookPage p={targetPage} swing="in" />
-          </>
-        )}
+        {/* A single page is mounted at a time. Prevents the two page layers
+            leaking into one another during a 3D turn on Chromium/Windows. */}
+        <div className={flip ? 'wl-page-transition' : ''}>
+          <BookPage p={flip !== null && targetPage !== null ? targetPage : page} />
+        </div>
         </div>
 
         {/* page-turn controls — clear air below the book so the buttons never

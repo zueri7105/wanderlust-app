@@ -649,3 +649,10 @@ html.dark .wl-timeline-line-dream {
   100% { transform: scale(1.35) rotate(12deg); opacity: 0; }
 }
 .wl-burst { animation: wl-burst 1.7s ease-out forwards; }
+
+/* Passport: one visible page during transitions; no ghosted stamp layer. */
+.wl-page-transition { animation: wlPageFadeIn .24s ease-out both; }
+@keyframes wlPageFadeIn { from { opacity: .55; transform: translateX(7px); } to { opacity: 1; transform: translateX(0); } }
+html:not(.dark) .wl-passport-cover { color: #17243b; }
+html:not(.dark) .wl-passport-cover .text-slate-400,
+html:not(.dark) .wl-passport-cover .text-stone-400 { color: #475569; }
