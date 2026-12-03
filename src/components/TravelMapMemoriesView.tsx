@@ -1075,16 +1075,6 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
             </div>
           )}
 
-          {/* Zoom hint / level pill */}
-          <div className="absolute top-3 left-3 z-[500] pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900/70 text-white text-[10px] font-bold backdrop-blur shadow-md">
-              <LocateFixed className="w-3 h-3 text-emerald-300" />
-              {mapZoom > 3
-                ? `Zoom ${mapZoom.toFixed(1)}×`
-                : 'Scroll / pinch to zoom · drag to explore'}
-            </span>
-          </div>
-
           {/* Full-screen toggle */}
           {/* Pinpoint layers — expand to choose what shows on the map */}
           <div className="absolute top-3 right-12 z-[600]">
