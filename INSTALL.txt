@@ -1,0 +1,1 @@
+On passport-map-redesign, copy src into your repository. Run npm run build, commit, push. OpenStreetMap standard public tiles are for testing; comply with attribution and tile usage policy. The map translation toggle no longer changes tile style.

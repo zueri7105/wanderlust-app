@@ -1031,7 +1031,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
 
       {/* Map Card — wraps inline; in full-screen mode the map overlays escape the card */}
       <div className={isMapFullscreen ? 'contents' : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl overflow-hidden shadow-sm'}>
-        {/* Interactive real world map (OpenStreetMap/CARTO tiles — zoom & pan native) */}
+        {/* Interactive real world map (OpenStreetMap tiles — zoom & pan native) */}
         <div
           className={
             isMapFullscreen

@@ -234,6 +234,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
         </button>
       </div>
 
+      {/* Shared search/filter visual system with Stories & Tips. */}
       <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs space-y-3">
         <label className="relative block">
           <span className="sr-only">Search activities</span>
@@ -242,45 +243,26 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
             placeholder="Search activities, destinations, experiences..."
             className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-lg bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900" />
         </label>
-      </div>
-
-      {/* Filter Tabs & Free Activity Filter Switch */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
           {CATEGORIES.map((cat, idx) => (
             <React.Fragment key={cat}>
               {idx === 1 && (
-                /* Hidden tab — pinned right behind "All Categories" so it's always easy to find */
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('Hidden')}
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                    selectedCategory === 'Hidden'
-                      ? 'bg-gradient-to-r from-stone-600 to-stone-800 text-white font-semibold shadow-xs'
-                      : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-300'
-                  }`}
-                  title="Activities you hid from your feed"
-                >
-                  <EyeOff className="w-3 h-3" />
-                  <span>Hidden</span>
+                <button type="button" onClick={() => setSelectedCategory('Hidden')}
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer font-medium inline-flex items-center gap-1.5 ${selectedCategory === 'Hidden' ? 'bg-gradient-to-r from-stone-600 to-stone-800 text-white font-semibold shadow-xs' : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 hover:bg-stone-200'}`}>
+                  <EyeOff className="w-3 h-3" /><span>Hidden</span>
                   <span className="font-mono text-[10px] opacity-80">({hiddenActivities.length})</span>
                 </button>
               )}
-              <button
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 font-semibold shadow-xs'
-                    : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                }`}
-              >
+              <button onClick={() => setSelectedCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer font-medium ${selectedCategory === cat ? 'bg-stone-900 dark:bg-stone-100 dark:text-stone-900 text-white font-semibold shadow-xs' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200'}`}>
                 {cat}
               </button>
             </React.Fragment>
           ))}
         </div>
-
-        {/* Free Activities Filter Toggle as requested */}
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-3 text-xs">
+      {/* Free Activities Filter Toggle as requested */}
         <button
           type="button"
           onClick={() => setFreeOnlyFilter(!freeOnlyFilter)}
