@@ -586,6 +586,34 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   const [coverZoom, setCoverZoom] = useState(1);
   const [coverX, setCoverX] = useState(50);
   const [coverY, setCoverY] = useState(50);
+  const cropPointers = useRef(new Map<number, {x:number;y:number}>());
+  const cropGesture = useRef<{x:number;y:number;distance:number;zoom:number;cx:number;cy:number}|null>(null);
+  const cropAreaRef = useRef<HTMLDivElement>(null);
+  const clampCrop = (value:number) => Math.max(0, Math.min(100, value));
+  const pointerDownCrop = (e:React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    cropPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const pts=[...cropPointers.current.values()];
+    cropGesture.current={x:pts.reduce((a,p)=>a+p.x,0)/pts.length,y:pts.reduce((a,p)=>a+p.y,0)/pts.length,
+      distance:pts.length>1?Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y):0,zoom:coverZoom,cx:coverX,cy:coverY};
+  };
+  const pointerMoveCrop = (e:React.PointerEvent<HTMLDivElement>) => {
+    if(!cropPointers.current.has(e.pointerId)) return;
+    cropPointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const pts=[...cropPointers.current.values()], g=cropGesture.current, rect=cropAreaRef.current?.getBoundingClientRect();
+    if(!g||!rect) return;
+    const x=pts.reduce((a,p)=>a+p.x,0)/pts.length,y=pts.reduce((a,p)=>a+p.y,0)/pts.length;
+    const distance=pts.length>1?Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y):0;
+    if(pts.length>1&&g.distance>0) setCoverZoom(Math.max(1,Math.min(4,g.zoom*distance/g.distance)));
+    setCoverX(clampCrop(g.cx+(x-g.x)/Math.max(rect.width,1)*100));
+    setCoverY(clampCrop(g.cy+(y-g.y)/Math.max(rect.height,1)*100));
+  };
+  const pointerUpCrop = (e:React.PointerEvent<HTMLDivElement>) => {
+    cropPointers.current.delete(e.pointerId);
+    const pts=[...cropPointers.current.values()];
+    cropGesture.current=pts.length?{x:pts[0].x,y:pts[0].y,distance:0,zoom:coverZoom,cx:coverX,cy:coverY}:null;
+  };
+
   const saveCroppedCover = async () => {
     if (!coverDraft) return;
     const image = new Image(); image.src = coverDraft;
@@ -993,12 +1021,15 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             <h3 className="font-bold text-sm text-stone-900 dark:text-white">Trip cover photo</h3>
             {cover && !coverDraft && <div className="relative rounded-xl overflow-hidden aspect-video"><img src={cover} alt="Saved trip cover" className="w-full h-full object-cover" /></div>}
             {coverDraft && <>
-              <div className="aspect-video relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800" aria-label="Cover crop preview">
-                <img src={coverDraft} alt="Crop preview" className="absolute w-full h-full object-cover" style={{transform:`scale(${coverZoom})`,objectPosition:`${coverX}% ${coverY}%`,transformOrigin:`${coverX}% ${coverY}%`}} />
+              <div ref={cropAreaRef} className="aspect-video relative overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800 cursor-grab active:cursor-grabbing select-none"
+                style={{touchAction:'none'}} aria-label="Cover crop preview: drag to reposition, pinch to zoom"
+                onPointerDown={pointerDownCrop} onPointerMove={pointerMoveCrop} onPointerUp={pointerUpCrop} onPointerCancel={pointerUpCrop}
+                onWheel={e=>{e.preventDefault();setCoverZoom(z=>Math.max(1,Math.min(4,z+(e.deltaY<0?0.1:-0.1))))}}>
+                <img src={coverDraft} alt="Crop preview" draggable={false} className="absolute w-full h-full object-cover pointer-events-none"
+                  style={{transform:`scale(${coverZoom})`,objectPosition:`${coverX}% ${coverY}%`,transformOrigin:`${coverX}% ${coverY}%`}} />
+                <div className="absolute inset-0 border-2 border-white/80 pointer-events-none rounded-xl" />
               </div>
-              <label className="block text-xs font-semibold">Zoom <input aria-label="Cover zoom" className="w-full accent-blue-600" type="range" min="1" max="3" step="0.05" value={coverZoom} onChange={e=>setCoverZoom(Number(e.target.value))}/></label>
-              <label className="block text-xs font-semibold">Horizontal position <input aria-label="Horizontal crop position" className="w-full accent-blue-600" type="range" min="0" max="100" value={coverX} onChange={e=>setCoverX(Number(e.target.value))}/></label>
-              <label className="block text-xs font-semibold">Vertical position <input aria-label="Vertical crop position" className="w-full accent-blue-600" type="range" min="0" max="100" value={coverY} onChange={e=>setCoverY(Number(e.target.value))}/></label>
+              <p className="text-xs text-stone-600 dark:text-stone-300">Drag to reposition · Pinch with two fingers to zoom · Mouse wheel on desktop</p>
               <div className="flex gap-2"><button type="button" className="rounded-xl px-4 py-2 bg-blue-600 text-white text-xs font-bold" onClick={()=>void saveCroppedCover()}>Save cover</button><button type="button" className="rounded-xl px-4 py-2 border text-xs" onClick={()=>setCoverDraft(null)}>Cancel</button></div>
             </>}
             <div className="flex flex-wrap gap-2">
@@ -1008,8 +1039,14 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             <input ref={coverFileRef} type="file" accept="image/*" className="hidden" onChange={e=>{void pickCover(e.target.files);e.target.value='';}} />
           </section>}
 
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Trip essentials</h3>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{itinerary.days.length} days · {totalStops} stops</span>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {/* Checklist — add your own, tap to strike through when done */}
-          <div className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4 shadow-sm h-full">
             <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
               {getTranslation('checklistNotes')}
             </div>
@@ -1091,9 +1128,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           </div>
 
           {/* Trip notebook — no edit button: tap the box and write */}
-          <div className="rounded-2xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
-              <NotebookPen className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3 shadow-sm h-full">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
+              <NotebookPen className="w-4 h-4 text-violet-600 dark:text-violet-300" />
               <span>{getTranslation('myNotes')}</span>
             </div>
             <textarea
@@ -1107,10 +1144,14 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
               }}
               placeholder={getTranslation('jdNotePh')}
               rows={Math.max(2, (noteDraft ?? itinerary.notes ?? '').split('\n').length)}
-              className="w-full bg-transparent text-xs text-amber-900 dark:text-amber-200 placeholder:text-amber-700/50 dark:placeholder:text-amber-300/40 leading-relaxed resize-none focus:outline-none"
+              className="w-full bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 leading-relaxed resize-none focus:outline-none"
             />
           </div>
 
+            </div>
+          </section>
+
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">Your itinerary</h3>
           {/* Day summary chips — tap to jump into that day */}
           <div className="grid gap-2 sm:grid-cols-2">
             {itinerary.days.map((d, i) => {
