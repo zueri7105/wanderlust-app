@@ -679,7 +679,7 @@ function WanderLustApp() {
   ).length;
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 transition-colors md:pl-[76px]">
+    <div className="wl-global-shell min-h-screen flex flex-col text-slate-900 dark:text-slate-100 transition-colors md:pl-[76px]">
       {/* Navigation */}
       <Navigation
         activeTab={activeTab}
@@ -697,8 +697,16 @@ function WanderLustApp() {
         currentUser={currentUser}
       />
 
+      {/* Shared WanderLust brand — the trip detail screen already has its own masthead. */}
+      {!(activeTab === 'itinerary' && detailTripId) && (
+        <div className="wl-global-brand-wrap" aria-label="WanderLust">
+          <span className="wl-global-brand-name">WanderLust</span>
+          <svg className="wl-global-brand-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </div>
+      )}
+
       {/* Main Content Viewport */}
-      <main className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-28 md:pb-10 ${activeTab === 'itinerary' && detailTripId ? 'max-w-none' : 'max-w-6xl'}`}>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-28 md:pb-10">
         {activeTab === 'itinerary' &&
           (() => {
             const detailTrip = detailTripId

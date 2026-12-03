@@ -680,3 +680,29 @@ html:not(.dark) .wl-passport-cover .text-stone-400 { color: #475569; }
 .wl-reference-delete-dialog {background:#fff !important; box-shadow:0 22px 65px rgba(20,52,92,.25) !important;}
 @media(max-width:640px) {.wl-reference-brand {top:3px; font-size:24px;} .wl-reference-masthead {padding-top:3rem !important;} .wl-reference-trip::after {width:52%; height:125px; top:50px;} .wl-reference-sheet {border-radius:30px 30px 0 0 !important; padding-bottom:max(22px,env(safe-area-inset-bottom)) !important;} .wl-reference-tabs {gap:5px !important;} .wl-reference-tabs>button {padding-left:8px !important;padding-right:8px !important;}}
 @media(prefers-reduced-motion:reduce) {.wl-reference-trip * {scroll-behavior:auto !important;}}
+
+/* Global WanderLust identity: restrained mountain skyline behind all pages. */
+.wl-global-shell { position:relative; isolation:isolate; }
+.wl-global-shell::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  top:0; left:0; right:0; height:clamp(250px,38vw,480px);
+  background:
+    radial-gradient(ellipse 42% 32% at 80% 8%,rgba(155,202,246,.32),transparent 95%),
+    linear-gradient(180deg,rgba(215,234,253,.18),transparent);
+}
+.wl-global-shell::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  top:52px; right:0; width:min(48vw,620px); height:clamp(120px,19vw,270px);
+  background:linear-gradient(145deg,rgba(144,193,239,.23),rgba(172,212,247,.11));
+  clip-path:polygon(0 100%,12% 79%,25% 86%,43% 47%,56% 14%,67% 29%,80% 8%,100% 73%,100% 100%);
+}
+.wl-global-brand-wrap { display:flex; align-items:center; justify-content:center; gap:5px; padding:15px 16px 0; color:#0755b8; position:relative; z-index:1; }
+.wl-global-brand-name { font-family:"Brush Script MT","Segoe Script","Apple Chancery",cursive; font-size:clamp(26px,2.7vw,36px); font-weight:600; font-style:italic; line-height:1.25; }
+.wl-global-brand-plane { width:25px; height:25px; transform:translateY(-4px) rotate(-10deg); }
+html.dark .wl-global-brand-wrap {color:#a8ccff;}
+html.dark .wl-global-shell::after {background:linear-gradient(145deg,rgba(66,101,165,.19),rgba(44,71,128,.10));}
+@media(max-width:640px) {
+ .wl-global-shell::after {width:65vw; height:155px; top:45px; opacity:.75;}
+ .wl-global-brand-wrap {padding-top:12px;}
+ .wl-global-brand-name {font-size:28px;}
+}

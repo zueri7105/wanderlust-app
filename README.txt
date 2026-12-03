@@ -1,1 +1,1 @@
-Apply these three files to matching paths in your existing WanderLust source. This is a visual styling patch; existing map and date information logic are retained. Test before merging.
+WanderLust global branding patch. Copy src/App.tsx and src/index.css into your existing project src folder. Based on uploaded 20261203-125008 source and previously approved reference CSS. Existing trip-detail masthead is not duplicated. Run npm run build and test pages in light/dark mode before merging.
