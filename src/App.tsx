@@ -772,6 +772,7 @@ function WanderLustApp() {
               soloExpenses={soloExpenses}
               sharedExpenses={sharedExpenses}
               onUpdateProfile={handleUpdateProfile}
+              onOpenSettings={() => setActiveTab('settings')}
             />
             <MyProfileView
               embedded

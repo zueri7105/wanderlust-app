@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Edit3,
   Camera,
+  Settings,
   X
 } from 'lucide-react';
 import { SoloTraveler, TravelItinerary, SoloPersonalExpense, ExpenseItem } from '../types/travel';
@@ -26,6 +27,7 @@ interface PassportViewProps {
   soloExpenses: SoloPersonalExpense[];
   sharedExpenses: ExpenseItem[];
   onUpdateProfile?: (updated: Partial<SoloTraveler>) => void;
+  onOpenSettings?: () => void;
 }
 
 // Stamp-ink colours cycle so neighbouring stamps never share an ink
@@ -91,7 +93,8 @@ const stampScatter = (pageIdx: number): { left: string; top: string }[] => {
 export const PassportView: React.FC<PassportViewProps> = ({
   currentUser,
   itineraries,
-  onUpdateProfile
+  onUpdateProfile,
+  onOpenSettings
 }) => {
   // ── Stamps derived from real trips: one per country, earliest visit wins ──
   const splitCities = (dest: string): string[] =>
@@ -266,7 +269,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
   const websiteLabel = websiteUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
   const pageShellCls = (p: number) =>
-    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[36rem] sm:h-[38rem] touch-pan-y select-none ${
+    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[52rem] sm:h-[38rem] touch-pan-y select-none ${
       p === 0
         ? 'wl-passport-cover bg-[#faf9f5] text-slate-900 dark:bg-[#0c0a09] dark:text-stone-100 shadow-xl'
         : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#0e0820] border border-stone-200 dark:border-violet-900/40 shadow-xl'
@@ -611,6 +614,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
               {getTranslation('aboutTitle')}
             </span>
           </div>
+          <div className="flex items-center gap-2">
           {onUpdateProfile && (
             <button
               type="button"
@@ -621,6 +625,12 @@ export const PassportView: React.FC<PassportViewProps> = ({
               {getTranslation('editProfileBtn')}
             </button>
           )}
+          {onOpenSettings && (
+            <button type="button" onClick={onOpenSettings} title={getTranslation('settingsTitle')} aria-label={getTranslation('settingsTitle')} className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-violet-300/50 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
+          </div>
         </div>
         <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed max-w-3xl">
           {currentUser.bio}
