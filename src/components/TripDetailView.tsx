@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CalendarDays, MapPin, Wallet, Route as RouteIcon, BookOpen } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Wallet, Route as RouteIcon, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   TravelItinerary,
   SoloTraveler,
@@ -66,13 +66,28 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
   const [editingDates, setEditingDates] = useState(false);
   const [dateStartDraft, setDateStartDraft] = useState(itinerary.startDate);
   const [dateEndDraft, setDateEndDraft] = useState(itinerary.endDate);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(`${itinerary.startDate}T12:00:00`));
+  const [rangeStep, setRangeStep] = useState<0 | 1 | 2>(0);
+  const chooseDate = (date: string) => {
+    if (rangeStep !== 1) { setDateStartDraft(date); setDateEndDraft(''); setRangeStep(1); }
+    else { setDateStartDraft(date < dateStartDraft ? date : dateStartDraft); setDateEndDraft(date < dateStartDraft ? dateStartDraft : date); setRangeStep(2); }
+  };
+  const shortDate = (date: string) => date ? `${date.slice(5, 7)}/${date.slice(8, 10)}` : 'Select';
   const commitDates = () => {
     const s = dateStartDraft || itinerary.startDate;
     let e = dateEndDraft || itinerary.endDate;
     if (e < s) e = s;
     setEditingDates(false);
     if (s === itinerary.startDate && e === itinerary.endDate) return;
-    onUpdateItinerary({ ...itinerary, startDate: s, endDate: e });
+    const count = Math.round((new Date(`${e}T12:00:00`).getTime() - new Date(`${s}T12:00:00`).getTime()) / 86400000) + 1;
+    if (count < itinerary.days.length && !window.confirm(`This range has ${count} days. Remove the last ${itinerary.days.length - count} itinerary day(s)?`)) return;
+    const days = Array.from({ length: count }, (_, i) => {
+      const dayDate = new Date(`${s}T12:00:00`);
+      dayDate.setDate(dayDate.getDate() + i);
+      const date = `${dayDate.getFullYear()}-${String(dayDate.getMonth() + 1).padStart(2, '0')}-${String(dayDate.getDate()).padStart(2, '0')}`;
+      return { ...(itinerary.days[i] || { dayNumber: i + 1, title: `Day ${i + 1}`, morningActivity: '', afternoonActivity: '', eveningActivity: '' }), dayNumber: i + 1, date };
+    });
+    onUpdateItinerary({ ...itinerary, startDate: s, endDate: e, days });
   };
   const applyDestination = async (raw: string) => {
     const dest = raw.trim();
@@ -216,57 +231,38 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         )}
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {editingDates ? (
-            <span className="inline-flex flex-wrap items-center gap-1.5 px-2 py-1.5 rounded-full bg-white dark:bg-stone-900 border-2 border-violet-300 dark:border-violet-700 font-semibold text-stone-700 dark:text-stone-200 shadow-sm">
-              <CalendarDays className="w-3.5 h-3.5 text-violet-400 shrink-0 ml-1" />
-              <input
-                type="date"
-                autoFocus
-                value={dateStartDraft}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setDateStartDraft(v);
-                  // keep the window valid: end follows if it would invert
-                  if (v && dateEndDraft < v) setDateEndDraft(v);
-                }}
-                className="bg-transparent font-mono tabular-nums text-xs focus:outline-none [color-scheme:light] dark:[color-scheme:dark]"
-              />
-              <span className="text-stone-400">–</span>
-              <input
-                type="date"
-                value={dateEndDraft}
-                min={dateStartDraft}
-                onChange={(e) => setDateEndDraft(e.target.value)}
-                onKeyDown={(ev) => {
-                  if (ev.key === 'Enter') commitDates();
-                  if (ev.key === 'Escape') setEditingDates(false);
-                }}
-                className="bg-transparent font-mono tabular-nums text-xs focus:outline-none [color-scheme:light] dark:[color-scheme:dark]"
-              />
-              <button
-                type="button"
-                onClick={commitDates}
-                className="px-2.5 py-1 rounded-full bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 text-[10px] font-bold hover:scale-105 transition-transform cursor-pointer"
-              >
-                ✓
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setDateStartDraft(itinerary.startDate);
-                setDateEndDraft(itinerary.endDate);
-                setEditingDates(true);
-              }}
-              title={`${getTranslation('tapToRename')}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 font-semibold text-stone-700 dark:text-stone-200 hover:border-violet-300 dark:hover:border-violet-700 transition-colors cursor-pointer"
-            >
-              <CalendarDays className="w-3.5 h-3.5 text-stone-400" />
-              <span className="font-mono tabular-nums">{itinerary.startDate} – {itinerary.endDate}</span>
-              <span className="text-[9px] font-bold uppercase tracking-wider text-violet-500 dark:text-violet-400">✎</span>
+          <div className="relative">
+            <button type="button" onClick={() => { setDateStartDraft(itinerary.startDate); setDateEndDraft(itinerary.endDate); setRangeStep(0); setCalendarMonth(new Date(`${itinerary.startDate}T12:00:00`)); setEditingDates(v => !v); }}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 font-semibold text-stone-800 dark:text-stone-100 shadow-sm hover:border-violet-400">
+              <CalendarDays className="w-4 h-4 text-violet-500" />
+              <span className="tabular-nums">{shortDate(itinerary.startDate)} – {shortDate(itinerary.endDate)}</span>
             </button>
-          )}
+            {editingDates && <div className="absolute z-[1200] top-full left-0 mt-2 w-[min(340px,calc(100vw-40px))] rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-2xl p-3 sm:p-4 text-stone-900 dark:text-white">
+              <div className="flex items-center justify-between mb-3">
+                <button type="button" aria-label="Previous month" className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800" onClick={() => setCalendarMonth(d => new Date(d.getFullYear(), d.getMonth()-1, 1))}><ChevronLeft className="w-5 h-5" /></button>
+                <strong className="text-sm">{calendarMonth.toLocaleDateString('en-US', {month:'long',year:'numeric'})}</strong>
+                <button type="button" aria-label="Next month" className="p-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800" onClick={() => setCalendarMonth(d => new Date(d.getFullYear(), d.getMonth()+1, 1))}><ChevronRight className="w-5 h-5" /></button>
+              </div>
+              <p className="text-xs text-center text-stone-500 dark:text-stone-400 mb-3">{rangeStep === 0 ? 'Select start date' : rangeStep === 1 ? 'Select end date' : 'Review selected trip dates'}</p>
+              <div className="grid grid-cols-7 gap-0.5 text-center">
+                {['S','M','T','W','T','F','S'].map((d,i) => <span key={i} className="text-[11px] text-stone-500 py-1">{d}</span>)}
+                {Array.from({length:new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1).getDay()},(_,i) => <span key={`pad-${i}`} />)}
+                {Array.from({length:new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate()},(_,i) => {
+                  const n=i+1; const date=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,'0')}-${String(n).padStart(2,'0')}`;
+                  const edge=date===dateStartDraft || date===dateEndDraft;
+                  const middle=!!dateEndDraft && date>dateStartDraft && date<dateEndDraft;
+                  return <button key={date} type="button" onClick={() => chooseDate(date)} className={`h-10 rounded-lg text-sm font-semibold tabular-nums ${edge?'bg-blue-600 text-white':middle?'bg-blue-100 dark:bg-blue-900/50 text-blue-900 dark:text-blue-100':'hover:bg-stone-100 dark:hover:bg-stone-800'}`}>{n}</button>;
+                })}
+              </div>
+              <div className="flex items-center justify-between gap-2 mt-4 border-t border-stone-200 dark:border-stone-700 pt-3">
+                <span className="text-xs font-semibold tabular-nums">{shortDate(dateStartDraft)} – {shortDate(dateEndDraft)}</span>
+                <div className="flex gap-2">
+                  <button type="button" className="px-3 py-2 rounded-lg text-xs border border-stone-200 dark:border-stone-700" onClick={() => setEditingDates(false)}>Cancel</button>
+                  <button type="button" disabled={!dateStartDraft || !dateEndDraft} className="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white disabled:opacity-40" onClick={commitDates}>Save dates</button>
+                </div>
+              </div>
+            </div>}
+          </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 font-semibold text-stone-700 dark:text-stone-200">
             <MapPin className="w-3.5 h-3.5 text-stone-400" />
             {itinerary.days.length} days · {placesCount} places
