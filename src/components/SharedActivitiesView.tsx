@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TravelActivity, SoloTraveler, ChatMessage } from '../types/travel';
-import { Users, Clock, MapPin, Plus, MessageSquare, CheckCircle, Sparkles, Check, XCircle, Lock, Send, Trash2, EyeOff, Eye, CalendarDays, ArrowRight, X, Globe2, ChevronRight } from 'lucide-react';
+import { Users, Clock, MapPin, Plus, MessageSquare, CheckCircle, Sparkles, Check, XCircle, Lock, Send, Trash2, EyeOff, Eye, CalendarDays, ArrowRight, X, Search, Globe2, ChevronRight } from 'lucide-react';
 import { getTranslation } from '../utils/i18n';
 import { WORLD_CURRENCIES } from '../data/currencies';
 
@@ -215,9 +215,9 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200/80 dark:border-stone-800">
         <div>
-          <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50 tracking-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             {getTranslation('activitiesTitle')}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
@@ -234,12 +234,15 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
         </button>
       </div>
 
-      <label className="relative block">
-        <span className="sr-only">Search activities</span>
-        <input type="search" value={activitySearch} onChange={e => setActivitySearch(e.target.value)}
-          placeholder="Search activities, destinations, experiences..."
-          className="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-violet-400" />
-      </label>
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs space-y-3">
+        <label className="relative block">
+          <span className="sr-only">Search activities</span>
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input type="search" value={activitySearch} onChange={e => setActivitySearch(e.target.value)}
+            placeholder="Search activities, destinations, experiences..."
+            className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-lg bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900" />
+        </label>
+      </div>
 
       {/* Filter Tabs & Free Activity Filter Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">

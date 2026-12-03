@@ -118,7 +118,10 @@ export const PassportView: React.FC<PassportViewProps> = ({
       if (!country) return;
       const key = country.toLowerCase();
       const rawCities = (it.cities || []).map(c => String(c).trim()).filter(Boolean);
-      const cities = (rawCities.length ? rawCities : splitCities(it.destination))
+      // A destination such as 'Dubrovnik, Croatia' is a valid city source
+      // even when the optional cities array was not populated.
+      const destinationCity = (it.destination || '').split(',')[0].trim();
+      const cities = (rawCities.length ? rawCities : (destinationCity && destinationCity.toLowerCase() !== country.toLowerCase() ? [destinationCity] : []))
         .filter(c => c.toLowerCase() !== country.toLowerCase());
       const existing = byCountry.get(key);
       if (existing) {

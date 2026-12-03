@@ -822,7 +822,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+        <div className="space-y-6">
           {sortedItineraries.map((itinerary, cardIdx) => {
             const isExpanded = !!expandedIds[itinerary.id];
             // The traveller's own name for the trip — unnamed trips read "Untitled trip".
@@ -852,7 +852,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               ) : (
               <SwipeableTripCard onDelete={() => onDeleteItinerary?.(itinerary.id)}>
               <div
-                className="relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-0.5 overflow-hidden transition-all duration-200"
+                className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md overflow-hidden transition-all"
               >
                 {/* Departure-day celebration: one-off plane flyover + fireworks */}
                 {celebrating[itinerary.id] && (
@@ -923,23 +923,23 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                   )}
 
                   <div className="relative">
-                    {/* Compact status pill aligned with the trip header. */}
-                    <div className={`inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 ${
+                    {/* Row 1: the countdown box sits alone — bigger, single row */}
+                    <div className={`flex w-fit items-center gap-2 px-3 py-1.5 rounded-xl shrink-0 shadow-xs ${
                       cover
                         ? 'bg-white/15 backdrop-blur-sm text-white border border-white/20'
                         : 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950'
                     }`}>
                       {cd.kind === 'today' || cd.kind === 'now' ? (
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles className="w-5 h-5" />
                       ) : cd.kind === 'past' ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 opacity-90" />
+                        <CheckCircle2 className="w-5 h-5 opacity-90" />
                       ) : (
-                        <Clock className="w-3.5 h-3.5 opacity-90" />
+                        <Clock className="w-5 h-5 opacity-90" />
                       )}
                       <span className="whitespace-nowrap leading-none">
                         {cdUnit ? (
                           <>
-                            <span className="font-display text-sm font-bold tabular-nums leading-none">
+                            <span className="font-display text-base font-extrabold tabular-nums leading-none">
                               {cdUnit.n}
                             </span>{' '}
                             <span className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
@@ -955,10 +955,10 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     </div>
 
                     {/* Rows below: title + visa, date, location, notes, multi-city — each its own line */}
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-2 space-y-1">
                       {/* Trip name + visa chip row */}
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <h3 className={`font-display font-bold text-xl tracking-tight ${cover ? 'text-white' : 'text-slate-950 dark:text-slate-50'}`}>
+                        <h3 className={`font-display font-bold text-lg ${cover ? 'text-white' : 'text-slate-950 dark:text-slate-50'}`}>
                           {cardName}
                         </h3>
                         {/* Visa chip — passport × destination specific, from official sources */}
@@ -1005,9 +1005,9 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                       </div>
 
                       {/* Date row — calendar symbol + days/nights worked out from the dates */}
-                      <div className={`flex flex-wrap items-center gap-1.5 text-xs font-medium ${cover ? 'text-white/90' : 'text-slate-600 dark:text-slate-400'}`}>
+                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${cover ? 'text-white/90' : 'text-slate-600 dark:text-slate-400'}`}>
                         <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-                        <span className="tabular-nums">{itinerary.startDate} – {itinerary.endDate}</span>
+                        <span className="font-mono tabular-nums">{itinerary.startDate} – {itinerary.endDate}</span>
                         <span className={cover ? 'text-white/70' : 'text-slate-400 dark:text-slate-500'}>
                           ({tv('stayNights', { d: dur.days, n: dur.nights })})
                         </span>
@@ -1015,7 +1015,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
 
                       {/* Location row — country · countdown to the travel date · planned places */}
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className={`inline-flex items-center gap-1 font-medium px-2.5 py-1 rounded-lg border ${
+                        <span className={`inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded border ${
                           cover
                             ? 'text-white bg-white/15 border-white/25'
                             : 'text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
