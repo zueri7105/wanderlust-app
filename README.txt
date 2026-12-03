@@ -1,11 +1,6 @@
-WanderLust PR #2 targeted patch
+WanderLust Trip Map preview fix
 
-1. PassportView.tsx restores the existing circular ink-ring PassportStamp design on the stamps page.
-2. landmarkArt.tsx retains the original stamp rings and puts a glossy circular flag-ball at their centre.
-3. TripRouteMap.tsx preserves Leaflet routes, markers, gestures, and map controls, while changing raster basemap tiles to CARTO Voyager (standard) and CARTO Positron (alternate).
-
-INSTALL: Copy src into the project on passport-map-redesign; review diff; run npm run build; commit and push. Do not merge until preview checked.
-
-LICENSING: Leaflet is BSD-2-Clause; OSM data is ODbL; CARTO tiles have service terms, usage limits, and attribution requirements. The CARTO endpoints used here are a visual preview, NOT a promise of free unlimited commercial hosting. Review provider terms or select a commercial/self-hosted tile provider before launch. Attribution is retained in the map.
-
-VERIFICATION: Source changes checked; full build unavailable in this isolated patch workspace because installed node_modules binaries were not present. Run the build in your working repository.
+Replace src/components/TripRouteMap.tsx on passport-map-redesign.
+Run npm run build, commit and push.
+The OSM standard public tile server is for low-volume preview/testing only; comply with https://operations.osmfoundation.org/policies/tiles/ and use a suitable provider or self-hosting before commercial production. Attribution must remain visible.
+The English-label toggle remains in the UI but both states now show the same standard OSM basemap until a licensed alternate style is configured.
