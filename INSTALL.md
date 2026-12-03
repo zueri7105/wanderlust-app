@@ -1,10 +1,12 @@
-# WanderLust Preview #2 consolidated update
-Copy the `src` folder into your repository while on `passport-map-redesign`, preserving other files. Run `npm install` (if needed), `npm run build`, commit, push, and test Netlify Deploy Preview #2. Do not merge until verified.
+WanderLust Preview #2 focused correction
 
-Changes:
-- Passport stamps: use itinerary city data when present; never repeat the country name as the city; neutral placeholder if no city is saved.
-- Equal Earth footprint map: start more zoomed on narrow screens; remove visible map name badge.
-- Activities: searchable title, destination, category, description and meeting place; neutral location label styling.
-- Trip cards: compact spacing, smaller status pill, destination-based fallback title without overwriting stored names.
+Files: src/components/TripRouteMap.tsx, ItineraryView.tsx, TravelStoriesHubView.tsx
 
-Limitations: build could not be run in this environment because the uploaded node_modules lacks a working Vite executable. Run the build locally before pushing. Mobile map initial zoom crops some world edges intentionally; pan to explore. No changes to backend, safety, OAuth, or route map.
+1. Copy src into your existing passport-map-redesign checkout (do not replace other files).
+2. Run npm run build in the repository.
+3. Commit and push to the existing PR #2 branch.
+4. Check the Trip Map (no CARTO API-key watermark), Trips cards and Explore Stories & Tips.
+
+The Trip Map uses public OpenStreetMap standard tiles for preview testing only.
+For commercial production, use an appropriate licensed tile hosting provider and retain required attribution.
+No application build or browser QA has been completed in this environment.

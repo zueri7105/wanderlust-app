@@ -482,29 +482,17 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           doubleClickZoom={true}
           dragging={true}
         >
-          {/* Cleaner CARTO raster basemaps; keep the existing map engine, routing,
-              markers, and layer toggle. CARTO service terms and usage limits
-              must be reviewed before commercial production deployment. */}
-          {englishLabels ? (
-            <TileLayer
-              key="map-english"
-              attribution='&copy; <a href="https://carto.com/attributions">CARTO</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-              // The translated layer only renders detailed tiles up to z16 —
-              // past that coverage thins out ("map unavailable" grey squares).
-              // maxNativeZoom makes Leaflet upscale the z16 tiles instead of
-              // requesting non-existent deeper ones.
-              maxNativeZoom={16}
-              maxZoom={18}
-            />
-          ) : (
-            <TileLayer
-              key="map-standard"
-              attribution='&copy; <a href="https://carto.com/attributions">CARTO</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-              maxZoom={19}
-            />
-          )}
+          {/* Standard OpenStreetMap tiles for testing. Preserve Leaflet, routes,
+              markers, interactions, and the existing label-toggle control.
+              Public OSM tiles require attribution and have usage restrictions;
+              select a commercial tile host before production scale-up. */}
+          <TileLayer
+            key="map-standard-osm"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            maxNativeZoom={19}
+            maxZoom={19}
+          />
           {allPoints.length > 0 && <FitBounds points={allPoints} />}
           {visible.map(({ day, stops }) => {
             const color = dayRouteColor(day.dayNumber);

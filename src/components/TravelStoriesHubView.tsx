@@ -354,10 +354,6 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
       {/* Header — minimal */}
       <div className="pb-6 border-b border-stone-200/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-violet-600 dark:text-violet-400 flex items-center gap-1.5 mb-2">
-            <BookOpen className="w-3.5 h-3.5" />
-            Field Notes
-          </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             {getTranslation('storiesTitle')}
           </h2>
