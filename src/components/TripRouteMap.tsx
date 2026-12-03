@@ -316,7 +316,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   // the map container turns into a fixed viewport overlay and the day
   // tabs / stop legend become floating panels on top of it.
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [legendHidden, setLegendHidden] = useState(false);
+  const [selectedStop, setSelectedStop] = useState<string | null>(null);
   const [labelsHidden, setLabelsHidden] = useState(false);
   const [englishLabels, setEnglishLabels] = useState(false);
 
@@ -530,10 +530,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#0f172a',
-                          weight: (focused ? 4.5 : 3.5) + 9,
-                          opacity: 0.9,
+                          weight: (focused ? 3 : 2.5) + 3,
+                          opacity: 0.55,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 9' : undefined
+                          dashArray: dotted ? '1 11' : undefined
                         }}
                       />
                       <Polyline
@@ -542,10 +542,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#ffffff',
-                          weight: (focused ? 4.5 : 3.5) + 4,
+                          weight: (focused ? 3 : 2.5) + 1.5,
                           opacity: 0.95,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 9' : undefined
+                          dashArray: dotted ? '1 11' : undefined
                         }}
                       />
                       <Polyline
@@ -554,9 +554,9 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         smoothFactor={positions.length > 2 ? 0 : 1}
                         pathOptions={{
                           color,
-                          weight: focused ? 4.5 : 3.5,
+                          weight: focused ? 3 : 2.5,
                           opacity: focused ? 0.95 : 0.8,
-                          dashArray: dotted ? '1 9' : undefined,
+                          dashArray: dotted ? '1 11' : undefined,
                           lineCap: 'round'
                         }}
                       />
@@ -603,12 +603,29 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                     key={`${day.dayNumber}_${s.order}`}
                     position={[s.lat, s.lng]}
                     icon={teardropPin(s.order, color, focused)}
-                  />
+                    eventHandlers={{ click: () => setSelectedStop((current) => current === `${day.dayNumber}_${s.order}` ? null : `${day.dayNumber}_${s.order}`) }}
+                  >
+                    {selectedStop === `${day.dayNumber}_${s.order}` && (
+                      <Tooltip permanent direction="top" offset={[0, -26]} className="wl-stop-name-tip">
+                        {s.label}
+                      </Tooltip>
+                    )}
+                  </Marker>
                 ))}
               </React.Fragment>
             );
           })}
         </MapContainer>
+
+        <button
+          type="button"
+          onClick={() => setLabelsHidden((v) => !v)}
+          title={labelsHidden ? 'Show route labels' : 'Hide route labels'}
+          aria-label={labelsHidden ? 'Show route labels' : 'Hide route labels'}
+          className="absolute bottom-3 left-3 z-[1000] inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md cursor-pointer"
+        >
+          {labelsHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
 
         {/* Full-screen toggle — matches the journal map's expand control */}
         <button
@@ -745,66 +762,8 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
         })}
       </div>
       )}
-      {/* Stop legend — hideable so it never covers the map when you want the
-          whole screen for the route itself */}
-      {legendHidden ? (
-        <button
-          type="button"
-          onClick={() => setLegendHidden(false)}
-          title="Show stops"
-          className={
-            isFullscreen
-              ? 'fixed bottom-16 sm:bottom-[4.5rem] right-3 z-[600] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer'
-              : 'mx-3.5 mb-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 dark:bg-slate-800 text-[10px] font-bold text-stone-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer self-start'
-          }
-        >
-          <Eye className="w-3.5 h-3.5" />
-          Stops
-        </button>
-      ) : (
-      <div
-        className={
-          isFullscreen
-            ? 'fixed bottom-16 sm:bottom-[4.5rem] inset-x-3 sm:inset-x-auto sm:right-3 sm:left-auto sm:max-w-[calc(100vw-2rem)] z-[600] flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 rounded-2xl bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl max-h-[24vh] overflow-y-auto'
-            : 'px-3.5 pb-2.5 pt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900'
-        }
-      >
-        <button
-          type="button"
-          onClick={() => setLegendHidden(true)}
-          title="Hide stops"
-          className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-stone-100 dark:bg-slate-800 text-stone-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer shrink-0"
-        >
-          <EyeOff className="w-3 h-3" />
-        </button>
-        {/* Labels toggle — hide the black leg signs for an unobstructed map */}
-        <button
-          type="button"
-          onClick={() => setLabelsHidden((v) => !v)}
-          title={labelsHidden ? 'Show leg labels' : 'Hide leg labels'}
-          className={`inline-flex items-center justify-center w-5 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-            labelsHidden
-              ? 'bg-stone-300 dark:bg-slate-600 text-stone-500 dark:text-slate-300'
-              : 'bg-stone-950 dark:bg-slate-200 text-white dark:text-slate-900'
-          }`}
-        >
-          {labelsHidden ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-        </button>
-        {visible.flatMap(({ day, stops }) =>
-          stops.map((s) => (
-            <span key={`${day.dayNumber}_${s.order}_lbl`} className="inline-flex items-center gap-1 min-w-0">
-              <span
-                className="w-3.5 h-3.5 text-white flex items-center justify-center text-[9px] font-extrabold shrink-0"
-                style={{ background: dayRouteColor(day.dayNumber), borderRadius: '50% 50% 50% 2px', transform: 'rotate(-45deg)' }}
-              >
-                <span style={{ transform: 'rotate(45deg)' }}>{s.order}</span>
-              </span>
-              <span className="truncate max-w-[180px]">{s.label}</span>
-            </span>
-          ))
-        )}
-      </div>
-      )}
+      {/* Single compact eye control; the stop legend is intentionally removed. */}
+
     </div>
   );
 };
