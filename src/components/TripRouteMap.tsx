@@ -83,18 +83,14 @@ const LEG_MODES: Array<{ mode: TravelMode; glyph: string; labelKey: string }> = 
 
 const glyphFor = (mode: TravelMode) => LEG_MODES.find((m) => m.mode === mode)?.glyph || '🚶';
 
-/** Teardrop map marker in the day's route colour — WanderLust's own pin shape. */
+/** Compact, accessible numbered stop markers; retains all existing route interactions. */
 const teardropPin = (n: number, color: string, big = false) => {
-  const s = big ? 30 : 26;
+  const s = big ? 30 : 25;
   return L.divIcon({
-    className: '',
-    html: `<div style="width:${s}px;height:${s}px;transform:rotate(-45deg);
-      background:${color};border:2.5px solid #fff;border-radius:50% 50% 50% 4px;
-      box-shadow:0 3px 9px rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;">
-      <span style="transform:rotate(45deg);color:#fff;font-weight:800;
-        font-size:${big ? 13 : 11}px;font-family:system-ui,sans-serif;">${n}</span></div>`,
+    className: 'wl-route-stop-icon',
+    html: `<div style="width:${s}px;height:${s}px;box-sizing:border-box;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 8px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;color:white;font:700 ${big ? 13 : 11}px system-ui,sans-serif;">${n}</div>`,
     iconSize: [s, s],
-    iconAnchor: [s / 2, s - 2]
+    iconAnchor: [s / 2, s / 2]
   });
 };
 
@@ -464,7 +460,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       className={
         isFullscreen
           ? 'contents'
-          : 'rounded-2xl overflow-hidden border border-emerald-100 dark:border-emerald-900/60 bg-white dark:bg-slate-900 shadow-xs'
+          : 'rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm'
       }
     >
       <div
@@ -480,7 +476,11 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           zoom={baseZoom}
           scrollWheelZoom
           maxZoom={18}
-          className={isFullscreen ? 'w-full h-full z-0' : 'h-72 sm:h-80 w-full z-0'}
+          className={isFullscreen ? 'w-full h-full z-0' : 'h-80 sm:h-96 w-full z-0'}
+          zoomControl={true}
+          touchZoom={true}
+          doubleClickZoom={true}
+          dragging={true}
         >
           {/* Map translation: default OSM shows labels in the local script
               (日本語, 中文, 한국어…). The toggle swaps to an English-labelled
