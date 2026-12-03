@@ -59,7 +59,13 @@ export const stopsForDay = (day: ItineraryDay, context = ''): RouteStop[] => {
       // guessed geocode of the stop's name.
       const override = day.locationOverrides?.[task]?.trim();
       const explicitPin = day.locationPins?.[task];
-      const geo = explicitPin && Number.isFinite(explicitPin.lat) && Number.isFinite(explicitPin.lng) ? explicitPin : override ? geoForPinnedTask(override, context) : geoForTask(task, context);
+      const candidate = explicitPin && Number.isFinite(explicitPin.lat) && Number.isFinite(explicitPin.lng) ? explicitPin : override ? geoForPinnedTask(override, context) : geoForTask(task, context);
+      // Only city-name-only stops are checked: a specifically selected airport,
+      // address or landmark must retain its precise user-selected coordinates.
+      const knownCity = !override && !explicitPin?.type ? cityCentreFor(task) : null;
+      const geo = knownCity && (!candidate || farFromCityCentre(candidate, knownCity))
+        ? { ...knownCity, name: task }
+        : candidate;
       if (geo) {
         order += 1;
         stops.push({ label: task, pinnedLocation: override || undefined, pinnedType: explicitPin?.type, lat: geo.lat, lng: geo.lng, slot, order });
@@ -68,6 +74,16 @@ export const stopsForDay = (day: ItineraryDay, context = ''): RouteStop[] => {
   });
   return stops;
 };
+
+/** Validate exact city-only stops against known city centres. A stale saved pin
+ * hundreds of kilometres away must not silently relocate a named city. */
+const KNOWN_CITY_CENTRES: Record<string, { lat: number; lng: number }> = {
+  zagreb: { lat: 45.815, lng: 15.9819 },
+  budapest: { lat: 47.4979, lng: 19.0402 }
+};
+const cityCentreFor = (name: string) => KNOWN_CITY_CENTRES[name.trim().toLowerCase()] ?? null;
+const farFromCityCentre = (a: {lat: number; lng: number}, b: {lat: number; lng: number}) =>
+  haversineKm(a.lat, a.lng, b.lat, b.lng) > 30;
 
 /** Transport modes the traveller can pick for a leg, with map badge glyphs. */
 const LEG_MODES: Array<{ mode: TravelMode; glyph: string; labelKey: string }> = [
@@ -491,10 +507,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#0f172a',
-                          weight: (focused ? 3 : 2.5) + 3,
-                          opacity: 0.55,
+                          weight: (focused ? 3 : 2.5) + 4,
+                          opacity: 0.85,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 11' : undefined
+                          dashArray: dotted ? '1 10' : undefined
                         }}
                       />
                       <Polyline
@@ -503,10 +519,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#ffffff',
-                          weight: (focused ? 3 : 2.5) + 1.5,
+                          weight: (focused ? 3 : 2.5) + 2,
                           opacity: 0.95,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 11' : undefined
+                          dashArray: dotted ? '1 10' : undefined
                         }}
                       />
                       <Polyline
@@ -517,7 +533,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                           color,
                           weight: focused ? 3 : 2.5,
                           opacity: focused ? 0.95 : 0.8,
-                          dashArray: dotted ? '1 11' : undefined,
+                          dashArray: dotted ? '1 10' : undefined,
                           lineCap: 'round'
                         }}
                       />
