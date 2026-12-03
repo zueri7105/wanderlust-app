@@ -220,7 +220,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
+    <div className="space-y-8 w-full max-w-none">
       {/* Compact action row — profile details live on the passport above; editing opens a galaxy modal */}
       <div className="flex items-center justify-between gap-4">
         <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">
@@ -241,7 +241,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
       </div>
 
       {/* Safety & Emergency Contacts Section (Refinery work on emergency contacts as requested) */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 w-full max-w-2xl mx-auto">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 w-full max-w-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
           <div>
             <h3 className="font-display font-bold text-base text-stone-950 dark:text-stone-50">

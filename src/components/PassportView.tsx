@@ -105,7 +105,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
   const byCountry = new Map<string, StampEntry>();
   const homeCountry = (currentUser.country || '').trim();
   const homeStamp: StampEntry | null = homeCountry
-    ? { country: homeCountry, year: '', cities: currentUser.homeCity ? [currentUser.homeCity.split(',')[0].trim()] : [] }
+    ? { country: homeCountry, year: '', cities: currentUser.homeCity ? [currentUser.homeCity.split(/[,·;\n]/)[0].trim()] : [] }
     : null;
   if (homeStamp) byCountry.set(homeCountry.toLowerCase(), homeStamp);
   [...itineraries]
