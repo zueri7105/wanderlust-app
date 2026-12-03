@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CalendarDays, MapPin, Wallet, Route as RouteIcon, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Wallet, Route as RouteIcon, BookOpen, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import {
   TravelItinerary,
   SoloTraveler,
@@ -151,8 +151,8 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
       onClick={() => setTab(key)}
       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
         tab === key
-          ? 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 shadow-md'
-          : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 bg-stone-100 dark:bg-stone-800'
+          ? 'bg-blue-600 text-white shadow-md'
+          : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
       }`}
     >
       <Icon className="w-3.5 h-3.5" />
@@ -161,9 +161,9 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* Masthead: back link + big destination + trip meta */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <button
           type="button"
           onClick={onBack}
@@ -178,57 +178,20 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
             {getTranslation('myTripsTitle')} · {itinerary.country || itinerary.destination.split(',').pop()?.trim()}
           </div>
         )}
-        {itinerary.destination.trim() && !renaming ? (
-          <h1
-            onDoubleClick={() => { setRenameDraft(itinerary.destination); setRenaming(true); }}
-            title={getTranslation('tapToRename')}
-            className="font-display text-3xl sm:text-6xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 leading-[1.05] break-words cursor-text select-none"
-          >
-            {itinerary.destination}
-          </h1>
-        ) : itinerary.destination.trim() && renaming ? (
-          <div className="max-w-xl">
-            <input
-              autoFocus
-              value={renameDraft}
-              onChange={(e) => setRenameDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void commitRename();
-                } else if (e.key === 'Escape') {
-                  setRenaming(false);
-                }
-              }}
-              onBlur={() => { void commitRename(); }}
-              placeholder={getTranslation('whereToPh')}
-              className="w-full font-display text-2xl sm:text-4xl font-extrabold tracking-tight bg-white dark:bg-stone-900 border-2 border-dashed border-violet-300 dark:border-violet-700 rounded-2xl px-4 py-3 text-stone-950 dark:text-stone-50 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:border-violet-500"
-            />
-            {destSaving && (
-              <p className="mt-2 text-xs font-semibold text-violet-500">…</p>
-            )}
-          </div>
-        ) : (
-          <div className="max-w-xl">
-            <input
-              autoFocus
-              value={destDraft}
-              onChange={(e) => setDestDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void commitDestination();
-                }
-              }}
-              onBlur={() => { void commitDestination(); }}
-              placeholder={getTranslation('whereToPh')}
-              className="w-full font-display text-2xl sm:text-4xl font-extrabold tracking-tight bg-white dark:bg-stone-900 border-2 border-dashed border-violet-300 dark:border-violet-700 rounded-2xl px-4 py-3 text-stone-950 dark:text-stone-50 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:border-violet-500"
-            />
-            {destSaving && (
-              <p className="mt-2 text-xs font-semibold text-violet-500">…</p>
-            )}
-          </div>
-        )}
+        {/* The trip's own editable name is the only prominent heading. Destination is metadata. */}
+        <div className="flex items-center gap-3 min-w-0">
+          {renaming ? (
+            <input autoFocus value={renameDraft} onChange={e => setRenameDraft(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { onUpdateItinerary({ ...itinerary, name: renameDraft.trim() }); setRenaming(false); } if (e.key === 'Escape') setRenaming(false); }}
+              onBlur={() => { onUpdateItinerary({ ...itinerary, name: renameDraft.trim() }); setRenaming(false); }}
+              className="min-w-0 flex-1 max-w-xl rounded-xl border-2 border-blue-400 bg-white dark:bg-slate-900 px-3 py-2 font-display text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white" />
+          ) : (
+            <>
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
+              <button type="button" aria-label="Rename trip" title="Rename trip" onClick={() => { setRenameDraft(itinerary.name || ''); setRenaming(true); }} className="shrink-0 rounded-xl p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-slate-800"><Pencil className="w-5 h-5" /></button>
+            </>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="relative">

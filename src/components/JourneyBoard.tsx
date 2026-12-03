@@ -377,6 +377,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   itinerary,
   onUpdateItinerary
 }) => {
+  const [manageDaysOpen, setManageDaysOpen] = useState(false);
+  const [pendingDeleteDay, setPendingDeleteDay] = useState<number | null>(null);
+  const [moveTarget, setMoveTarget] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState(0); // 0 = Overview, else 1-based day number
   // Activity cards are compact by default; each one retains its original editor.
   const [expandedStops, setExpandedStops] = useState<Record<string, boolean>>({});
@@ -874,6 +877,51 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     setActiveDay(n);
   };
 
+  const dayHasContent = (d: ItineraryDay) => Boolean(
+    d.morningActivity?.trim() || d.afternoonActivity?.trim() || d.eveningActivity?.trim() ||
+    d.note?.trim() || d.photos?.length || Object.values(d.stopPhotos || {}).some(p => p.length)
+  );
+  const removeDay = (dayNumber: number, targetNumber?: number) => {
+    if (itinerary.days.length <= 1) return;
+    const removed = itinerary.days.find(d => d.dayNumber === dayNumber);
+    if (!removed) return;
+    const survivors = itinerary.days.filter(d => d.dayNumber !== dayNumber);
+    if (targetNumber !== undefined) {
+      const target = survivors.find(d => d.dayNumber === targetNumber);
+      if (!target) return;
+      // Merge textual activity slots without losing the target day's existing stops.
+      const join = (a: string, b: string) => [a?.trim(), b?.trim()].filter(Boolean).join(' · ');
+      const merged: ItineraryDay = {
+        ...target,
+        morningActivity: join(target.morningActivity, removed.morningActivity),
+        afternoonActivity: join(target.afternoonActivity, removed.afternoonActivity),
+        eveningActivity: join(target.eveningActivity, removed.eveningActivity),
+        note: [target.note, removed.note].filter(Boolean).join('\n\n'),
+        photos: [...(target.photos || []), ...(removed.photos || [])],
+        stopDetails: { ...target.stopDetails, ...removed.stopDetails },
+        stopPhotos: { ...target.stopPhotos, ...removed.stopPhotos },
+        locationOverrides: { ...target.locationOverrides, ...removed.locationOverrides },
+        locationPins: { ...target.locationPins, ...removed.locationPins },
+        activityTimes: { ...target.activityTimes, ...removed.activityTimes },
+        legModes: { ...target.legModes, ...removed.legModes }
+      };
+      const idx = survivors.findIndex(d => d.dayNumber === targetNumber);
+      survivors[idx] = merged;
+    }
+    // Preserve original calendar dates for all remaining days. Removing a middle
+    // itinerary day must not silently shift flights or hotel reservations.
+    onUpdateItinerary?.({ ...itinerary, days: survivors.map((d, i) => ({ ...d, dayNumber: i + 1 })) });
+    setActiveDay(0);
+    setPendingDeleteDay(null);
+    setMoveTarget(null);
+  };
+  const dateForDay = (d: ItineraryDay, i: number) => {
+    if (d.date) return d.date;
+    const date = new Date(`${itinerary.startDate}T12:00:00`);
+    date.setDate(date.getDate() + i);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
     const target = photoDayRef.current;
@@ -925,38 +973,11 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 
   return (
     <div className="space-y-4 min-w-0">
-      {/* Trip name — tap the pencil to rename the trip card. Defaults to the
-          generic trip name when the traveller hasn't picked one. */}
-      <div className="flex items-center gap-2 min-w-0">
-        {nameDraft === null ? (
-          <>
-            <h2 className="font-display font-bold text-xl text-stone-900 dark:text-stone-50 truncate">
-              {tripDisplayName || getTranslation('untitledTrip')}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setNameDraft(itinerary.name || '')}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
-              title="Rename this trip"
-              aria-label="Rename this trip"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-          </>
-        ) : (
-          <input
-            autoFocus
-            value={nameDraft}
-            onChange={(e) => setNameDraft(e.target.value)}
-            onBlur={commitName}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitName();
-              if (e.key === 'Escape') setNameDraft(null);
-            }}
-            placeholder="Trip name"
-            className="min-w-0 flex-1 px-3 py-1.5 text-lg font-display font-bold rounded-xl border border-violet-300 dark:border-violet-700 bg-white dark:bg-slate-900 text-stone-900 dark:text-stone-50 focus:outline-none focus:ring-2 focus:ring-violet-400"
-          />
-        )}
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-blue-100 dark:border-slate-700 px-4 py-3 shadow-sm">
+        <h2 className="font-display font-bold text-lg text-slate-950 dark:text-white">Your itinerary</h2>
+        <button type="button" onClick={() => setManageDaysOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950 px-3 py-2 text-xs font-bold text-blue-700 dark:text-blue-200 hover:bg-blue-100">
+          <CalendarDays className="w-4 h-4" /> Manage days
+        </button>
       </div>
 
       {/* Horizontal date tab bar — Overview + one pill per day (owns the map too) */}
@@ -987,6 +1008,43 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           <Plus className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {manageDaysOpen && (
+        <div className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white">
+            <div className="flex items-start justify-between gap-3 mb-5">
+              <div><h2 className="text-xl font-extrabold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Add or remove days from your journey.</p></div>
+              <button type="button" aria-label="Close" onClick={() => setManageDaysOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-2">
+              {itinerary.days.map((d,i) => (
+                <div key={d.dayNumber} className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
+                  <span className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-700 dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
+                  <div className="flex-1 min-w-0"><div className="font-bold text-sm">Day {d.dayNumber}</div><div className="text-xs text-slate-500 dark:text-slate-400">{dateForDay(d,i)}{dayHasContent(d) ? ' · Has saved content' : ''}</div></div>
+                  <button type="button" disabled={itinerary.days.length<=1} aria-label={`Remove Day ${d.dayNumber}`} title={`Remove Day ${d.dayNumber}`} onClick={() => { if(dayHasContent(d)){setPendingDeleteDay(d.dayNumber);setMoveTarget(null);}else removeDay(d.dayNumber); }} className="p-2 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-30"><Trash2 className="w-5 h-5" /></button>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={addDay} className="w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-100 py-3 font-bold"><Plus className="w-5 h-5" /> Add day</button>
+          </div>
+        </div>
+      )}
+      {pendingDeleteDay !== null && (
+        <div className="fixed inset-0 z-[2600] flex items-center justify-center bg-slate-950/60 p-4">
+          <div role="alertdialog" aria-modal="true" aria-label="Remove itinerary day" className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 text-slate-950 dark:text-white">
+            <div className="mx-auto w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><Trash2 className="w-7 h-7" /></div>
+            <div className="text-center"><h2 className="text-xl font-extrabold">Remove Day {pendingDeleteDay}?</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">This day contains saved activities, notes or photos. Choose what happens to them.</p></div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">Move activities to another day</label>
+            <select value={moveTarget ?? ''} onChange={e => setMoveTarget(e.target.value ? Number(e.target.value) : null)} className="w-full p-3 rounded-xl border border-blue-200 dark:border-slate-600 bg-blue-50 dark:bg-slate-800 text-sm">
+              <option value="">Choose destination day</option>
+              {itinerary.days.filter(d => d.dayNumber !== pendingDeleteDay).map(d => <option key={d.dayNumber} value={d.dayNumber}>Day {d.dayNumber}</option>)}
+            </select>
+            <button type="button" disabled={moveTarget===null} onClick={() => removeDay(pendingDeleteDay, moveTarget!)} className="w-full py-3 rounded-xl bg-blue-600 text-white font-bold disabled:opacity-40">Move activities & remove day</button>
+            <button type="button" onClick={() => { if(window.confirm(`Permanently delete Day ${pendingDeleteDay} and all its saved content?`)) removeDay(pendingDeleteDay); }} className="w-full py-3 rounded-xl bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 font-bold">Delete day & activities</button>
+            <button type="button" onClick={() => {setPendingDeleteDay(null);setMoveTarget(null);}} className="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Cancel</button>
+          </div>
+        </div>
+      )}
 
       {/* The route map is always here — it follows the selected day and every
           stop the traveller types appears on it immediately. */}
