@@ -33,7 +33,7 @@ const featurePath=(f:CountryGeoCollection['features'][number])=>{
 type Location={id:string;lat:number;lng:number;label:string;color:string;onSelect:()=>void};
 type Props={countries:CountryGeoCollection;countryStyle:(feature:{properties:{name:string}})=>{fillColor:string;fillOpacity:number;color:string;weight:number;opacity?:number};locations:Location[];microstates:{key:string;lat:number;lng:number;color:string}[]};
 export const WanderlustEqualEarthMap:React.FC<Props>=({countries,countryStyle,locations,microstates})=>{
-  const [zoom,setZoom]=useState(1);
+  const [zoom,setZoom]=useState(() => typeof window !== 'undefined' && window.innerWidth < 640 ? 1.65 : 1);
   const [pan,setPan]=useState({x:0,y:0});
   const [active,setActive]=useState<string|null>(null);
   const svgRef=useRef<SVGSVGElement|null>(null);
@@ -113,8 +113,8 @@ export const WanderlustEqualEarthMap:React.FC<Props>=({countries,countryStyle,lo
         </g>
       </g>
     </svg>
-    <div className="absolute top-3 left-3 rounded-xl bg-white/90 dark:bg-[#101c34]/90 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-sm">WanderLust · Equal Earth</div>
-    <div className="absolute bottom-3 right-3 flex gap-1"><button type="button" onClick={()=>zoomBy(1.35)} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-3 py-2 shadow" aria-label="Zoom in">+</button><button type="button" onClick={()=>zoomBy(1/1.35)} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-3 py-2 shadow" aria-label="Zoom out">−</button><button type="button" onClick={()=>{setZoom(1);setPan({x:0,y:0});}} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-2 py-2 text-xs shadow">Reset</button></div>
+
+    <div className="absolute bottom-3 right-3 flex gap-1"><button type="button" onClick={()=>zoomBy(1.35)} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-3 py-2 shadow" aria-label="Zoom in">+</button><button type="button" onClick={()=>zoomBy(1/1.35)} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-3 py-2 shadow" aria-label="Zoom out">−</button><button type="button" onClick={()=>{setZoom(window.innerWidth < 640 ? 1.65 : 1);setPan({x:0,y:0});}} className="bg-white/95 dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg px-2 py-2 text-xs shadow">Reset</button></div>
 
   </div>;
 };

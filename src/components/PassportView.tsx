@@ -117,7 +117,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
       const country = (it.country || it.destination.split(',').pop() || '').trim();
       if (!country) return;
       const key = country.toLowerCase();
-      const cities = splitCities(it.destination);
+      const rawCities = (it.cities || []).map(c => String(c).trim()).filter(Boolean);
+      const cities = (rawCities.length ? rawCities : splitCities(it.destination))
+        .filter(c => c.toLowerCase() !== country.toLowerCase());
       const existing = byCountry.get(key);
       if (existing) {
         // The home stamp is profile-only. Never mutate its city list with

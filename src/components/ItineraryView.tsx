@@ -826,7 +826,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           {sortedItineraries.map((itinerary, cardIdx) => {
             const isExpanded = !!expandedIds[itinerary.id];
             // The traveller's own name for the trip — unnamed trips read "Untitled trip".
-            const cardName = (itinerary.name || '').trim() || getTranslation('untitledTrip');
+            const cardName = (itinerary.name || '').trim() || `${(itinerary.country || itinerary.destination || 'My').trim()} Trip`;
             // Traveller nationality drives the visa chip on the card header
             const guideNat = (itinerary.travelGuide?.travelerNationality || currentUser.country || '').trim();
             // Pi-style card stat: total planned stops across every day & slot
@@ -908,7 +908,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                       [itinerary.id]: !prev[itinerary.id]
                     }));
                   }}
-                  className={`relative p-5 sm:p-6 cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800 ${
+                  className={`relative p-4 sm:p-5 cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800 ${
                     cover
                       ? ''
                       : 'bg-gradient-to-r from-stone-100/80 via-stone-50/50 to-transparent dark:from-stone-800/40 dark:via-stone-800/20 dark:to-transparent hover:from-stone-100 dark:hover:from-stone-800/60'
@@ -924,7 +924,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
 
                   <div className="relative">
                     {/* Row 1: the countdown box sits alone — bigger, single row */}
-                    <div className={`flex w-fit items-center gap-2 px-4 py-2.5 rounded-2xl shrink-0 shadow-xs ${
+                    <div className={`flex w-fit items-center gap-2 px-3 py-1.5 rounded-xl shrink-0 shadow-xs ${
                       cover
                         ? 'bg-white/15 backdrop-blur-sm text-white border border-white/20'
                         : 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950'
@@ -939,7 +939,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                       <span className="whitespace-nowrap leading-none">
                         {cdUnit ? (
                           <>
-                            <span className="font-display text-xl font-extrabold tabular-nums leading-none">
+                            <span className="font-display text-base font-extrabold tabular-nums leading-none">
                               {cdUnit.n}
                             </span>{' '}
                             <span className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
@@ -955,7 +955,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     </div>
 
                     {/* Rows below: title + visa, date, location, notes, multi-city — each its own line */}
-                    <div className="mt-2 space-y-1.5">
+                    <div className="mt-2 space-y-1">
                       {/* Trip name + visa chip row */}
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <h3 className={`font-display font-bold text-lg ${cover ? 'text-white' : 'text-slate-950 dark:text-slate-50'}`}>

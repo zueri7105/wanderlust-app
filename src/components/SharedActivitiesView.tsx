@@ -87,6 +87,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
   onSendMessage
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const [activitySearch, setActivitySearch] = useState('');
   const [freeOnlyFilter, setFreeOnlyFilter] = useState(false);
   // Hidden activity posts (this device)
   const [hiddenActivities, setHiddenActivities] = useState<string[]>(() => {
@@ -151,6 +152,8 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
     (requests[activityId] ?? []).includes(currentUser.id);
 
   const filteredActivities = activities.filter((act) => {
+    const query = activitySearch.trim().toLowerCase();
+    if (query && ![act.title, act.destination, act.category, act.description, act.locationName, act.meetPointPublic, ...(act.cities || [])].filter(Boolean).some(value => String(value).toLowerCase().includes(query))) return false;
     // Hidden posts live under the dedicated "Hidden" category tab
     if (selectedCategory === 'Hidden') return hiddenActivities.includes(act.id);
     if (hiddenActivities.includes(act.id)) return false;
@@ -230,6 +233,13 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
           <span>Propose Activity</span>
         </button>
       </div>
+
+      <label className="relative block">
+        <span className="sr-only">Search activities</span>
+        <input type="search" value={activitySearch} onChange={e => setActivitySearch(e.target.value)}
+          placeholder="Search activities, destinations, experiences..."
+          className="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-violet-400" />
+      </label>
 
       {/* Filter Tabs & Free Activity Filter Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -335,9 +345,9 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                       colour-coded activity type chip, capacity on the right */}
                   <div className="flex items-start justify-between gap-3 -mt-1 mb-3">
                     <div className="min-w-0">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-950 dark:bg-violet-400 text-white dark:text-stone-950 shadow-xs">
+                      <div className="inline-flex items-center gap-1.5 text-stone-600 dark:text-stone-300">
                         <Globe2 className="w-3.5 h-3.5 shrink-0" />
-                        <span className="font-display font-extrabold text-[13px] tracking-tight truncate">
+                        <span className="font-display font-semibold text-[12px] tracking-tight truncate">
                           {act.destination}
                         </span>
                       </div>
