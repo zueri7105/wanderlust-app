@@ -843,7 +843,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className={detailTripId ? 'space-y-6' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start'}>
+        <div className={detailTripId ? 'space-y-6 w-full max-w-none min-w-0' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start'}>
           {visibleItineraries.map((itinerary, cardIdx) => {
             const isExpanded = !!expandedIds[itinerary.id];
             // The traveller's own name for the trip — unnamed trips read "Untitled trip".

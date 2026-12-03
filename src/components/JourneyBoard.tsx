@@ -341,6 +341,49 @@ const SmartImage: React.FC<{
   );
 };
 
+/** Commons photographs are accepted only after checking machine-readable commercial-use licences.
+ * Attribution is exposed beside the image; no random third-party image hotlinks.
+ * For locations without a verified photograph, retain the original local illustration.
+ */
+const licensedPhotoCache = new Map<string, {url:string; attribution:string} | null>();
+const LicensedPlaceImage: React.FC<{place:string; destination:string; fallback:string; className:string}> = ({place,destination,fallback,className}) => {
+  const [photo,setPhoto] = useState<{url:string;attribution:string}|null>(null);
+  const [broken,setBroken] = useState(false);
+  useEffect(()=>{
+    let live=true;
+    setBroken(false);
+    setPhoto(null);
+    const key = `${place}|${destination}`.toLowerCase();
+    if(licensedPhotoCache.has(key)) { setPhoto(licensedPhotoCache.get(key) || null); return ()=>{live=false}; }
+    const controller = new AbortController();
+    const search = /airport|terminal/i.test(place) ? `${place} airport` : `${place} ${destination} landmark`;
+    const params = new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:bitmap ${search}`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'500',format:'json',origin:'*'});
+    fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{signal:controller.signal})
+      .then(r=>r.ok?r.json():Promise.reject(new Error('Commons unavailable')))
+      .then(data=>{
+        const pages=Object.values(data?.query?.pages || {}) as any[];
+        const match=pages.find(page=>{
+          const info=page.imageinfo?.[0], meta=info?.extmetadata || {};
+          const licence=(meta.LicenseShortName?.value || '').toLowerCase();
+          const allowed=/^(cc0|public domain|cc by(?:-sa)?(?: [234]\.0)?)/i.test(licence) && !/nc|nd/i.test(licence);
+          const title=(page.title || '').toLowerCase();
+          const terms=place.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
+          return allowed && !!(info?.thumburl || info?.url) && terms.some(w=>title.includes(w));
+        });
+        const info=match?.imageinfo?.[0];
+        const meta=info?.extmetadata || {};
+        const value=info ? {url:info.thumburl || info.url,attribution:`Wikimedia Commons · ${meta.LicenseShortName?.value || 'licensed'} · ${String(meta.Artist?.value || 'Contributor').replace(/<[^>]*>/g,'').slice(0,90)}`} : null;
+        licensedPhotoCache.set(key,value);
+        if(live)setPhoto(value);
+      }).catch(()=>{if(live)setPhoto(null)});
+    return ()=>{live=false;controller.abort()};
+  },[place,destination]);
+  return <span className={`${className} relative overflow-hidden block bg-slate-100 dark:bg-slate-800`} title={photo?.attribution || `Original WanderLust illustration of ${place}`}>
+    <img src={photo && !broken ? photo.url : fallback} alt={place} loading="lazy" onError={()=>setBroken(true)} className="w-full h-full object-cover" />
+    {photo && !broken && <span className="absolute bottom-0 left-0 right-0 bg-black/65 text-white text-[7px] leading-tight px-1 py-0.5 truncate" title={photo.attribution}>Wikimedia Commons · licensed</span>}
+  </span>;
+};
+
 /** Downscale an uploaded photo so data URLs stay localStorage-friendly. */
 const fileToDataUrl = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -973,7 +1016,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     }`;
 
   return (
-    <div className="space-y-4 min-w-0">
+    <div className="space-y-4 min-w-0 w-full max-w-none">
       <div className="flex items-center justify-between gap-3 px-1 py-2">
         <h2 className="font-display font-bold text-lg text-slate-950 dark:text-white">Your itinerary</h2>
         <button type="button" onClick={() => setManageDaysOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950 px-3 py-2 text-xs font-bold text-blue-700 dark:text-blue-200 hover:bg-blue-100">
@@ -1254,7 +1297,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
       ) : (
         /* ── All days on one dotted-line timeline: a heading + a remark box per
              day. Double-tap a day card to edit its heading and activities. ── */
-        <div className="min-w-0">
+        <div className="min-w-0 w-full max-w-none">
           <p className="text-[10px] font-medium text-stone-400 dark:text-stone-500 mb-2 pl-11">
             {getTranslation('dblTapHint')}
           </p>
@@ -1278,7 +1321,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                     ref={(el) => {
                       dayRefs.current[d.dayNumber] = el;
                     }}
-                    className="relative pl-11 scroll-mt-24"
+                    className="relative pl-11 pr-0 scroll-mt-24 w-full max-w-none min-w-0"
                   >
                     {/* Day badge sitting on the dotted line — a calendar marks
                         the DAY so its number never fights the 1-2-3 activity
@@ -1633,9 +1676,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               <SwipeableStop onDelete={() => renameStop(d, idx, '')}>
                                 <div className={`w-full p-3 sm:p-4 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm hover:shadow-md transition-all ${stopExpanded ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-100 dark:ring-blue-900/40' : 'border-slate-200 dark:border-slate-700'}`}>
                                   <div className="flex items-center gap-2.5">
-                                    <SmartImage src={stopImage} color={dayColor} className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-2xl shrink-0 border border-blue-100 dark:border-slate-700 shadow-sm" iconCls="w-6 h-6" />
+                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-2xl shrink-0 border border-blue-100 dark:border-slate-700 shadow-sm" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
-                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-extrabold text-blue-700 dark:text-blue-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
+                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-slate-500 dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
                                       <span className="text-[11px] text-blue-600 dark:text-blue-300 flex items-center gap-1">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
                                     </button>
