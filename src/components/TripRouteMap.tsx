@@ -482,15 +482,14 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           doubleClickZoom={true}
           dragging={true}
         >
-          {/* Map translation: default OSM shows labels in the local script
-              (日本語, 中文, 한국어…). The toggle swaps to an English-labelled
-              layer (Esri World Street Map — free to use with attribution) so
-              non-Latin destinations stay navigable. */}
+          {/* Cleaner CARTO raster basemaps; keep the existing map engine, routing,
+              markers, and layer toggle. CARTO service terms and usage limits
+              must be reviewed before commercial production deployment. */}
           {englishLabels ? (
             <TileLayer
               key="map-english"
-              attribution='&copy; <a href="https://www.esri.com/">Esri</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              attribution='&copy; <a href="https://carto.com/attributions">CARTO</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
               // The translated layer only renders detailed tiles up to z16 —
               // past that coverage thins out ("map unavailable" grey squares).
               // maxNativeZoom makes Leaflet upscale the z16 tiles instead of
@@ -501,8 +500,8 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           ) : (
             <TileLayer
               key="map-standard"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://carto.com/attributions">CARTO</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
               maxZoom={19}
             />
           )}

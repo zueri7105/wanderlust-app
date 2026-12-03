@@ -145,8 +145,9 @@ export const PassportStamp: React.FC<{ country: string; year: string; cities: st
       <div className="absolute inset-[3%] rounded-full border border-dashed border-current opacity-60 pointer-events-none" />
       <div className="relative w-full h-full rounded-full border border-current/40 flex flex-col items-center justify-center gap-[2%] px-[8%] bg-current/[0.025]">
         <div className="text-[clamp(8px,1.05vw,13px)] leading-tight font-black tracking-[0.08em] uppercase break-words max-w-full" style={{fontFamily:'Georgia,serif'}}>{displayCountry}</div>
-        <div className="h-[36%] aspect-square rounded-full border-2 border-current/60 bg-white/80 shadow-sm flex items-center justify-center overflow-hidden" aria-hidden>
-          <span className="block leading-none select-none" style={{fontSize:'clamp(48px,6.5vw,88px)',transform:'scale(1.28)',lineHeight:1}}>{flag}</span>
+        <div className="relative h-[36%] aspect-square rounded-full border border-white/90 bg-white shadow-[inset_-4px_-5px_8px_rgba(0,0,0,0.18),0_2px_5px_rgba(0,0,0,0.15)] flex items-center justify-center overflow-hidden" aria-label={`${displayCountry} flag ball`}>
+          <span className="block leading-none select-none" style={{fontSize:'clamp(34px,4vw,57px)', transform:'scale(1.24)',lineHeight:1}}>{flag}</span>
+          <span className="absolute inset-0 rounded-full pointer-events-none" style={{background:'radial-gradient(ellipse at 27% 18%, rgba(255,255,255,.72), transparent 42%), linear-gradient(135deg, rgba(255,255,255,.17), transparent 45%, rgba(0,0,0,.18))'}} />
         </div>
         <div className="max-w-full text-[clamp(8px,0.9vw,11px)] leading-tight font-semibold break-words" style={{fontFamily:'Georgia,serif'}}>{cityLine || (bottomText ? '' : 'VISITED')}</div>
         <div className="text-[clamp(7px,0.85vw,11px)] font-black tracking-[0.13em] uppercase">{bottomText ? 'HOME' : '✦ '+year+' ✦'}</div>

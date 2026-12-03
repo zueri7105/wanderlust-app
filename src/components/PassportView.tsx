@@ -523,14 +523,15 @@ export const PassportView: React.FC<PassportViewProps> = ({
                     {getTranslation('passportEmpty')}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-8 sm:gap-5 py-5 sm:py-8">
-                    {stampPages[p - 1].map((st) => (
-                      <div key={`${st.country}-${st.year}`} className="flex flex-col items-center justify-start min-w-0 text-center gap-2.5" title={`${st.cities.join(', ')}, ${st.country} · ${st.year}`}>
-                        <div className="w-[min(100%,108px)] sm:w-[110px] aspect-square rounded-full bg-white dark:bg-slate-800 border-[5px] border-white dark:border-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.17)] overflow-hidden flex items-center justify-center" aria-hidden="true">
-                          <span className="block leading-none select-none" style={{ fontSize: '100px', transform: 'scale(1.4)' }}>{flagForCountry(st.country)}</span>
-                        </div>
-                        <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 break-words">{st.country.trim().toLowerCase() === 'swiss' ? 'Switzerland' : st.country}</div>
-                        <div className="text-[11px] tracking-[0.15em] font-semibold text-slate-500 dark:text-slate-400">{st.year}</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-5 sm:gap-5 py-3 sm:py-8">
+                    {stampPages[p - 1].map((st, index) => (
+                      <div key={`${st.country}-${st.year}`} className="min-w-0 flex items-start justify-center" title={`${st.cities.join(', ')}, ${st.country} · ${st.year}`}>
+                        <PassportStamp
+                          country={st.country}
+                          year={st.year}
+                          cities={st.cities}
+                          className={`w-full max-w-[145px] sm:max-w-[172px] aspect-square ${STAMP_INKS[index % STAMP_INKS.length]}`}
+                        />
                       </div>
                     ))}
                   </div>
