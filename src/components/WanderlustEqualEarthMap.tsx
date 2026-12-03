@@ -15,7 +15,7 @@ const project=(lon:number,lat:number):[number,number]=>{
   const den=3*(A1+3*A2*t2+7*A3*t6+9*A4*t6*t2);
   const x=2*Math.sqrt(3)*(lon*RAD)*Math.cos(theta)/den;
   const y=A1*theta+A2*theta*t2+A3*theta*t6+A4*theta*t6*t2;
-  return [500+x*79,252-y*104];
+  return [500+x*166,252-y*176];
 };
 const ringPath=(ring:number[][])=>{
   // Close each polygon separately; the supplied Natural Earth dataset already
@@ -45,9 +45,7 @@ export const WanderlustEqualEarthMap:React.FC<Props>=({countries,countryStyle,lo
       onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{if(!drag.current)return;const r=e.currentTarget.getBoundingClientRect();setPan({x:drag.current.px+(e.clientX-drag.current.x)*1000/r.width,y:drag.current.py+(e.clientY-drag.current.y)*510/r.height});}}
       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}>
-      <defs><clipPath id="wl-equal-earth-clip"><ellipse cx="500" cy="252" rx="489" ry="239"/></clipPath></defs>
-      <ellipse cx="500" cy="252" rx="489" ry="239" fill="#b9e2e8" className="dark:fill-[#172a46]" stroke="#87c3cd" strokeWidth="1.5"/>
-      <g clipPath="url(#wl-equal-earth-clip)">
+      <g>
         <g transform={`translate(${500+pan.x} ${252+pan.y}) scale(${zoom}) translate(-500 -252)`}>
           {[-120,-60,0,60,120].map(lon=><path key={lon} d={Array.from({length:85},(_,i)=>{const [x,y]=project(lon,-84+i*2);return `${i?'L':'M'}${x} ${y}`;}).join(' ')} fill="none" stroke="#7ab5c4" strokeOpacity=".23" strokeWidth=".7"/>)}
           {[-60,-30,0,30,60].map(lat=><path key={lat} d={Array.from({length:181},(_,i)=>{const [x,y]=project(-180+i*2,lat);return `${i?'L':'M'}${x} ${y}`;}).join(' ')} fill="none" stroke="#7ab5c4" strokeOpacity=".23" strokeWidth=".7"/>)}

@@ -241,7 +241,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
       </div>
 
       {/* Safety & Emergency Contacts Section (Refinery work on emergency contacts as requested) */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-6 shadow-xs space-y-6">
+      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-6 shadow-xs space-y-6 w-full max-w-3xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
           <div>
             <h3 className="font-display font-bold text-base text-stone-950 dark:text-stone-50">
