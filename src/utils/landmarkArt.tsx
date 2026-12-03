@@ -132,97 +132,25 @@ const flagForCountry = (country: string): string => {
     : '🌐';
 };
 
-/** Full circular passport stamp as one SVG: arced country name along the top,
- * landmark art in the middle, full city names stacked below (never truncated),
- * year at the bottom flanked by tiny stars. Ink colour comes from currentColor. */
+/** Tactile travel-document stamp. Flag is rendered as real HTML text rather than
+ * an SVG foreignObject, which was unreliable on several browsers. */
 export const PassportStamp: React.FC<{ country: string; year: string; cities: string[]; className?: string; bottomText?: string }> = ({
-  country,
-  year,
-  cities,
-  className,
-  bottomText
+  country, year, cities, className = '', bottomText
 }) => {
-  const uid = React.useId().replace(/:/g, '');
-  const arcId = `stamp-arc-${uid}`;
-  const arcBotId = `stamp-arc-bot-${uid}`;
   const displayCountry = fullCountryName(country);
   const flag = flagForCountry(country);
-  const names = cities.map((c) => c.split(',')[0].trim()).filter(Boolean);
-  const shown = names.slice(0, 2);
-  const extra = names.length - shown.length;
+  const cityLine = cities.filter(Boolean).slice(0, 2).join(' · ');
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden>
-      <defs>
-        <path id={arcId} d="M 60 60 m -44 0 a 44 44 0 1 1 88 0 a 44 44 0 1 1 -88 0" fill="none" />
-        <path id={arcBotId} d="M 14 56 a 46 46 0 0 0 92 0" fill="none" />
-      </defs>
-      {/* rings */}
-      <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="4 3.5" opacity="0.9" />
-      <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.55" />
-      {/* country around the top arc */}
-      <text
-        fontSize="10"
-        fontWeight="800"
-        letterSpacing="3"
-        fill="currentColor"
-        style={{ textTransform: 'uppercase', fontFamily: 'inherit' }}
-      >
-        <textPath href={`#${arcId}`} startOffset="25%" textAnchor="middle">
-          {displayCountry.toUpperCase()}
-        </textPath>
-      </text>
-      {/* Single circular flag at the centre — no extra badge below the stamp. */}
-      <circle cx="60" cy="48" r="19" fill="white" fillOpacity="0.16" stroke="currentColor" strokeWidth="0.8" opacity="0.8" />
-      <foreignObject x="43" y="31" width="34" height="34">
-        <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '27px', lineHeight: 1, background: 'rgba(255,255,255,.12)' }}>
-          {flag}
+    <div className={`relative rounded-full border-[3px] border-current p-[5%] flex items-center justify-center text-center ${className}`} aria-label={`${displayCountry}, ${cityLine}, ${year}`}>
+      <div className="absolute inset-[3%] rounded-full border border-dashed border-current opacity-60 pointer-events-none" />
+      <div className="relative w-full h-full rounded-full border border-current/40 flex flex-col items-center justify-center gap-[2%] px-[8%] bg-current/[0.025]">
+        <div className="text-[clamp(8px,1.05vw,13px)] leading-tight font-black tracking-[0.08em] uppercase break-words max-w-full" style={{fontFamily:'Georgia,serif'}}>{displayCountry}</div>
+        <div className="h-[36%] aspect-square rounded-full border-2 border-current/60 bg-white/80 shadow-sm flex items-center justify-center overflow-hidden" aria-hidden>
+          <span className="text-[clamp(24px,3.3vw,43px)] leading-none">{flag}</span>
         </div>
-      </foreignObject>
-      {/* city names — full names, one per line, italic serif */}
-      {shown.map((c, i) => (
-        <text
-          key={c + i}
-          x="60"
-          y={(bottomText ? 76 : 75) + i * 10}
-          textAnchor="middle"
-          fontSize={bottomText ? '6.5' : '7'}
-          fontStyle="italic"
-          letterSpacing="0.6"
-          fill="currentColor"
-          opacity="0.9"
-          style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-        >
-          {c}
-        </text>
-      ))}
-      {extra > 0 && (
-        <text x="60" y={75 + shown.length * 10} textAnchor="middle" fontSize="6.5" fill="currentColor" opacity="0.6" fontStyle="italic">
-          +{extra} more
-        </text>
-      )}
-      {/* bottom arc overprint, e.g. IMMIGRATION CLEARED */}
-      {bottomText && (
-        <text fontSize="6" fontWeight="800" letterSpacing="1.8" fill="currentColor" opacity="0.95">
-          <textPath href={`#${arcBotId}`} startOffset="50%" textAnchor="middle">
-            {bottomText.toUpperCase()}
-          </textPath>
-        </text>
-      )}
-      {/* year flanked by tiny stars */}
-      <text x="48" y="105.5" textAnchor="middle" fontSize="6" fill="currentColor" opacity="0.8">✦</text>
-      <text x="72" y="105.5" textAnchor="middle" fontSize="6" fill="currentColor" opacity="0.8">✦</text>
-      <text
-        x="60"
-        y="106"
-        textAnchor="middle"
-        fontSize="8.5"
-        fontWeight="700"
-        letterSpacing="2"
-        fill="currentColor"
-        style={{ fontFamily: 'ui-monospace, monospace' }}
-      >
-        {year}
-      </text>
-    </svg>
+        <div className="max-w-full text-[clamp(8px,0.9vw,11px)] leading-tight font-semibold break-words" style={{fontFamily:'Georgia,serif'}}>{cityLine || (bottomText ? 'HOME' : 'VISITED')}</div>
+        <div className="text-[clamp(7px,0.85vw,11px)] font-black tracking-[0.13em] uppercase">{bottomText ? 'HOME · '+year : '✦ '+year+' ✦'}</div>
+      </div>
+    </div>
   );
 };

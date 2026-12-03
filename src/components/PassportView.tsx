@@ -10,7 +10,6 @@ import {
   Link2,
   ChevronLeft,
   ChevronRight,
-  Trophy,
   Edit3,
   Camera,
   X
@@ -182,7 +181,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
   );
   const recordedPlaces = itineraries.reduce((total, it) => total + (it.days || []).reduce((n, day) => n + stopsForDay(day).length, 0), 0);
   const recordedDays = itineraries.reduce((total, it) => total + (it.days || []).length, 0);
-  const countryCount = new Set(itineraries.map(it => (it.country || it.destination.split(',').pop() || '').trim().toLowerCase()).filter(Boolean)).size;
+  const countryCount = stamps.length; // Same visited-country definition as the stamp collection and achievements.
   const languages = currentUser.languages || [];
   const hobbies = currentUser.interests || [];
   // Year the traveller registered with WanderLust — persisted on first launch
@@ -244,8 +243,8 @@ export const PassportView: React.FC<PassportViewProps> = ({
     e.preventDefault();
     onUpdateProfile?.({
       name: editName.trim() || currentUser.name,
-      country: editCountry.trim() || currentUser.country,
-      homeCity: editHomeCity.trim() || currentUser.homeCity,
+      country: editCountry.trim(),
+      homeCity: editHomeCity.trim(),
       bio: editBio.trim(),
       instagram: editInstagram.replace(/^@/, '').trim(),
       website: editWebsite.trim(),
@@ -452,10 +451,22 @@ export const PassportView: React.FC<PassportViewProps> = ({
                     </div>
                   </div>
                 </div>
-                {/* Use the formerly empty lower half of the original passport. */}
-                <div className="mt-8 sm:mt-12 mb-12 pt-5 border-t border-white/15">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-200/80 mb-4">Travel record</div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-5">
+                {/* Security-document details and the former achievements, unified with identity. */}
+                <div className="mt-7 pt-5 border-t border-violet-200/25">
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div className="flex items-center gap-2 min-w-0 text-violet-100/85">
+                      <span className="inline-flex h-7 w-9 items-center justify-center rounded-md border border-violet-200/40 bg-white/10 text-sm" aria-hidden>▣</span>
+                      <span className="text-[10px] sm:text-xs font-bold tracking-[0.13em] uppercase">Passport · Passeport · Pasaporte</span>
+                    </div>
+                    <div className="relative h-12 w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
+                      <div className="h-9 w-9 rounded-full border border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-white/85">WL</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Route className="h-4 w-4 text-violet-200" />
+                    <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-violet-100">Travel record & achievements</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:gap-x-6">
                     {([
                       ['Countries', countryCount.toLocaleString()],
                       ['Cities', uniqueCities.size.toLocaleString()],
@@ -464,9 +475,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
                       ['Recorded days', recordedDays.toLocaleString()],
                       ['Distance', `${totalDistanceKm.toLocaleString()} km`]
                     ] as const).map(([label, value]) => (
-                      <div key={label} className="min-w-0">
-                        <div className="text-[9px] uppercase tracking-[0.18em] text-stone-400">{label}</div>
-                        <div className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-white tabular-nums break-words">{value}</div>
+                      <div key={label} className="min-w-0 rounded-xl border border-violet-200/15 bg-white/[0.055] px-3 py-3 sm:px-4 sm:py-4">
+                        <div className="text-[9px] uppercase tracking-[0.12em] text-violet-100/65">{label}</div>
+                        <div className="mt-1 font-display text-lg sm:text-2xl font-bold text-white tabular-nums break-words">{value}</div>
                       </div>
                     ))}
                   </div>
@@ -506,21 +517,18 @@ export const PassportView: React.FC<PassportViewProps> = ({
                     {getTranslation('passportEmpty')}
                   </div>
                 ) : (
-                  <div className="relative sm:min-h-[28rem]" style={{ minHeight: '22.5rem' }}>
-                    {stampPages[p - 1].map((st, i) => {
-                      const rot = ((i * 47 + p * 13) % 19) - 9;
-                      const pos = stampScatter(p)[i] ?? { left: '12%', top: '16%' };
-                      return (
+                  <div className="grid grid-cols-2 gap-5 sm:gap-8 py-3 sm:py-6">
+                    {stampPages[p - 1].map((st, i) => (
+                      <div key={`${st.country}-${st.year}`} className="flex items-center justify-center min-w-0">
                         <div
-                          key={`${st.country}-${st.year}`}
-                          className={`absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full select-none ${STAMP_INKS[(i + p) % STAMP_INKS.length]}`}
-                          style={{ left: pos.left, top: pos.top, transform: `rotate(${rot}deg)` }}
-                          title={`${st.cities.length ? `${st.cities.join(', ')}, ` : ''}${st.country} · ${st.year}`}
+                          className={`w-full max-w-[210px] aspect-square select-none ${STAMP_INKS[(i + p) % STAMP_INKS.length]}`}
+                          style={{ transform: `rotate(${((i * 7 + p * 3) % 11) - 5}deg)` }}
+                          title={`${st.cities.join(', ')}, ${st.country} · ${st.year}`}
                         >
                           <PassportStamp country={st.country} year={st.year} cities={st.cities} className="w-full h-full" />
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -651,45 +659,6 @@ export const PassportView: React.FC<PassportViewProps> = ({
                   {interest}
                 </span>
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── My Achievements ────────────────────────────────────────────── */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xs">
-        <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 mb-5">
-          <Trophy className="w-4 h-4" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em]">
-            {getTranslation('achieveTitle')}
-          </span>
-        </div>
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700 flex flex-col items-center justify-center text-center">
-            <Globe className="w-4 h-4 text-violet-500 dark:text-violet-300 mb-2" />
-            <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 tabular-nums">
-              {stamps.length}
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400 mt-1">
-              {getTranslation('statCountries')}
-            </div>
-          </div>
-          <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700 flex flex-col items-center justify-center text-center">
-            <Route className="w-4 h-4 text-emerald-500 dark:text-emerald-300 mb-2" />
-            <div className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 tabular-nums">
-              {totalDistanceKm > 0 ? totalDistanceKm.toLocaleString() : '—'}
-            </div>
-            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.08em] text-stone-400 mt-1 leading-tight">
-              {getTranslation('statTotalKm')}
-            </div>
-          </div>
-          <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700 flex flex-col items-center justify-center text-center">
-            <StampIcon className="w-4 h-4 text-amber-500 dark:text-amber-300 mb-2" />
-            <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 tabular-nums">
-              {stamps.length}
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400 mt-1">
-              {getTranslation('statStamps')}
             </div>
           </div>
         </div>
