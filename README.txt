@@ -1,5 +1,16 @@
-WanderLust preview #2 targeted patch
-Files changed: PassportView.tsx, landmarkArt.tsx, SharedActivitiesView.tsx, TripRouteMap.tsx.
-Changes: passport stamp fallback uses country instead of 'Visited city not recorded'; destination city used when itinerary.cities missing; Activities search and heading styling brought closer to Stories & Tips; route map wrapper width made explicit and desktop map height increased.
-Limitations: Journal-memory synchronization is NOT implemented. It needs a shared data source and completed-trip status semantics. Trip map may still be constrained by ancestor layout outside these components. Build could not be run because vite was unavailable in the execution environment.
-Install: copy src folder into repository on passport-map-redesign, review diff, run npm run build, commit/push if successful. Do not merge to master before visual QA.
+WanderLust route distance consistency patch
+
+Files:
+- src/utils/placeGeo.ts
+- src/components/TripRouteMap.tsx
+
+Changes:
+- One OSRM response supplies road geometry, distance, and driving duration.
+- Removes the second independent road-geometry request in TripRouteMap.
+- Chooses the shortest route among OSRM alternatives and rejects routes with endpoints snapped >10 km from the requested coordinates.
+- Avoids unnecessary road requests for flight and ferry legs.
+- Leaves existing markers, map provider, UI and route styling unchanged.
+
+IMPORTANT: This does not correct wrongly geocoded stops or guarantee a match to Google Maps. Confirm Zagreb and Budapest coordinates and test on the preview. Public OSRM demo is not production-grade routing infrastructure.
+
+Install: Copy src/ into repository on passport-map-redesign, run npm run build, commit and push.

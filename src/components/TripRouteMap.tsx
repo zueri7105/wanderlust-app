@@ -235,24 +235,6 @@ const crossesOcean = (a: [number, number], b: [number, number]): boolean => {
   return water >= 6; // mostly water — an ocean strait, not a coastal road
 };
 
-/** Road-following geometry for land legs, fetched from the public OSRM demo
- *  server (OpenStreetMap road network). Cached per leg; [] marks "failed, use straight". */
-const roadKey = (a: [number, number], b: [number, number]) =>
-  `${a[0].toFixed(5)},${a[1].toFixed(5)}>${b[0].toFixed(5)},${b[1].toFixed(5)}`;
-
-const fetchRoadRoute = async (a: [number, number], b: [number, number]): Promise<[number, number][] | null> => {
-  try {
-    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
-    const json = await res.json();
-    const coords = json?.routes?.[0]?.geometry?.coordinates;
-    if (!Array.isArray(coords) || coords.length < 2) return null;
-    return coords.map(([lng, lat]: [number, number]) => [lat, lng] as [number, number]);
-  } catch {
-    return null;
-  }
-};
-
 /** Stable key for a leg so the chosen transport mode survives reloads. */
 const legKey = (from: RouteStop, to: RouteStop) => `${from.label}→${to.label}`;
 
@@ -364,10 +346,6 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   const visible =
     activeDay === 0 ? stopsByDay : stopsByDay.filter((x) => x.day.dayNumber === activeDay);
 
-  // Road-following paths for land legs — fetched once per leg, cached in state
-  const [roadPaths, setRoadPaths] = useState<Record<string, [number, number][] | null>>({});
-  const roadPending = useRef<Set<string>>(new Set());
-
   const visibleSignature = JSON.stringify(
     visible.map(({ day, stops }) => [
       day.dayNumber,
@@ -375,26 +353,6 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       day.legModes || {}
     ])
   );
-
-  useEffect(() => {
-    visible.forEach(({ day, stops }) => {
-      stops.slice(0, -1).forEach((from, i) => {
-        const to = stops[i + 1];
-        const { mode } = modeForLeg(day, from, to);
-        if (TRAVEL_MODE_LINE[mode] !== 'solid') return; // ferries + flights keep their own paths
-        const a: [number, number] = [from.lat, from.lng];
-        const b: [number, number] = [to.lat, to.lng];
-        const key = roadKey(a, b);
-        if (roadPaths[key] !== undefined || roadPending.current.has(key)) return;
-        roadPending.current.add(key);
-        fetchRoadRoute(a, b).then((path) => {
-          roadPending.current.delete(key);
-          setRoadPaths((prev) => ({ ...prev, [key]: path }));
-        });
-      });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleSignature]);
 
   const allPoints: Array<[number, number]> = visible.flatMap((x) =>
     x.stops.map((s) => [s.lat, s.lng] as [number, number])
@@ -418,8 +376,8 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       else airport⇄airport flies, else a distance-based guess. */
   const modeForLeg = (day: ItineraryDay, from: RouteStop, to: RouteStop): { mode: TravelMode; km: number; measured: boolean } => {
     const km = haversineKm(from.lat, from.lng, to.lat, to.lng);
-    // Road-network distance once OSRM has measured it — the same figure Google
-    // Maps quotes — falling back to the straight line until then.
+    // Road-network distance from shared OSRM cache; Google may choose a different route.
+    // Before routing resolves, only a straight-line estimate is available.
     const measuredKm = getLegRoute([from.lat, from.lng], [to.lat, to.lng])?.km ?? null;
     const road = measuredKm ?? km;
     const saved = day.legModes?.[legKey(from, to)] as TravelMode | undefined;
@@ -434,15 +392,18 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
 
   /** Queue road-network measurements for every visible leg (no-op when cached). */
   useEffect(() => {
-    visible.forEach(({ stops }) => {
+    visible.forEach(({ day, stops }) => {
       for (let i = 1; i < stops.length; i += 1) {
         const from = stops[i - 1];
         const to = stops[i];
+        const selectedMode = day.legModes?.[legKey(from, to)] as TravelMode | undefined;
+        if (selectedMode === 'flight' || selectedMode === 'ferry' ||
+            (!selectedMode && isAirportLeg(from.label, to.label))) continue;
         fetchLegRoute([from.lat, from.lng], [to.lat, to.lng]);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleSignature, geoVer]);
+  }, [visibleSignature]);
 
   const chooseMode = (leg: PickedLeg, mode: TravelMode) => {
     const day = days.find((d) => d.dayNumber === leg.dayNumber);
@@ -506,7 +467,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                   const a: [number, number] = [from.lat, from.lng];
                   const b: [number, number] = [to.lat, to.lng];
                   const dotted = lineKind !== 'solid';
-                  const road = lineKind === 'solid' ? roadPaths[roadKey(a, b)] : null;
+                  const road = lineKind === 'solid' ? getLegRoute(a, b)?.geometry : null;
                   const positions = lineKind === 'curved-dotted'
                     ? flightArc(a, b)
                     : road && road.length > 1
