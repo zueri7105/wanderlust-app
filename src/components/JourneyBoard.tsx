@@ -25,6 +25,7 @@ import {
   Trash2,
   MapPin,
   CalendarDays,
+  GripVertical,
   Sparkles,
   Star,
   Pencil,
@@ -378,6 +379,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   onUpdateItinerary
 }) => {
   const [manageDaysOpen, setManageDaysOpen] = useState(false);
+  const draggedDay = useRef<number | null>(null);
   const [pendingDeleteDay, setPendingDeleteDay] = useState<number | null>(null);
   const [moveTarget, setMoveTarget] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState(0); // 0 = Overview, else 1-based day number
@@ -660,8 +662,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   );
   const checked = useMemo(() => loadChecked(), [checklistVer]);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const photoDayRef = useRef<{ day: number; stop: string | null }>({ day: 0, stop: null }); // where the open file picker's photos go
   const dayRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const dayDate = (idx: number): string => {
@@ -877,6 +877,23 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     setActiveDay(n);
   };
 
+  // Drag handles reorder day contents without silently changing the trip date range.
+  // Dates belong to calendar slots; the activities move to the new slot.
+  const reorderDay = (from: number, to: number) => {
+    if (from === to || !onUpdateItinerary) return;
+    const days = [...itinerary.days];
+    const fromIndex = days.findIndex(d => d.dayNumber === from);
+    const toIndex = days.findIndex(d => d.dayNumber === to);
+    if (fromIndex < 0 || toIndex < 0) return;
+    const calendarDates = days.map((d, i) => d.date || dateForDay(d, i));
+    const [moved] = days.splice(fromIndex, 1);
+    days.splice(toIndex, 0, moved);
+    onUpdateItinerary({ ...itinerary, days: days.map((d, i) => ({
+      ...d, dayNumber: i + 1, date: calendarDates[i]
+    })) });
+    setActiveDay(0);
+  };
+
   const dayHasContent = (d: ItineraryDay) => Boolean(
     d.morningActivity?.trim() || d.afternoonActivity?.trim() || d.eveningActivity?.trim() ||
     d.note?.trim() || d.photos?.length || Object.values(d.stopPhotos || {}).some(p => p.length)
@@ -928,29 +945,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
-  const addPhotos = async (files: FileList | null) => {
-    if (!files) return;
-    const target = photoDayRef.current;
-    const d = itinerary.days.find((x) => x.dayNumber === target.day);
-    if (!d) return;
-    const urls: string[] = [];
-    for (const f of Array.from(files).slice(0, 6)) {
-      try {
-        urls.push(await fileToDataUrl(f));
-      } catch {
-        /* skip unreadable files */
-      }
-    }
-    if (!urls.length) return;
-    if (target.stop) {
-      // photos belong to this activity's own box under its heading
-      updateDay(d.dayNumber, {
-        stopPhotos: { ...(d.stopPhotos || {}), [target.stop]: [...(d.stopPhotos?.[target.stop] || []), ...urls] }
-      });
-    } else {
-      updateDay(d.dayNumber, { photos: [...(d.photos || []), ...urls] });
-    }
-  };
+
 
   const pickCover = async (files: FileList | null) => {
     if (!files || !files[0]) return;
@@ -1024,7 +1019,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </div>
             <div className="space-y-2">
               {itinerary.days.map((d,i) => (
-                <div key={d.dayNumber} className="flex items-center gap-3 rounded-2xl border border-blue-100 dark:border-slate-700 bg-blue-50/50 dark:bg-slate-800 p-3">
+                <div key={d.dayNumber} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (draggedDay.current !== null) reorderDay(draggedDay.current, d.dayNumber); draggedDay.current = null; }} className="flex items-center gap-3 rounded-2xl border border-blue-100 dark:border-slate-700 bg-blue-50/50 dark:bg-slate-800 p-3">
+                  <span draggable onDragStart={e => { draggedDay.current = d.dayNumber; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { draggedDay.current = null; }} role="button" tabIndex={0} aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder" className="cursor-grab active:cursor-grabbing touch-none text-slate-400 hover:text-blue-600"><GripVertical className="w-5 h-5" /></span>
                   <span className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-700 dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
                   <div className="flex-1 min-w-0"><div className="font-bold text-sm">Day {d.dayNumber}</div><div className="text-xs text-slate-500 dark:text-slate-400">{dateForDay(d,i)}{dayHasContent(d) ? ' · Has saved content' : ''}</div></div>
                   <button type="button" disabled={itinerary.days.length<=1} aria-label={`Remove Day ${d.dayNumber}`} title={`Remove Day ${d.dayNumber}`} onClick={() => { if(dayHasContent(d)){setPendingDeleteDay(d.dayNumber);setMoveTarget(null);}else removeDay(d.dayNumber); }} className="p-2 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-30"><Trash2 className="w-5 h-5" /></button>
@@ -1561,7 +1557,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           const legStoreKey = leg ? `${leg.from}→${leg.to}` : '';
                           const stopCardKey = `${itinerary.id}:${d.dayNumber}:${stop.label}`;
                           const stopExpanded = isStopExpanded(stopCardKey);
-                          const stopImage = d.stopPhotos?.[stop.label]?.[0] || activityImageUrl(stop.label, itinerary.destination);
+                          const stopImage = activityImageUrl(stop.label, itinerary.destination);
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
                               {slotHeader && (
@@ -1635,17 +1631,11 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
                               <SwipeableStop onDelete={() => renameStop(d, idx, '')}>
-                                <div className={`p-3 sm:p-4 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm hover:shadow-md transition-all ${stopExpanded ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-100 dark:ring-blue-900/40' : 'border-slate-200 dark:border-slate-700'}`}>
+                                <div className={`w-full p-3 sm:p-4 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm hover:shadow-md transition-all ${stopExpanded ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-100 dark:ring-blue-900/40' : 'border-slate-200 dark:border-slate-700'}`}>
                                   <div className="flex items-center gap-2.5">
-                                    <span
-                                      className="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-sm"
-                                      style={{ backgroundColor: dayColor }}
-                                    >
-                                      {idx + 1}
-                                    </span>
                                     <SmartImage src={stopImage} color={dayColor} className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-2xl shrink-0 border border-blue-100 dark:border-slate-700 shadow-sm" iconCls="w-6 h-6" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
-                                      <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{String(idx + 1).padStart(2, '0')} · {getTranslation(meta.key)}</span>
+                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-extrabold text-blue-700 dark:text-blue-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
                                       <span className="text-[11px] text-blue-600 dark:text-blue-300 flex items-center gap-1">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
                                     </button>
@@ -1759,47 +1749,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         </div>
                                       )}
                                     </div>
-                                    {(d.stopPhotos?.[stop.label] || []).length > 0 && (
-                                      <div className="flex flex-wrap gap-1.5 pb-1">
-                                        {(d.stopPhotos?.[stop.label] || []).map((url, pi) => (
-                                          <span key={pi} className="relative group">
-                                            <img
-                                              src={url}
-                                              alt=""
-                                              className="w-14 h-14 rounded-lg object-cover border border-stone-200 dark:border-stone-700"
-                                            />
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                updateDay(d.dayNumber, {
-                                                  stopPhotos: {
-                                                    ...(d.stopPhotos || {}),
-                                                    [stop.label]: (d.stopPhotos?.[stop.label] || []).filter((_, j) => j !== pi)
-                                                  }
-                                                })
-                                              }
-                                              className="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] rounded-full bg-stone-900 text-white items-center justify-center hidden group-hover:flex"
-                                              aria-label="Remove photo"
-                                            >
-                                              <X className="w-2.5 h-2.5" />
-                                            </button>
-                                          </span>
-                                        ))}
-                                      </div>
-                                    )}
-                                    <div className={`flex items-center ${(d.stopPhotos?.[stop.label] || []).length > 0 ? 'pb-1' : ''}`}>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          photoDayRef.current = { day: d.dayNumber, stop: stop.label };
-                                          fileInputRef.current?.click();
-                                        }}
-                                        className="inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
-                                      >
-                                        <ImagePlus className="w-3 h-3" />
-                                        <span>{getTranslation('jdAddPhoto')}</span>
-                                      </button>
-                                    </div>
                                   </div>}
                                 </div>
                               </SwipeableStop>
@@ -1812,17 +1761,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
               })}
             </div>
           </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={(e) => {
-              addPhotos(e.target.files);
-              e.target.value = '';
-            }}
-          />
+
         </div>
       )}
 

@@ -1,0 +1,16 @@
+WanderLust itinerary update - 2026-12-03
+
+Source: user-provided wanderlust-app-restored(20261203-125008).zip
+
+Changed:
+- Manage Days: six-dot drag handle restored; desktop drag/drop rearranges day contents while preserving date slots.
+- Activity cards: removed redundant red numbered circles; retained and emphasized existing 01 / 02 labels without moving them.
+- Activity cards: use available card width on desktop; mobile photo dimensions unchanged.
+- Activity images: removed unlicensed LoremFlickr hotlinks. Added locally generated original SVG place illustrations for Zagreb, Dubrovnik, Stockholm and airports, with a generic illustration fallback.
+- Removed activity-thumbnail photo upload/edit controls. Existing trip cover editing and saved personal photos elsewhere remain intact.
+
+Important:
+- No third-party photographs are bundled. The fallback artwork is illustrative and is not a photo-realistic depiction of each venue. A verified commercial photo catalogue would be needed for real place photos.
+- Build verification could not finish because dependency installation timed out in this environment. Test npm install and npm run build before deployment.
+- Day reordering uses desktop HTML drag/drop. Mobile touch reordering requires further implementation.
+- Do not merge into master before reviewing Deploy Preview #2.
