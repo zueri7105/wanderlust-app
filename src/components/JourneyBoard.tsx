@@ -266,7 +266,7 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
   };
 
   return (
-    <div className="relative rounded-xl">
+    <div className="relative rounded-xl w-full min-w-0">
       {/* Red delete zone behind the bullet, revealed on swipe-left. Only
           mounted while open so it never pokes out behind the bullet — in
           Daybreak (light mode) the bullet's translucent light card would
@@ -284,7 +284,7 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
       )}
       <div
         style={{ transform: `translateX(${offset}px)` }}
-        className={`relative touch-pan-y select-none ${dragging ? '' : 'transition-transform'}`}
+        className={`relative w-full min-w-0 touch-pan-y select-none ${dragging ? '' : 'transition-transform'}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -346,6 +346,10 @@ const SmartImage: React.FC<{
  * For locations without a verified photograph, retain the original local illustration.
  */
 const licensedPhotoCache = new Map<string, {url:string; attribution:string} | null>();
+/** Wikimedia Commons thumbnails: no Google-image scraping or unlicensed stock photos.
+ * Only accept an image whose filename matches the actual named place and whose
+ * metadata explicitly allows commercial use. Keep attribution attached to the photo.
+ */
 const LicensedPlaceImage: React.FC<{place:string; destination:string; fallback:string; className:string}> = ({place,destination,fallback,className}) => {
   const [photo,setPhoto] = useState<{url:string;attribution:string}|null>(null);
   const [broken,setBroken] = useState(false);
@@ -353,34 +357,38 @@ const LicensedPlaceImage: React.FC<{place:string; destination:string; fallback:s
     let live=true;
     setBroken(false);
     setPhoto(null);
-    const key = `${place}|${destination}`.toLowerCase();
-    if(licensedPhotoCache.has(key)) { setPhoto(licensedPhotoCache.get(key) || null); return ()=>{live=false}; }
-    const controller = new AbortController();
-    const search = /airport|terminal/i.test(place) ? `${place} airport` : `${place} ${destination} landmark`;
-    const params = new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:bitmap ${search}`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'500',format:'json',origin:'*'});
+    const key=`${place}|${destination}`.toLocaleLowerCase();
+    if(licensedPhotoCache.has(key)) {setPhoto(licensedPhotoCache.get(key)||null);return ()=>{live=false};}
+    const controller=new AbortController();
+    const normalized=place.trim().replace(/\s*\([^)]*\)/g,'');
+    const query=/airport|aeropuerto|flughafen|arlanda/i.test(normalized)
+      ? `\"${normalized}\" airport` : `\"${normalized}\" landmark`; 
+    const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:query,gsrnamespace:'6',gsrlimit:'20',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'600',format:'json',origin:'*'});
+    const clean=(v:string)=>v.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim();
     fetch(`https://commons.wikimedia.org/w/api.php?${params}`,{signal:controller.signal})
       .then(r=>r.ok?r.json():Promise.reject(new Error('Commons unavailable')))
       .then(data=>{
-        const pages=Object.values(data?.query?.pages || {}) as any[];
-        const match=pages.find(page=>{
-          const info=page.imageinfo?.[0], meta=info?.extmetadata || {};
-          const licence=(meta.LicenseShortName?.value || '').toLowerCase();
-          const allowed=/^(cc0|public domain|cc by(?:-sa)?(?: [234]\.0)?)/i.test(licence) && !/nc|nd/i.test(licence);
-          const title=(page.title || '').toLowerCase();
-          const terms=place.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
-          return allowed && !!(info?.thumburl || info?.url) && terms.some(w=>title.includes(w));
-        });
-        const info=match?.imageinfo?.[0];
-        const meta=info?.extmetadata || {};
-        const value=info ? {url:info.thumburl || info.url,attribution:`Wikimedia Commons · ${meta.LicenseShortName?.value || 'licensed'} · ${String(meta.Artist?.value || 'Contributor').replace(/<[^>]*>/g,'').slice(0,90)}`} : null;
+        const pages=Object.values(data?.query?.pages||{}) as any[];
+        const tokens=normalized.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t=>t.length>=4);
+        const valid=pages.map(page=>{
+          const info=page.imageinfo?.[0];const meta=info?.extmetadata||{};
+          const license=clean(String(meta.LicenseShortName?.value||'')).toLowerCase();
+          const permitted=/^(cc0|public domain|cc by(?:-sa)?(?:[ -]?[234]\.0)?)/i.test(license) && !/\bnc\b|\bnd\b/i.test(license);
+          const title=String(page.title||'').toLocaleLowerCase();
+          const score=tokens.reduce((n,t)=>n+(title.includes(t)?1:0),0);
+          return {info,meta,license,score,permitted};
+        }).filter(c=>c.permitted&&c.info&&(c.info.thumburl||c.info.url)&&c.score>0)
+          .sort((a,b)=>b.score-a.score);
+        const best=valid[0];
+        const value=best?{url:best.info.thumburl||best.info.url,attribution:`Wikimedia Commons · ${clean(String(best.meta.Artist?.value||'Contributor')).slice(0,100)} · ${best.license}`} : null;
         licensedPhotoCache.set(key,value);
         if(live)setPhoto(value);
       }).catch(()=>{if(live)setPhoto(null)});
     return ()=>{live=false;controller.abort()};
   },[place,destination]);
-  return <span className={`${className} relative overflow-hidden block bg-slate-100 dark:bg-slate-800`} title={photo?.attribution || `Original WanderLust illustration of ${place}`}>
-    <img src={photo && !broken ? photo.url : fallback} alt={place} loading="lazy" onError={()=>setBroken(true)} className="w-full h-full object-cover" />
-    {photo && !broken && <span className="absolute bottom-0 left-0 right-0 bg-black/65 text-white text-[7px] leading-tight px-1 py-0.5 truncate" title={photo.attribution}>Wikimedia Commons · licensed</span>}
+  return <span className={`${className} relative overflow-hidden block bg-slate-100 dark:bg-slate-800`} title={photo?.attribution||`WanderLust illustration: ${place}`}>
+    <img src={photo&&!broken?photo.url:fallback} alt={place} loading="lazy" onError={()=>setBroken(true)} className="w-full h-full object-cover" />
+    {photo&&!broken&&<span className="absolute bottom-0 left-0 right-0 bg-black/75 text-white text-[8px] leading-tight px-1 py-0.5 truncate" title={photo.attribution}>{photo.attribution}</span>}
   </span>;
 };
 
@@ -1678,7 +1686,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                   <div className="flex items-center gap-2.5">
                                     <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-2xl shrink-0 border border-blue-100 dark:border-slate-700 shadow-sm" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
-                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-slate-500 dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
+                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#64748B] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
                                       <span className="text-[11px] text-blue-600 dark:text-blue-300 flex items-center gap-1">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
                                     </button>

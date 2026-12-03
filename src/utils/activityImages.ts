@@ -15,11 +15,14 @@ export function activityImageUrl(activityText: string, destinationHint: string, 
   const airport = /airport|terminal|aeropuerto|flughafen/.test(lower);
   const zagreb = /zagreb/.test(lower);
   const dubrovnik = /dubrovnik/.test(lower) && !airport;
+  const budapest = /budapest|parliament of hungary|hungarian parliament/.test(lower);
   const stockholm = /stockholm|arlanda/.test(lower) && !airport;
-  const city = zagreb || dubrovnik || stockholm;
+  const city = zagreb || dubrovnik || stockholm || budapest;
   const label = escapeXml(place.length > 26 ? place.slice(0, 25) + '…' : place);
   const skyline = airport
     ? `<path d="M22 126h212v36H22z" fill="#DDEAF2"/><path d="M38 100h180v32H38z" fill="#FAFCFF" stroke="#4D799A" stroke-width="3"/><path d="M52 111h152" stroke="#8BC5D9" stroke-width="9" stroke-dasharray="15 5"/><path d="M150 100V62h9v38" stroke="#4D799A" stroke-width="3" fill="none"/><path d="M138 62h33l-7-12h-18z" fill="#E7F2FA" stroke="#4D799A" stroke-width="2"/><path d="M75 70l45 9 35-16 10 3-27 23 18 7-4 7-31-6-27 11-8-4 22-20-36-9z" fill="#286DA0"/>`
+    : budapest
+    ? `<path d="M0 164h256v36H0z" fill="#79B9D0"/><path d="M20 165V112h216v53" fill="#F5E6D0" stroke="#A27D68" stroke-width="3"/><path d="M80 112V85h96v27" fill="#EAD4B9" stroke="#A27D68" stroke-width="3"/><path d="M112 85V58h32v27" fill="#EAD4B9" stroke="#A27D68" stroke-width="3"/><path d="M106 58l22-39 22 39z" fill="#B87572"/><path d="M39 112V79h18v33M198 112V79h18v33" fill="#F0D5B8" stroke="#A27D68" stroke-width="2"/><path d="M35 79l13-24 13 24M194 79l13-24 13 24" fill="#B87572"/><path d="M35 134h186" stroke="#C19A7B" stroke-width="3"/><path d="M30 152h195" stroke="#C19A7B" stroke-width="3"/><path d="M89 115v45m20-45v45m20-45v45m20-45v45m20-45v45" stroke="#A27D68" stroke-width="3"/>`
     : zagreb
     ? `<path d="M26 166V100h45v66M72 166V75h44v91M121 166V99h38v67M165 166V80h55v86" fill="#F5E4C9" stroke="#C97E68" stroke-width="3"/><path d="M79 75l15-22 15 22M171 80l21-28 21 28" fill="#D98073"/><path d="M93 53V34M191 52V30" stroke="#6C86A2" stroke-width="4"/><path d="M43 117h15m30-17h14m76 10h25" stroke="#79B8D2" stroke-width="7"/>`
     : dubrovnik

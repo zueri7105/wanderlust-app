@@ -698,7 +698,7 @@ function WanderLustApp() {
       />
 
       {/* Main Content Viewport */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-28 md:pb-10">
+      <main className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-28 md:pb-10 ${activeTab === 'itinerary' && detailTripId ? 'max-w-none' : 'max-w-6xl'}`}>
         {activeTab === 'itinerary' &&
           (() => {
             const detailTrip = detailTripId

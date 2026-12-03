@@ -1,1 +1,9 @@
-On passport-map-redesign, copy src into your repository. Run npm run build, commit, push. OpenStreetMap standard public tiles are for testing; comply with attribution and tile usage policy. The map translation toggle no longer changes tile style.
+WanderLust trip detail corrections
+
+Apply these 3 files to the matching paths in your passport-map-redesign repository.
+
+Desktop: the App main viewport no longer restricts trip details to max-w-6xl.
+Activity labels: muted slate-blue, original position.
+Place imagery: Wikimedia Commons search for commercial-use photos with attribution; specific Budapest illustration fallback.
+
+Run npm run build on your own machine, then test Deploy Preview #2 before merging. Live image licensing and visual appearance are NOT verified.
