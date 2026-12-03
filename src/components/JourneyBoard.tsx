@@ -910,7 +910,13 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     }
     // Preserve original calendar dates for all remaining days. Removing a middle
     // itinerary day must not silently shift flights or hotel reservations.
-    onUpdateItinerary?.({ ...itinerary, days: survivors.map((d, i) => ({ ...d, dayNumber: i + 1 })) });
+    onUpdateItinerary?.({ ...itinerary, days: survivors.map((d, i) => {
+      const originalIndex = itinerary.days.findIndex(original => original.dayNumber === d.dayNumber);
+      const originalDate = new Date(`${itinerary.startDate}T12:00:00`);
+      originalDate.setDate(originalDate.getDate() + Math.max(0, originalIndex));
+      const date = d.date || `${originalDate.getFullYear()}-${String(originalDate.getMonth()+1).padStart(2,'0')}-${String(originalDate.getDate()).padStart(2,'0')}`;
+      return { ...d, dayNumber: i + 1, date };
+    }) });
     setActiveDay(0);
     setPendingDeleteDay(null);
     setMoveTarget(null);
@@ -967,8 +973,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   const pillCls = (active: boolean) =>
     `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${
       active
-        ? 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 border-stone-950 dark:border-violet-400 shadow-md'
-        : 'bg-white dark:bg-slate-900 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-violet-300 dark:hover:border-violet-600'
+        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-blue-100 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500'
     }`;
 
   return (
@@ -981,7 +987,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
       </div>
 
       {/* Horizontal date tab bar — Overview + one pill per day (owns the map too) */}
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-thin">
         <button type="button" onClick={() => setActiveDay(0)} className={pillCls(activeDay === 0)}>
           <RouteIcon className="w-3.5 h-3.5" />
           <span>{getTranslation('overview')}</span>
@@ -1011,21 +1017,21 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 
       {manageDaysOpen && (
         <div className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white">
+          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white border border-blue-100 dark:border-slate-700">
             <div className="flex items-start justify-between gap-3 mb-5">
-              <div><h2 className="text-xl font-extrabold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Add or remove days from your journey.</p></div>
+              <div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-300 mb-1">WANDERLUST · YOUR JOURNEY</div><h2 className="text-xl font-extrabold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Add or remove days from your journey.</p></div>
               <button type="button" aria-label="Close" onClick={() => setManageDaysOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5" /></button>
             </div>
             <div className="space-y-2">
               {itinerary.days.map((d,i) => (
-                <div key={d.dayNumber} className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
+                <div key={d.dayNumber} className="flex items-center gap-3 rounded-2xl border border-blue-100 dark:border-slate-700 bg-blue-50/50 dark:bg-slate-800 p-3">
                   <span className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-700 dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
                   <div className="flex-1 min-w-0"><div className="font-bold text-sm">Day {d.dayNumber}</div><div className="text-xs text-slate-500 dark:text-slate-400">{dateForDay(d,i)}{dayHasContent(d) ? ' · Has saved content' : ''}</div></div>
                   <button type="button" disabled={itinerary.days.length<=1} aria-label={`Remove Day ${d.dayNumber}`} title={`Remove Day ${d.dayNumber}`} onClick={() => { if(dayHasContent(d)){setPendingDeleteDay(d.dayNumber);setMoveTarget(null);}else removeDay(d.dayNumber); }} className="p-2 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-30"><Trash2 className="w-5 h-5" /></button>
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addDay} className="w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-100 py-3 font-bold"><Plus className="w-5 h-5" /> Add day</button>
+            <button type="button" onClick={addDay} className="w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white py-3 font-bold shadow-sm"><Plus className="w-5 h-5" /> Add day</button>
           </div>
         </div>
       )}
@@ -1109,7 +1115,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {/* Checklist — add your own, tap to strike through when done */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4 shadow-sm h-full">
+          <div className="rounded-2xl border border-blue-100 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4 shadow-sm h-full">
             <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
               {getTranslation('checklistNotes')}
             </div>
@@ -1191,7 +1197,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           </div>
 
           {/* Trip notebook — no edit button: tap the box and write */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3 shadow-sm h-full">
+          <div className="rounded-2xl border border-blue-100 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3 shadow-sm h-full">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
               <NotebookPen className="w-4 h-4 text-violet-600 dark:text-violet-300" />
               <span>{getTranslation('myNotes')}</span>
@@ -1629,7 +1635,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
                               <SwipeableStop onDelete={() => renameStop(d, idx, '')}>
-                                <div className={`p-3 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm transition-colors ${stopExpanded ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-100 dark:ring-blue-900/40' : 'border-slate-200 dark:border-slate-700'}`}>
+                                <div className={`p-3 sm:p-4 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm hover:shadow-md transition-all ${stopExpanded ? 'border-blue-400 dark:border-blue-500 ring-1 ring-blue-100 dark:ring-blue-900/40' : 'border-slate-200 dark:border-slate-700'}`}>
                                   <div className="flex items-center gap-2.5">
                                     <span
                                       className="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-sm"
@@ -1637,11 +1643,11 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                     >
                                       {idx + 1}
                                     </span>
-                                    <SmartImage src={stopImage} color={dayColor} className="w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-xl shrink-0 border border-slate-200 dark:border-slate-700" iconCls="w-6 h-6" />
+                                    <SmartImage src={stopImage} color={dayColor} className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-2xl shrink-0 border border-blue-100 dark:border-slate-700 shadow-sm" iconCls="w-6 h-6" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
                                       <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{String(idx + 1).padStart(2, '0')} · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
-                                      <span className="text-[10px] text-blue-600 dark:text-blue-300 flex items-center gap-1">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
+                                      <span className="text-[11px] text-blue-600 dark:text-blue-300 flex items-center gap-1">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
                                     </button>
                                     <div className="flex items-center gap-1">
                                       <button

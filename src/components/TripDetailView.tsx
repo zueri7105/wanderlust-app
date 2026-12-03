@@ -80,7 +80,15 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
     setEditingDates(false);
     if (s === itinerary.startDate && e === itinerary.endDate) return;
     const count = Math.round((new Date(`${e}T12:00:00`).getTime() - new Date(`${s}T12:00:00`).getTime()) / 86400000) + 1;
-    if (count < itinerary.days.length && !window.confirm(`This range has ${count} days. Remove the last ${itinerary.days.length - count} itinerary day(s)?`)) return;
+    if (count < itinerary.days.length) {
+      const removed = itinerary.days.slice(count);
+      const hasSavedContent = removed.some(d => Boolean(d.morningActivity?.trim() || d.afternoonActivity?.trim() || d.eveningActivity?.trim() || d.note?.trim() || d.photos?.length || Object.values(d.stopPhotos || {}).some(photos => photos.length)));
+      if (hasSavedContent) {
+        window.alert('The shorter date range would remove days containing saved activities, notes or photos. Use Manage days to move or remove those activities first. Nothing has been changed.');
+        return;
+      }
+      if (!window.confirm(`Remove ${removed.length} empty itinerary day(s) to match the new dates?`)) return;
+    }
     const days = Array.from({ length: count }, (_, i) => {
       const dayDate = new Date(`${s}T12:00:00`);
       dayDate.setDate(dayDate.getDate() + i);
@@ -151,8 +159,8 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
       onClick={() => setTab(key)}
       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
         tab === key
-          ? 'bg-blue-600 text-white shadow-md'
-          : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
+          ? 'bg-blue-600 text-white shadow-sm'
+          : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 bg-blue-50/50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700'
       }`}
     >
       <Icon className="w-3.5 h-3.5" />
@@ -161,9 +169,9 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-w-[1600px] mx-auto">
       {/* Masthead: back link + big destination + trip meta */}
-      <div className="space-y-3">
+      <div className="space-y-4 rounded-3xl border border-blue-100 dark:border-slate-700 bg-gradient-to-br from-blue-50 via-white to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-6 shadow-sm">
         <button
           type="button"
           onClick={onBack}
@@ -239,7 +247,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         </div>
 
         {/* Page tabs: Trips (default) / Trip costs / Travel Guide */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-blue-100 dark:border-slate-700">
           {tabPill('plan', getTranslation('navTrips'), RouteIcon)}
           {tabPill('costs', getTranslation('tripCostsTitle'), Wallet)}
           {tabPill('guide', getTranslation('travelGuideTab'), BookOpen)}

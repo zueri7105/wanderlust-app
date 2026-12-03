@@ -1,0 +1,9 @@
+WanderLust Journey integrated update
+
+Copy src into your passport-map-redesign branch. Existing project functionality remains in the original repository.
+
+Updated: unified Trip Details masthead styling; safer date shortening (blocks deletion of days with content); consistent day navigation and Manage Days styling; preserves actual calendar dates when removing a middle day; improved photo-integrated activity cards; Trip Essentials card styling.
+
+The source already includes: cover crop via drag/pinch; date range calendar; Manage Days move/delete confirmation; per-activity photos; Trip Essentials checklist and notes. These were preserved, not newly implemented.
+
+Verification: ZIP integrity checked; full npm build not completed because npm dependency installation timed out. Run npm install and npm run build on your Windows repository before pushing. Keep PR #2 unmerged until tested.
