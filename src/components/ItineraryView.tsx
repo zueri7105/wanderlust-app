@@ -707,15 +707,15 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     <div className="space-y-10">
       {/* ── Studio header: editorial greeting + command-bar creation (list view only) ── */}
       {!detailTripId && (
-      <div className="space-y-7">
-        <div className="max-w-5xl min-h-[190px] sm:min-h-[225px] pb-10 sm:pb-12 flex flex-col justify-start">
+      <div className="space-y-0">
+        <div className="max-w-5xl flex flex-col justify-start">
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
-          <h1 className="font-display text-[clamp(2.1rem,4.2vw,3.75rem)] font-semibold tracking-[-0.035em] text-stone-950 dark:text-stone-50 leading-[1.15] min-h-[1.3em]">
+          <h1 className="wl-holiday-heading text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">
             {typedGreeting}
           </h1>
-          <p className="mt-4 min-h-[1.75em] font-sans font-normal tracking-[-0.01em] text-base sm:text-lg text-stone-600 dark:text-stone-300 max-w-xl">
+          <p className="wl-holiday-subtitle mt-2 min-h-[1.5em] text-xl sm:text-2xl text-stone-600 dark:text-stone-300 max-w-xl">
             {typedSubtitle}
           </p>
         </div>
@@ -723,7 +723,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
         {/* One-box trip creation: search where, name it, pick dates + duration */}
         <div
           ref={createBoxRef}
-          className="max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
+          className="mt-6 max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
         >
           {/* Designed header: gradient icon tile + title + hint.
               Sky-blue in Daybreak, violet in Galaxy. */}
