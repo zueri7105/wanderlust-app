@@ -709,7 +709,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
       {!detailTripId && (
       <div className="space-y-0">
         <div className="max-w-5xl flex flex-col justify-start">
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2.5">
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
           <h1 className="wl-holiday-heading text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">

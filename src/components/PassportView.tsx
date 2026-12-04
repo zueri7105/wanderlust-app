@@ -33,7 +33,7 @@ interface PassportViewProps {
 
 // Stamp-ink colours cycle so neighbouring stamps never share an ink
 const STAMP_INKS = [
-  'text-indigo-700 border-indigo-700/70 dark:text-indigo-400 dark:border-indigo-400/70',
+  'text-[#355E64] border-indigo-700/70 dark:text-[#355E64] dark:border-indigo-400/70',
   'text-red-700 border-red-700/70 dark:text-red-400 dark:border-red-400/70',
   'text-emerald-700 border-emerald-700/70 dark:text-emerald-400 dark:border-emerald-400/70',
   'text-sky-700 border-sky-700/70 dark:text-sky-400 dark:border-sky-400/70',
@@ -277,8 +277,8 @@ export const PassportView: React.FC<PassportViewProps> = ({
   const pageShellCls = (p: number) =>
     `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[38rem] sm:h-[42rem] touch-pan-y select-none ${
       p === 0
-        ? 'wl-passport-cover bg-[#faf9f5] text-slate-900 dark:bg-[#0c0a09] dark:text-stone-100 shadow-xl'
-        : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#386061] border border-stone-200 dark:border-violet-900/40 shadow-xl'
+        ? 'wl-passport-cover bg-[#faf9f5] text-[#25383A] dark:bg-[#0c0a09] dark:text-stone-100 shadow-xl'
+        : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-[#FDFCF8] dark:bg-[#386061] border border-[#DEDCD2] dark:border-violet-900/40 shadow-xl'
     }`;
 
   const pageTurnHandlers = {
@@ -324,9 +324,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
             /* ── Identity cover page ── */
             <div className="wl-cover-marks contents">
               {/* cosmic wash — deep space at night, dawn sky in Daybreak */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_85%_0%,rgba(96,165,250,0.14),transparent_70%),radial-gradient(ellipse_45%_40%_at_5%_100%,rgba(59,130,246,0.10),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_50%_at_85%_0%,rgba(139,92,246,0.28),transparent_70%),radial-gradient(ellipse_45%_40%_at_5%_100%,rgba(76,29,149,0.35),transparent_70%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_85%_0%,rgba(168,193,184,0.16),transparent_70%),radial-gradient(ellipse_45%_40%_at_5%_100%,rgba(160,120,84,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_50%_at_85%_0%,rgba(139,92,246,0.28),transparent_70%),radial-gradient(ellipse_45%_40%_at_5%_100%,rgba(76,29,149,0.35),transparent_70%)]" />
               {/* constellation motif */}
-              <svg className="absolute top-5 left-6 sm:left-9 w-36 h-24 text-violet-300/50 dark:text-violet-300/50 text-violet-900/60" viewBox="0 0 144 96" fill="none" aria-hidden>
+              <svg className="absolute top-5 left-6 sm:left-9 w-36 h-24 text-[#A8C1B8]/50 dark:text-violet-300/50 text-[#355E64]/60" viewBox="0 0 144 96" fill="none" aria-hidden>
                 <path d="M12 74 L44 30 L86 52 L128 18" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 4" strokeLinecap="round" />
                 <circle cx="12" cy="74" r="2.4" fill="currentColor" />
                 <circle cx="44" cy="30" r="3" fill="currentColor" />
@@ -338,30 +338,30 @@ export const PassportView: React.FC<PassportViewProps> = ({
               </svg>
               {/* faint globe watermark */}
               <Globe className="absolute -right-10 -top-10 w-56 h-56 text-indigo-300/35 dark:text-violet-200/10" strokeWidth={0.6} />
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-300 via-blue-400 to-indigo-500 dark:from-violet-300 dark:via-violet-400 dark:to-emerald-400" />
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#B7CCC0] via-[#668D87] to-[#355E64] dark:from-violet-300 dark:via-violet-400 dark:to-emerald-400" />
               {/* dotted flight path sweeping along the bottom with an aeroplane */}
               <svg className="absolute bottom-2 left-0 w-full h-14" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden>
                 <path
                   d="M-8 46 Q 120 8 260 30 T 590 12"
                   fill="none"
-                  stroke="rgba(196,181,253,0.4)"
+                  stroke="rgba(53,94,100,0.32)"
                   strokeWidth="1.6"
                   strokeDasharray="0.5 8"
                   strokeLinecap="round"
                 />
               </svg>
-              <Plane className="absolute right-6 bottom-6 w-4 h-4 text-indigo-400 rotate-45 dark:text-violet-300/80" />
+              <Plane className="absolute right-6 bottom-6 w-4 h-4 text-[#355E64] rotate-45 dark:text-violet-300/80" />
 
               <div className="wl-mobile-cover-content relative z-10 p-4 pb-16 sm:p-9 sm:pb-20">
                 <div className="wl-mobile-identity flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-8">
                   <div>
-                    <div className="flex items-center gap-2 text-indigo-700 dark:text-violet-300">
+                    <div className="flex items-center gap-2 text-[#355E64] dark:text-violet-300">
                       <StampIcon className="w-4 h-4" />
                       <span className="text-[10px] font-bold uppercase tracking-[0.3em]">
                         {getTranslation('passportKicker')}
                       </span>
                     </div>
-                    <h1 className="mt-2 sm:mt-3 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                    <h1 className="mt-2 sm:mt-3 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#25383A] dark:text-white">
                       {currentUser.name}
                     </h1>
                     <p className="mt-2 sm:mt-2 text-xs sm:text-sm text-slate-700 dark:text-stone-400 max-w-md">{getTranslation('passportSub')}</p>
@@ -377,10 +377,10 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         <img
                           src={currentUser.avatar}
                           alt={currentUser.name}
-                          className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-violet-300/70 rotate-2 shadow-lg"
+                          className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#A8C1B8]/70 rotate-2 shadow-lg"
                         />
                       ) : (
-                        <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-violet-300 text-stone-950 flex items-center justify-center font-display font-extrabold text-2xl rotate-2 shadow-lg">
+                        <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-[#DCE8E1] text-[#25383A] flex items-center justify-center font-display font-extrabold text-2xl rotate-2 shadow-lg">
                           {currentUser.name.split(' ').map((s) => s[0]).slice(0, 2).join('')}
                         </div>
                       )}
@@ -391,7 +391,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                             href={`https://instagram.com/${instagramHandle}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-300 text-stone-950 hover:scale-105 transition-all"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#DCE8E1] text-[#25383A] hover:scale-105 transition-all"
                             title="Open Instagram profile"
                           >
                             <Instagram className="w-3 h-3" />
@@ -433,30 +433,30 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 </div>
 
                 {/* Passport data strip */}
-                <div className="mt-5 sm:mt-8 pt-4 sm:pt-5 border-t border-slate-300/80 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 sm:gap-6 text-xs">
+                <div className="mt-5 sm:mt-8 pt-4 sm:pt-5 border-t border-[#DEDCD2] dark:border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 sm:gap-6 text-xs">
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-stone-400">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#7C807B] dark:text-stone-400">
                       Departure
                     </div>
-                    <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-stone-200 truncate">
+                    <div className="mt-1 font-mono font-semibold text-[#25383A] dark:text-stone-200 truncate">
                       {currentUser.country || currentUser.homeCity || '—'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-stone-400">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#7C807B] dark:text-stone-400">
                       Arrival
                     </div>
-                    <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-stone-200">World</div>
+                    <div className="mt-1 font-mono font-semibold text-[#25383A] dark:text-stone-200">World</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-stone-400">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#7C807B] dark:text-stone-400">
                       {getTranslation('passportSince')}
                     </div>
-                    <div className="mt-1 font-mono font-semibold text-slate-900 dark:text-stone-200">{memberSince}</div>
+                    <div className="mt-1 font-mono font-semibold text-[#25383A] dark:text-stone-200">{memberSince}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-stone-400">ID</div>
-                    <div className="mt-1 font-mono font-semibold text-indigo-700 dark:text-violet-300">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#7C807B] dark:text-stone-400">ID</div>
+                    <div className="mt-1 font-mono font-semibold text-[#355E64] dark:text-violet-300">
                       WL·{String(
                         currentUser.id.split('').reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 1000000, 7)
                       ).padStart(6, '0')}
@@ -464,14 +464,14 @@ export const PassportView: React.FC<PassportViewProps> = ({
                   </div>
                 </div>
                 {/* Security-document details and the former achievements, unified with identity. */}
-                <div className="mt-3 sm:mt-7 pt-3 sm:pt-5 border-t border-slate-300 dark:border-violet-200/25">
+                <div className="mt-3 sm:mt-7 pt-3 sm:pt-5 border-t border-[#DEDCD2] dark:border-violet-200/25">
                   <div className="flex items-center justify-between gap-3 mb-2 sm:mb-4">
                     <div className="flex items-center gap-2">
-                      <Route className="h-4 w-4 text-indigo-700 dark:text-violet-200" />
-                      <span className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-violet-100">Travel record</span>
+                      <Route className="h-4 w-4 text-[#355E64] dark:text-violet-200" />
+                      <span className="text-sm sm:text-lg font-bold tracking-tight text-[#25383A] dark:text-violet-100">Travel record</span>
                     </div>
-                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
-                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-indigo-400 dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-indigo-900 dark:text-white/85">WL</div>
+                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-[#A8C1B8]/60 bg-[#E7EFE8] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
+                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-[#8AA9A1] dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-[#355E64] dark:text-white/85">WL</div>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 sm:gap-4">
@@ -483,9 +483,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
                       ['Recorded days', recordedDays.toLocaleString()],
                       ['Distance', `${totalDistanceKm.toLocaleString()} km`]
                     ] as const).map(([label, value]) => (
-                      <div key={label} className="min-w-0 rounded-2xl border border-slate-200/90 bg-sky-50/90 dark:border-violet-200/20 dark:bg-white/[0.07] px-2.5 py-3 sm:px-5 sm:py-5 shadow-sm">
-                        <div className="text-[10px] font-medium tracking-[0.02em] text-slate-600 dark:text-violet-100/75">{label}</div>
-                        <div className="mt-1.5 font-display text-lg sm:text-3xl font-bold text-indigo-900 dark:text-white tabular-nums break-words">{value}</div>
+                      <div key={label} className="min-w-0 rounded-2xl border border-[#DEE5DB] bg-[#F0F3EF] dark:border-violet-200/20 dark:bg-white/[0.07] px-2.5 py-3 sm:px-5 sm:py-5 shadow-sm">
+                        <div className="text-[10px] font-medium tracking-[0.02em] text-[#7C807B] dark:text-violet-100/75">{label}</div>
+                        <div className="mt-1.5 font-display text-lg sm:text-3xl font-bold text-[#355E64] dark:text-white tabular-nums break-words">{value}</div>
                       </div>
                     ))}
                   </div>
@@ -495,13 +495,13 @@ export const PassportView: React.FC<PassportViewProps> = ({
               {/* Centered passport inscription, anchored within the page rather than after overflowing content. */}
               <div className="absolute z-20 bottom-12 sm:bottom-14 left-5 right-5 flex justify-center items-center gap-2 pointer-events-none">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
-                  <svg viewBox="0 0 40 26" className="h-4 w-6 text-indigo-800 dark:text-violet-200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg viewBox="0 0 40 26" className="h-4 w-6 text-[#355E64] dark:text-violet-200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="1" y="2" width="38" height="22" rx="2.5" fill="currentColor" />
-                    <path d="M2 8.5H38M2 17.5H38" stroke="#24211c" strokeWidth="3.2" />
-                    <circle cx="20" cy="13" r="7" fill="currentColor" stroke="#24211c" strokeWidth="3.2" />
+                    <path d="M2 8.5H38M2 17.5H38" stroke="#FDFCF8" strokeWidth="3.2" />
+                    <circle cx="20" cy="13" r="7" fill="currentColor" stroke="#FDFCF8" strokeWidth="3.2" />
                   </svg>
                 </span>
-                <span className="text-[9px] sm:text-xs font-bold tracking-[0.08em] sm:tracking-[0.16em] uppercase text-indigo-800 dark:text-violet-100/85 text-center">Passport · Passeport · Pasaporte</span>
+                <span className="text-[9px] sm:text-xs font-bold tracking-[0.08em] sm:tracking-[0.16em] uppercase text-[#355E64] dark:text-violet-100/85 text-center">Passport · Passeport · Pasaporte</span>
               </div>
             </div>
           ) : (
@@ -520,7 +520,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
               <div className="relative z-10 p-4 sm:p-9 text-stone-900 dark:text-stone-100">
                 <div className="flex items-baseline justify-between gap-3 mb-3 sm:mb-6">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-1">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#355E64] dark:text-violet-400 mb-1">
                       {getTranslation('passportKicker')}
                     </div>
                     <h2 className="font-display text-xl font-bold tracking-tight">
@@ -567,8 +567,8 @@ export const PassportView: React.FC<PassportViewProps> = ({
             wl-book-stack scopes the 3D perspective to the pages only. */}
         <div className="relative wl-book-stack">
         {/* binding spine with stitching */}
-        <div className="wl-spine absolute inset-y-3 left-0 w-2.5 rounded-l-[2rem] bg-gradient-to-b from-violet-950 via-stone-950 to-violet-950 dark:from-black dark:via-violet-950 dark:to-black z-20" aria-hidden>
-          <div className="absolute inset-y-4 left-1/2 -translate-x-1/2 border-l-2 border-dotted border-violet-300/40" />
+        <div className="wl-spine absolute inset-y-3 left-0 w-2.5 rounded-l-[2rem] bg-gradient-to-b from-[#355E64] via-[#25383A] to-[#355E64] dark:from-black dark:via-violet-950 dark:to-black z-20" aria-hidden>
+          <div className="absolute inset-y-4 left-1/2 -translate-x-1/2 border-l-2 border-dotted border-[#A8C1B8]/40" />
         </div>
         {/* A single page is mounted at a time. Prevents the two page layers
             leaking into one another during a 3D turn on Chromium/Windows. */}
@@ -599,8 +599,8 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 aria-label={`Page ${i + 1}`}
                 className={`rounded-full transition-all cursor-pointer ${
                   i === page
-                    ? 'w-5 h-2 bg-violet-500 dark:bg-violet-400'
-                    : 'w-2 h-2 bg-stone-300 dark:bg-stone-700 hover:bg-violet-300'
+                    ? 'w-5 h-2 bg-[#355E64] dark:bg-violet-400'
+                    : 'w-2 h-2 bg-stone-300 dark:bg-stone-700 hover:bg-[#B7CCC0]'
                 }`}
               />
             ))}
@@ -621,7 +621,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
       {/* ── What I have to say ─────────────────────────────────────────── */}
       <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400">
+          <div className="flex items-center gap-2 text-[#355E64] dark:text-violet-400">
             <Heart className="w-4 h-4" />
             <span className="text-[10px] font-bold uppercase tracking-[0.3em]">
               {getTranslation('aboutTitle')}
@@ -632,14 +632,14 @@ export const PassportView: React.FC<PassportViewProps> = ({
             <button
               type="button"
               onClick={openEditor}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-full border border-violet-300/50 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-full border border-violet-300/50 dark:border-violet-800/60 text-[#355E64] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
             >
               <Edit3 className="w-3 h-3" />
               {getTranslation('editProfileBtn')}
             </button>
           )}
           {onOpenSettings && (
-            <button type="button" onClick={onOpenSettings} title={getTranslation('settingsTitle')} aria-label={getTranslation('settingsTitle')} className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-violet-300/50 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
+            <button type="button" onClick={onOpenSettings} title={getTranslation('settingsTitle')} aria-label={getTranslation('settingsTitle')} className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-violet-300/50 dark:border-violet-800/60 text-[#355E64] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
               <Settings className="w-4 h-4" />
             </button>
           )}
@@ -663,13 +663,13 @@ export const PassportView: React.FC<PassportViewProps> = ({
             </div>
           </div>
           <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300 uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#355E64] dark:text-violet-300 uppercase tracking-wider mb-2">
               <Heart className="w-3.5 h-3.5" />
               <span>{getTranslation('statHobbies')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {hobbies.map((interest) => (
-                <span key={interest} className="px-2 py-0.5 bg-white dark:bg-stone-800 border border-violet-200 dark:border-violet-800 rounded-md text-stone-800 dark:text-stone-200 font-medium text-[11px]">
+                <span key={interest} className="px-2 py-0.5 bg-white dark:bg-stone-800 border border-[#A8C1B8] dark:border-violet-800 rounded-md text-stone-800 dark:text-stone-200 font-medium text-[11px]">
                   {interest}
                 </span>
               ))}
@@ -698,10 +698,10 @@ export const PassportView: React.FC<PassportViewProps> = ({
                   <img
                     src={editAvatar}
                     alt=""
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-violet-300/70 rotate-2 shadow-md"
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#A8C1B8]/70 rotate-2 shadow-md"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-violet-300 text-stone-950 flex items-center justify-center font-display font-extrabold text-lg rotate-2 shadow-md">
+                  <div className="w-16 h-16 rounded-2xl bg-[#DCE8E1] text-[#25383A] flex items-center justify-center font-display font-extrabold text-lg rotate-2 shadow-md">
                     {(editName || currentUser.name).split(' ').map((x) => x[0]).slice(0, 2).join('')}
                   </div>
                 )}
