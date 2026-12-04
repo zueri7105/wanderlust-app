@@ -207,55 +207,111 @@ const LEG_MODE_CHOICES: Array<{ mode: TravelMode; labelKey: string }> = [
   { mode: 'flight', labelKey: 'modeFlight' }
 ];
 
-/* Swipe-to-reveal action. Horizontal movement is confined to the activity card;
-   normal vertical page scrolling is left to the browser. */
-const STOP_SWIPE_WIDTH = 82;
+/* ── Swipe-left-to-delete stop bullet ──────────────────────────────────────── */
 
-const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode }> = ({ onDelete, children }) => {
+const STOP_SWIPE_WIDTH = 72;
+
+/**
+ * One activity bullet in a day card. Swipe (or drag) left to reveal the red
+ * delete zone; release past halfway — or tap the revealed trash — to delete.
+ */
+const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode }> = ({
+  onDelete,
+  children
+}) => {
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState(false);
-  const start = useRef<{ x: number; y: number; initial: number; axis: 'pending' | 'horizontal' | 'vertical' } | null>(null);
-  const suppress = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ startX: number; startY: number; startOffset: number; moved: boolean; vertical: boolean } | null>(null);
+  const offsetRef = useRef(0);
+  // After a real drag, the browser still fires a click on release — that
+  // phantom click must not immediately close the zone we just opened.
+  const suppressClick = useRef(false);
 
-  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('button, input, textarea, select, a, [data-drag-handle]')) return;
-    start.current = { x: e.clientX, y: e.clientY, initial: open ? -STOP_SWIPE_WIDTH : 0, axis: 'pending' };
-    suppress.current = false;
-  };
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = start.current;
-    if (!g) return;
-    const dx = e.clientX - g.x;
-    const dy = e.clientY - g.y;
-    if (g.axis === 'pending') {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
-      g.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'horizontal' : 'vertical';
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-drag-handle], input, textarea, select, a, [contenteditable=true]')) return;
+    suppressClick.current = false;
+    drag.current = { startX: e.clientX, startY: e.clientY, startOffset: offset, moved: false, vertical: false };
+    try {
+      // keep the gesture on this element even when the pointer leaves the card
+      // (mouse drags otherwise fire pointerleave mid-swipe and cancel it)
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* older browsers — touch devices capture implicitly anyway */
     }
-    if (g.axis !== 'horizontal') return;
-    e.stopPropagation();
-    setOffset(Math.max(-STOP_SWIPE_WIDTH, Math.min(0, g.initial + dx)));
   };
-  const onEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = start.current;
-    start.current = null;
-    if (!g || g.axis !== 'horizontal') return;
-    const dx = e.clientX - g.x;
-    const nextOpen = Math.max(-STOP_SWIPE_WIDTH, Math.min(0, g.initial + dx)) < -STOP_SWIPE_WIDTH / 2;
-    setOpen(nextOpen);
-    setOffset(nextOpen ? -STOP_SWIPE_WIDTH : 0);
-    suppress.current = true;
-    window.setTimeout(() => { suppress.current = false; }, 300);
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const dx = e.clientX - drag.current.startX;
+    const dy = e.clientY - drag.current.startY;
+    if (drag.current.vertical) return;
+    if (!drag.current.moved) {
+      if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx)) { drag.current.vertical = true; return; }
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    }
+    drag.current.moved = true;
+    setDragging(true);
+    const next = Math.min(0, Math.max(-STOP_SWIPE_WIDTH, drag.current.startOffset + dx));
+    offsetRef.current = next;
+    setOffset(next);
   };
+  const endDrag = () => {
+    if (!drag.current) return;
+    const wasMoved = drag.current.moved;
+    drag.current = null;
+    setDragging(false);
+    if (!wasMoved) return; // plain tap — the open/close is handled by click capture
+    suppressClick.current = true;
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 350);
+    const staysOpen = offsetRef.current < -STOP_SWIPE_WIDTH / 2;
+    setOpen(staysOpen);
+    offsetRef.current = staysOpen ? -STOP_SWIPE_WIDTH : 0;
+    setOffset(offsetRef.current);
+  };
+
   return (
-    <div className="relative w-full min-w-0 overflow-hidden rounded-xl" style={{ touchAction: 'pan-y', overscrollBehaviorX: 'contain' }}>
-      <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(); }}
-        className="absolute inset-y-0 right-0 w-[82px] bg-[#B94C46] text-white flex flex-col items-center justify-center gap-1 rounded-r-xl"
-        aria-label="Delete activity"><Trash2 className="w-4 h-4" /><span className="text-xs font-semibold">Delete</span></button>
-      <div className="relative w-full min-w-0 select-none transition-transform duration-150"
-        style={{ transform: `translate3d(${offset}px,0,0)`, touchAction: 'pan-y' }}
-        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={() => { start.current = null; setOffset(open ? -STOP_SWIPE_WIDTH : 0); }}
-        onClickCapture={(e) => { if (suppress.current || open) { e.preventDefault(); e.stopPropagation(); if (!suppress.current) { setOpen(false); setOffset(0); } } }}>
+    <div className="relative rounded-xl w-full min-w-0 overflow-hidden overscroll-x-none" style={{ touchAction: "pan-y" }}>
+      {/* Red delete zone behind the bullet, revealed on swipe-left. Only
+          mounted while open so it never pokes out behind the bullet — in
+          Daybreak (light mode) the bullet's translucent light card would
+          otherwise show a red sliver at the right edge. */}
+      {(open || dragging) && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="absolute inset-y-0 right-0 w-[72px] rounded-r-xl bg-gradient-to-br from-red-500 to-rose-600 flex flex-col items-center justify-center gap-0.5 text-white cursor-pointer shadow-lg"
+          title="Delete"
+        >
+          <Trash2 className="w-4 h-4" />
+          <span className="text-[9px] font-bold uppercase tracking-wider">Delete</span>
+        </button>
+      )}
+      <div
+        style={{ transform: `translateX(${offset}px)` }}
+        className={`relative w-full min-w-0 touch-pan-y select-none ${dragging ? '' : 'transition-transform'}`}
+        onPointerDownCapture={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+
+        onClickCapture={(e) => {
+          if (suppressClick.current) { e.preventDefault(); e.stopPropagation(); return; }
+          if (open) {
+            // open + plain tap (not the trash) → close instead of bubbling a
+            // click through to whatever's inside the bullet. Clicks that
+            // immediately follow a drag are phantom release-clicks — swallow
+            // them but keep the zone open.
+            e.preventDefault();
+            e.stopPropagation();
+            if (suppressClick.current) return;
+            setOpen(false);
+            offsetRef.current = 0;
+            setOffset(0);
+          }
+        }}
+      >
         {children}
       </div>
     </div>
@@ -729,7 +785,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     card.style.zIndex = '50';
     card.style.transition = 'none';
     card.style.boxShadow = '0 14px 30px rgba(24,55,50,.18)';
-    card.style.pointerEvents = 'none';
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const moveActivityDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -745,7 +800,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     const drag = activityDrag.current;
     if (!drag || drag.pointer !== e.pointerId) return;
     const dy = e.clientY - drag.y;
-    const cards = Array.from(drag.card.parentElement?.parentElement?.querySelectorAll('[data-activity-index]') || []) as HTMLElement[];
+    const cards = Array.from(document.querySelectorAll(`[data-day-activity="${drag.day.dayNumber}"][data-activity-index]`) || []) as HTMLElement[];
     let target = drag.from;
     let closest = Infinity;
     for (const card of cards) {
@@ -759,7 +814,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     drag.card.style.zIndex = '';
     drag.card.style.transition = '';
     drag.card.style.boxShadow = '';
-    drag.card.style.pointerEvents = '';
     activityDrag.current = null;
     if (Math.abs(dy) < 12 || target === drag.from || !Number.isFinite(target)) return;
     const slots = slotsOfDay(drag.day);
@@ -777,7 +831,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     drag.card.style.position = '';
     drag.card.style.zIndex = '';
     drag.card.style.boxShadow = '';
-    drag.card.style.pointerEvents = '';
     activityDrag.current = null;
   };
 
@@ -1679,12 +1732,12 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               )}
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
-                              <div data-activity-index={idx}><SwipeableStop onDelete={() => { if (window.confirm(`Delete ${stop.label}? Notes and attached photos for this activity will also be removed.`)) renameStop(d, idx, ''); }}>
+                              <div data-day-activity={d.dayNumber} data-activity-index={idx}><SwipeableStop onDelete={() => renameStop(d, idx, '')}>
                                 <div className="w-full overflow-hidden rounded-xl border border-[#D7DCD6] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow">
                                   <div className="flex items-stretch">
                                     <span className="w-1 shrink-0" style={{ backgroundColor: dayColor }} aria-hidden="true" />
                                     <div className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 min-w-0 w-full">
-                                    <button type="button" data-drag-handle="true" className="shrink-0 flex items-center justify-center w-8 h-12 text-[#82958C] cursor-grab active:cursor-grabbing select-none touch-none" aria-label={`Drag ${stop.label} to reorder`} title="Drag to reorder" onPointerDown={(e) => startActivityDrag(e, d, idx)} onPointerMove={moveActivityDrag} onPointerUp={finishActivityDrag} onPointerCancel={cancelActivityDrag}>
+                                    <button type="button" data-drag-handle className="shrink-0 flex items-center justify-center w-8 h-12 text-[#82958C] cursor-grab active:cursor-grabbing select-none touch-none" aria-label={`Drag ${stop.label} to reorder`} title="Drag to reorder" onPointerDown={(e) => startActivityDrag(e, d, idx)} onPointerMove={moveActivityDrag} onPointerUp={finishActivityDrag} onPointerCancel={cancelActivityDrag}>
                                       <GripVertical className="w-5 h-5 pointer-events-none" />
                                     </button>
                                     <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#E3E7E1] dark:border-slate-700 object-cover" />
