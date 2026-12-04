@@ -95,7 +95,7 @@ const DestinationCombobox: React.FC<DestinationComboboxProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center justify-between gap-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-violet-400 font-medium cursor-pointer ${
+        className={`inline-flex items-center justify-between gap-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-[#72968A] font-medium cursor-pointer ${
           compact ? 'px-3 py-1.5 text-xs min-w-44' : 'w-full px-3 py-2 text-sm'
         }`}
       >
@@ -117,7 +117,7 @@ const DestinationCombobox: React.FC<DestinationComboboxProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search any city or country…"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
               />
             </div>
           </div>
@@ -545,9 +545,9 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
   };
 
   return (
-    <div className="wl-atlas-costs-surface space-y-10 rounded-3xl bg-[#FDFCF8] border border-[#DEDCD2] p-3 sm:p-5">
+    <div className="wl-atlas-costs-surface space-y-6 rounded-3xl bg-[#FDFCF8] border border-[#DEDCD2] p-3 sm:p-5">
       {/* Top Controls: Currency Basket Box & Destination Filter */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 shadow-xs space-y-4">
+      <div className="bg-[#FDFCF8] dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
           <div>
             <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50 tracking-tight">
@@ -580,13 +580,13 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
         <div className="p-4 bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 rounded-2xl space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full border-2 border-[#355E64] text-[#355E64] dark:text-violet-300 flex items-center justify-center font-bold text-sm shrink-0">
+              <div className="w-7 h-7 rounded-full border-2 border-[#355E64] text-[#355E64] dark:text-[#A6C9BE] flex items-center justify-center font-bold text-sm shrink-0">
                 ¥
               </div>
               <div>
                 <div className="text-xs font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <span>Currency Basket Box</span>
-                  <span className="text-[#355E64] dark:text-violet-300 font-mono font-bold">
+                  <span className="text-[#355E64] dark:text-[#A6C9BE] font-mono font-bold">
                     Active: {activeCurrency} ({activeCurrencyDef.symbol})
                   </span>
                 </div>
@@ -631,8 +631,8 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     }}
                     className={`px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-between shadow-xs ${
                       isActive
-                        ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white font-bold ring-2 ring-violet-300/40'
-                        : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100'
+                        ? 'bg-[#355E64] hover:bg-[#294B50] text-white font-bold ring-2 ring-[#BFCFCB]'
+                        : 'bg-[#F0F3EF] dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100'
                     }`}
                   >
                     <span className="font-mono">{c.symbol} {c.code}</span>
@@ -653,7 +653,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     key={c.code}
                     className={`relative group rounded-lg transition-all flex items-center justify-between border ${
                       isActive
-                        ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white font-bold border-violet-300/40 shadow-xs'
+                        ? 'bg-[#355E64] hover:bg-[#294B50] text-white font-bold border-[#BFCFCB] shadow-xs'
                         : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100'
                     }`}
                   >
@@ -711,10 +711,10 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
       </div>
 
       {/* PART 1: YOUR OWN FINANCIALS FOR YOUR SOLO TRIP */}
-      <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 shadow-xs space-y-6">
+      <section className="bg-[#FDFCF8] dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <div className="text-xs font-semibold text-[#355E64] dark:text-violet-300 uppercase tracking-wider">
+            <div className="text-xs font-semibold text-[#355E64] dark:text-[#A6C9BE] uppercase tracking-wider">
               Solo Financials
             </div>
             <h3 className="font-display font-bold text-lg text-stone-950 dark:text-stone-50 mt-0.5">
@@ -724,7 +724,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
 
           <button
             onClick={() => setIsAddSoloModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl hover:brightness-105 transition-colors shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#355E64] hover:bg-[#294B50] rounded-2xl hover:brightness-105 transition-colors shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Personal Expense</span>
@@ -744,7 +744,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     setBudgetEditInput(String(targetBudgetUSD));
                     setIsEditingBudget(!isEditingBudget);
                   }}
-                  className="text-xs text-[#355E64] dark:text-violet-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                  className="text-xs text-[#355E64] dark:text-[#A6C9BE] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                 >
                   <Edit3 className="w-3 h-3" />
                   <span>Edit</span>
@@ -904,10 +904,10 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
       </section>
 
       {/* PART 2: COMPANION SPLIT COST LEDGER */}
-      <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 shadow-xs space-y-6">
+      <section className="bg-[#FDFCF8] dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <div className="text-xs font-semibold text-[#355E64] dark:text-violet-300 uppercase tracking-wider">
+            <div className="text-xs font-semibold text-[#355E64] dark:text-[#A6C9BE] uppercase tracking-wider">
               Companion Splitting Ledger
             </div>
             <h3 className="font-display font-bold text-lg text-stone-950 dark:text-stone-50 mt-0.5">
@@ -917,7 +917,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
 
           <button
             onClick={() => setIsAddSharedModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl hover:brightness-105 transition-colors shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#355E64] hover:bg-[#294B50] rounded-2xl hover:brightness-105 transition-colors shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Split New Expense</span>
@@ -1137,7 +1137,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   placeholder="Search currency code (e.g. JPY, EUR), name, or country (e.g. Japan, Mexico, Switzerland)..."
                   value={currencySearch}
                   onChange={(e) => setCurrencySearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  className="w-full pl-9 pr-3 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                 />
               </div>
 
@@ -1242,7 +1242,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   setCustomCodeInput('');
                   setCustomSymbolInput('');
                 }}
-                className="w-full py-2 bg-gradient-to-r from-violet-500 to-purple-600 text-white font-semibold rounded-2xl hover:brightness-105 cursor-pointer"
+                className="w-full py-2 bg-[#355E64] hover:bg-[#294B50] text-white font-semibold rounded-2xl hover:brightness-105 cursor-pointer"
               >
                 Add Custom Currency to Row 2
               </button>
@@ -1280,7 +1280,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   placeholder="e.g. Return Flight or Hotel Reservation"
                   value={soloTitle}
                   onChange={(e) => setSoloTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                 />
               </div>
 
@@ -1295,7 +1295,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     required
                     value={soloAmountStr}
                     onChange={(e) => setSoloAmountStr(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-400"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                   />
                 </div>
 
@@ -1306,7 +1306,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   <select
                     value={soloCurrency}
                     onChange={(e) => setSoloCurrency(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400 font-medium"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A] font-medium"
                   >
                     {allKnownCurrencies.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -1325,7 +1325,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   <select
                     value={soloCategory}
                     onChange={(e) => setSoloCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                   >
                     <option value="Flights & Rail">Flights & Rail</option>
                     <option value="Lodging / Hotel">Lodging / Hotel</option>
@@ -1364,7 +1364,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   placeholder="e.g. Booked via airline website or local booking"
                   value={soloNote}
                   onChange={(e) => setSoloNote(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                 />
               </div>
 
@@ -1378,7 +1378,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl hover:brightness-105 cursor-pointer shadow-xs"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#355E64] hover:bg-[#294B50] rounded-2xl hover:brightness-105 cursor-pointer shadow-xs"
                 >
                   Save Personal Expense
                 </button>
@@ -1417,7 +1417,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   placeholder="e.g. Taxi to Otagi Shrine or Private Boat Rental"
                   value={sharedTitle}
                   onChange={(e) => setSharedTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                 />
               </div>
 
@@ -1432,7 +1432,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     required
                     value={sharedAmountStr}
                     onChange={(e) => setSharedAmountStr(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-400"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                   />
                 </div>
 
@@ -1443,7 +1443,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   <select
                     value={sharedCurrency}
                     onChange={(e) => setSharedCurrency(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400 font-medium"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A] font-medium"
                   >
                     {allKnownCurrencies.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -1464,7 +1464,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     value={sharedPayer}
                     onChange={(e) => setSharedPayer(e.target.value)}
                     placeholder="Write a name (e.g. Elena)"
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                   />
                   <span className="block text-[10px] text-stone-400 mt-1">
                     Leave blank if you paid — or write any name.
@@ -1478,7 +1478,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                   <select
                     value={sharedCategory}
                     onChange={(e) => setSharedCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#72968A]"
                   >
                     <option value="Transport">Transport</option>
                     <option value="Tour / Guide">Tour / Guide</option>
@@ -1517,7 +1517,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl hover:brightness-105 cursor-pointer shadow-xs"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#355E64] hover:bg-[#294B50] rounded-2xl hover:brightness-105 cursor-pointer shadow-xs"
                 >
                   Record Shared Expense
                 </button>
