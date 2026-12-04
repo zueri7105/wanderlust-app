@@ -225,7 +225,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
       <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 w-full max-w-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-violet-700 dark:text-violet-400">Safety</div>
+            <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400">Safety</div>
             <h3 className="font-display font-bold text-base text-stone-950 dark:text-stone-50">
               Emergency Contact
             </h3>

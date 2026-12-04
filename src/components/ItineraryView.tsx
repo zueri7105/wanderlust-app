@@ -953,30 +953,30 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                           else setExpandedIds(prev => ({...prev, [itinerary.id]: !prev[itinerary.id]}));
                         }
                       }}
-                      className="group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-                      <div className="relative h-36 sm:h-40 overflow-hidden bg-gradient-to-br from-sky-200 via-indigo-100 to-blue-300 dark:from-slate-700 dark:via-indigo-950 dark:to-slate-800">
+                      className="group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#355E64]">
+                      <div className="relative h-36 sm:h-40 overflow-hidden bg-[#E3EBE5] dark:bg-slate-700">
                         {cover ? <img src={cover} alt={`${country} trip cover`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : (
-                          <div className="absolute inset-0 flex items-center justify-center opacity-30"><Globe className="w-20 h-20 text-blue-700 dark:text-blue-200" strokeWidth={1} /></div>
+                          <div className="absolute inset-0 flex items-center justify-center opacity-30"><Globe className="w-20 h-20 text-[#355E64] dark:text-blue-200" strokeWidth={1} /></div>
                         )}
-                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" />
-                        <span className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-sm ${status === 'Completed' ? 'bg-white/95 text-emerald-800 border-emerald-100' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-white/95 text-blue-800 border-blue-100'}`}>
+                        {cover && <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" />}
+                        <span className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-sm ${status === 'Completed' ? 'bg-[#E3EBE5]/95 text-[#355E64] border-[#C5D8CE]' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#FDFCF8]/95 text-[#355E64] border-[#DEDCD2]'}`}>
                           {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{status}
                         </span>
                       </div>
                       <div className="p-4 sm:p-5 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-blue-600 dark:text-blue-300 mb-1">{country}</p>
+                            <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-[#A07854] dark:text-blue-300 mb-1">{country}</p>
                             <h3 className="font-display font-bold text-lg leading-snug text-slate-950 dark:text-white break-words">{cardName}</h3>
                           </div>
-                          <ArrowRight className="w-4 h-4 shrink-0 mt-2 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+                          <ArrowRight className="w-4 h-4 shrink-0 mt-2 text-slate-400 group-hover:text-[#355E64] group-hover:translate-x-0.5 transition-all" />
                         </div>
                         <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                          <CalendarDays className="w-4 h-4 shrink-0 text-blue-500" />
+                          <CalendarDays className="w-4 h-4 shrink-0 text-[#7C807B]" />
                           <span>{itinerary.startDate} – {itinerary.endDate}</span>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                          <MapPin className="w-4 h-4 shrink-0 text-blue-500" />
+                          <MapPin className="w-4 h-4 shrink-0 text-[#7C807B]" />
                           <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
                         </div>
                         {visa && <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><Stamp className="w-3.5 h-3.5" />{visa.status === 'home' ? getTranslation('visaChipHome') : visa.status === 'required' ? getTranslation('visaChipRequired') : visa.status === 'free' ? getTranslation('visaChipFree') : visa.verdict}</div>}
