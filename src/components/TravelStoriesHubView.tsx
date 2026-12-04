@@ -164,6 +164,8 @@ const STORY_CATEGORIES: KnowledgeArticleCategory[] = [
 const CATEGORIES = ['All Articles', ...STORY_CATEGORIES] as const;
 
 interface TravelStoriesHubViewProps {
+  createTrigger?: number;
+  hideCreateButton?: boolean;
   currentUser: SoloTraveler;
   onGoToDestination?: (dest: string) => void;
   /** Hide the hero + trending photo row (when embedded inside another page, e.g. Explore → Tips) */
@@ -173,13 +175,14 @@ interface TravelStoriesHubViewProps {
 export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
   currentUser,
   onGoToDestination,
-  hideHero
+  hideHero, createTrigger = 0, hideCreateButton = false
 }) => {
   const [articles, setArticles] = useState<KnowledgeArticle[]>(() => {
     const saved = localStorage.getItem('wanderlust_knowledge_articles');
     return saved ? JSON.parse(saved) : INITIAL_ARTICLES;
   });
 
+  React.useEffect(() => { if (createTrigger > 0) setIsWriteModalOpen(true); }, [createTrigger]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All Articles');
   const [likedArticles, setLikedArticles] = useState<Record<string, boolean>>({});
@@ -352,11 +355,11 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
       )}
 
       {/* Compact action row; ExploreView owns the page heading and tab navigation. */}
-      <div className="flex justify-end">
+      {!hideCreateButton && <div className="flex justify-end">
         <button type="button" onClick={() => setIsWriteModalOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#355E64] rounded-lg hover:bg-[#294B50] transition-colors shadow-sm cursor-pointer">
           <Plus className="w-4 h-4" /><span>{getTranslation('writeStory')}</span>
         </button>
-      </div>
+      </div>}
 
       {/* Search & Category Filter Bar */}
       <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">

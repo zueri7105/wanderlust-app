@@ -727,9 +727,9 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
         >
           {/* Designed header: gradient icon tile + title + hint.
               Sky-blue in Daybreak, violet in Galaxy. */}
-          <div className="relative flex items-center gap-3.5 px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-r from-sky-500/10 via-blue-500/5 to-transparent dark:from-violet-400/10 dark:via-indigo-400/5 border-b border-stone-100 dark:border-stone-800">
-            <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-sky-500/10 dark:bg-violet-400/10 blur-2xl pointer-events-none" />
-            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 dark:from-violet-500 dark:to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="relative flex items-center gap-3.5 px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-r from-[#355E64]/10 via-[#355E64]/5 to-transparent dark:from-violet-400/10 dark:via-indigo-400/5 border-b border-stone-100 dark:border-stone-800">
+            <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#355E64]/10 dark:bg-violet-400/10 blur-2xl pointer-events-none" />
+            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-[#355E64] to-[#294B50] dark:from-violet-500 dark:to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
               <MapPin className="w-5 h-5" />
             </div>
             <div className="relative min-w-0">
@@ -856,7 +856,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           {(['all', 'upcoming', 'ongoing', 'completed'] as const).map(filter => (
             <button key={filter} type="button" onClick={() => setTripFilter(filter)}
               aria-pressed={tripFilter === filter}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${tripFilter === filter ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400'}`}>
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${tripFilter === filter ? 'bg-[#355E64] text-white border-[#355E64]' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#355E64]'}`}>
               {filter === 'all' ? 'All trips' : filter === 'upcoming' ? 'Upcoming' : filter === 'ongoing' ? 'Ongoing' : 'Completed'}
             </button>
           ))}

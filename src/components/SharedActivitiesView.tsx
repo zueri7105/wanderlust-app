@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TravelActivity, SoloTraveler, ChatMessage } from '../types/travel';
 import { Users, Clock, MapPin, Plus, MessageSquare, CheckCircle, Sparkles, Check, XCircle, Lock, Send, Trash2, EyeOff, Eye, CalendarDays, ArrowRight, X, Search, Globe2, ChevronRight } from 'lucide-react';
 import { getTranslation } from '../utils/i18n';
 import { WORLD_CURRENCIES } from '../data/currencies';
 
 interface SharedActivitiesViewProps {
+  createTrigger?: number;
+  hideCreateButton?: boolean;
   activities: TravelActivity[];
   travelers: SoloTraveler[];
   currentUser: SoloTraveler;
@@ -69,6 +71,7 @@ const ACTIVITY_CATEGORY_OPTIONS = [
 const CATEGORIES = ['All Categories', ...ACTIVITY_CATEGORY_OPTIONS];
 
 export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
+  createTrigger = 0, hideCreateButton = false,
   activities,
   travelers,
   currentUser,
@@ -177,6 +180,8 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
   });
 
 
+  useEffect(() => { if (createTrigger > 0) setIsCreateModalOpen(true); }, [createTrigger]);
+
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle || !formLoc) return;
@@ -215,11 +220,11 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Compact action row; ExploreView owns the page heading and tab navigation. */}
-      <div className="flex justify-end">
+      {!hideCreateButton && <div className="flex justify-end">
         <button onClick={() => setIsCreateModalOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#355E64] rounded-lg hover:bg-[#294B50] transition-colors shadow-sm cursor-pointer">
           <Plus className="w-4 h-4" /><span>Propose Activity</span>
         </button>
-      </div>
+      </div>}
 
       {/* Shared search/filter visual system with Stories & Tips. */}
       <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">
