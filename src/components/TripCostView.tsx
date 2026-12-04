@@ -545,7 +545,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="wl-atlas-costs-surface space-y-10 rounded-3xl bg-[#FDFCF8] border border-[#DEDCD2] p-3 sm:p-5">
       {/* Top Controls: Currency Basket Box & Destination Filter */}
       <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">

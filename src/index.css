@@ -669,7 +669,7 @@ html:not(.dark) .wl-passport-cover .text-stone-400 { color: #386061; }
 .wl-reference-tabs {background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; gap:10px !important;}
 .wl-reference-tabs>button {border-radius:999px !important; background:rgba(248,251,255,.90); border:1px solid rgba(191,214,237,.9); box-shadow:0 3px 9px rgba(38,84,139,.08);}
 .wl-reference-tabs>button.bg-blue-600 {background:#386061 !important; border-color:#386061; color:white !important;}
-.wl-reference-itinerary {background:linear-gradient(145deg,rgba(233,243,255,.82),rgba(208,229,251,.72)); border-radius:30px; padding:clamp(12px,2.3vw,24px); box-shadow:0 5px 22px rgba(51,104,166,.045);}
+.wl-reference-itinerary {background:#FDFCF8; border:1px solid #DEDCD2; border-radius:30px; padding:clamp(12px,2.3vw,24px); box-shadow:0 5px 22px rgba(51,104,166,.045);}
 .wl-reference-itinerary-heading {padding:4px 2px 8px !important;}
 .wl-reference-itinerary-heading>button {background:rgba(255,255,255,.84) !important; border-color:#3a645f !important; border-radius:999px !important; color:#386061 !important;}
 .wl-reference-daytabs>button {border-radius:999px !important; box-shadow:0 2px 5px rgba(35,80,128,.08);}
@@ -848,3 +848,10 @@ html:not(.dark) .wl-explore-page .border-blue-100, html:not(.dark) .wl-explore-p
 .wl-typo-card-title { font-family: "DM Sans", sans-serif !important; font-weight: 600 !important; font-size: 17px !important; }
 .wl-typo-page-title + p, .wl-typo-section-title + p {font-family:"DM Sans",sans-serif;}
 @media(max-width:640px) { .wl-typo-card-title {font-size:16px !important;} }
+
+/* Modern Atlas: trip detail content surfaces only (light mode). */
+html:not(.dark) .wl-reference-itinerary { background:#FDFCF8; border-color:#DEDCD2; box-shadow:0 5px 22px rgba(37,56,58,.045); }
+html:not(.dark) .wl-atlas-costs-surface,
+html:not(.dark) .wl-atlas-guide-surface { background:#FDFCF8; border-color:#DEDCD2; }
+html:not(.dark) .wl-atlas-costs-surface .wl-atlas-inner-surface,
+html:not(.dark) .wl-atlas-guide-surface .wl-atlas-inner-surface { background:#F0F3EF; border-color:#DEDCD2; }

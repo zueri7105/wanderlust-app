@@ -428,7 +428,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-xs">
+      <div className="wl-atlas-guide-surface bg-[#FDFCF8] dark:bg-slate-900 border border-[#DEDCD2] dark:border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 flex items-center justify-center font-bold text-xs">
