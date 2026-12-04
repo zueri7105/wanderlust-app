@@ -1360,7 +1360,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           <div className="relative">
             {/* the dotted line linking every day's heading */}
             <span
-              className="hidden"
+              className="absolute left-[15px] top-4 bottom-4 border-l-2 border-dotted border-stone-300 dark:border-stone-600"
               aria-hidden
             />
             <div className="space-y-4">
@@ -1377,7 +1377,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                     ref={(el) => {
                       dayRefs.current[d.dayNumber] = el;
                     }}
-                    className="relative pl-0 pr-0 scroll-mt-24 w-full max-w-none min-w-0"
+                    className="relative pl-11 pr-0 scroll-mt-24 w-full max-w-none min-w-0"
                   >
                     {/* Day badge sitting on the dotted line — a calendar marks
                         the DAY so its number never fights the 1-2-3 activity
@@ -1385,7 +1385,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveDay(d.dayNumber)}
-                      className="hidden"
+                      className="absolute left-0 top-3.5 w-8 h-8 rounded-full text-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 transition-transform z-10"
                       style={{ backgroundColor: dayColor }}
                       aria-label={tv('dayN', { n: d.dayNumber })}
                     >
@@ -1398,10 +1398,10 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                         if (t.closest('textarea, input, button, a, img')) return;
                         beginEditDay(d);
                       }}
-                      className={`rounded-2xl border bg-[#FDFCF8] dark:bg-slate-900 p-3 sm:p-4 space-y-3 min-w-0 [touch-action:manipulation] transition-shadow ${
+                      className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0 [touch-action:manipulation] transition-shadow ${
                         editing
                           ? 'border-violet-200 dark:border-violet-800/70 shadow-md'
-                          : 'border-[#D8DCD6] dark:border-slate-800 shadow-xs hover:shadow-sm cursor-pointer'
+                          : 'border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-sm cursor-pointer'
                       }`}
                     >
                       {/* Heading — and DIRECTLY below it one heading + write box
@@ -1669,20 +1669,20 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                 </div>
                               )}
                               {idx > 0 && (
-                                <div className="pl-4 py-0.5 space-y-1">
+                                <div className="py-1 space-y-1">
                                   <div className="flex items-center gap-2">
-                                    <span className="w-px h-3.5 border-l-2 border-dotted border-stone-300 dark:border-stone-600 ml-[13px]" />
+                                    <span className="hidden" />
                                     {leg && LegIcon && (
                                       <button
                                         type="button"
                                         onClick={() =>
                                           setOpenLegPicker((cur) => (cur === legPickerKey ? null : legPickerKey))
                                         }
-                                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-stone-500 dark:text-stone-400 bg-stone-100/80 dark:bg-stone-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-700 dark:hover:text-violet-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-2 text-[11px] font-medium text-[#526760] bg-transparent hover:bg-[#EDF2ED] px-3 py-1 rounded-lg transition-colors cursor-pointer"
                                         title={getTranslation('travelModeTitle')}
                                       >
-                                        <LegIcon className="w-3 h-3" />
-                                        <span className="font-bold text-violet-600 dark:text-violet-300">
+                                        <LegIcon className="w-3.5 h-3.5" />
+                                        <span className="font-semibold text-[#355E64]">
                                           {legOperatorFor(leg.mode, itinerary.country, leg.from, leg.to) ??
                                             getTranslation(LEG_MODE_CHOICES.find((c) => c.mode === leg.mode)?.labelKey || '')}
                                         </span>
@@ -1730,14 +1730,14 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
                               <SwipeableStop onDelete={() => renameStop(d, idx, '')}>
-                                <div className={`w-full p-3 sm:p-4 bg-white dark:bg-slate-900 border rounded-2xl space-y-2.5 shadow-sm hover:shadow-md transition-all ${stopExpanded ? 'border-[#9AB3A6] dark:border-[#9AB3A6] ring-1 ring-[#E3EBE5] dark:ring-[#355E64]/40' : 'border-[#D8DCD6] dark:border-slate-700'}`}>
-                                  <div className="flex items-center gap-2.5 border-l-4 pl-2.5" style={{ borderLeftColor: dayColor }}>
-                                    <GripVertical className="w-4 h-4 shrink-0 text-[#81958C] select-none" aria-hidden="true" />
-                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#D8DCD6] dark:border-slate-700 shadow-sm" />
+                                <div className={`relative w-full p-2.5 sm:p-3 bg-white dark:bg-slate-900 border border-[#D7DCD6] dark:border-slate-700 rounded-xl space-y-2 shadow-sm hover:shadow-md transition-all overflow-hidden ${stopExpanded ? 'ring-1 ring-[#B9CDC4]' : ''}`} style={{ borderLeft: `4px solid ${dayColor}` }}>
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="shrink-0 text-[#879A90] cursor-grab select-none" title="Use the move controls to reorder" aria-hidden="true"><GripVertical className="w-4 h-4" /></span>
+                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#E2E8E2] dark:border-slate-700 object-cover" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
-                                      <span className="text-[10px] font-semibold text-[#A07854] dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#386061] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
+                                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#386061] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-semibold text-[#25383A] dark:text-slate-50 leading-snug break-words">{stop.label}</span>
-                                      <span className="hidden">{stopExpanded ? 'Hide details' : 'View details'} {stopExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</span>
+                                      
                                     </button>
                                     <div className="flex items-center gap-1">
                                       <button
@@ -1762,7 +1762,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         type="button"
                                         onClick={() => moveStop(d, idx, -1)}
                                         disabled={idx === 0}
-                                        className="p-1 text-stone-400 hover:text-[#355E64] disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
+                                        className="p-1 text-stone-400 hover:text-violet-500 disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
                                         aria-label="Move up"
                                       >
                                         <ChevronUp className="w-3.5 h-3.5" />
@@ -1771,7 +1771,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         type="button"
                                         onClick={() => moveStop(d, idx, 1)}
                                         disabled={idx === stops.length - 1}
-                                        className="p-1 text-stone-400 hover:text-[#355E64] disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
+                                        className="p-1 text-stone-400 hover:text-violet-500 disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
                                         aria-label="Move down"
                                       >
                                         <ChevronDown className="w-3.5 h-3.5" />
