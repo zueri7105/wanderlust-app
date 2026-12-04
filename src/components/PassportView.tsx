@@ -352,7 +352,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
               <Plane className="absolute right-6 bottom-6 w-4 h-4 text-indigo-400 rotate-45 dark:text-violet-300/80" />
 
               <div className="wl-mobile-cover-content relative z-10 p-4 sm:p-9">
-                <div className="wl-mobile-identity flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-6">
+                <div className="wl-mobile-identity flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-8">
                   <div>
                     <div className="flex items-center gap-2 text-indigo-700 dark:text-violet-300">
                       <StampIcon className="w-4 h-4" />
@@ -360,26 +360,26 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         {getTranslation('passportKicker')}
                       </span>
                     </div>
-                    <h1 className="mt-1 sm:mt-3 font-display text-2xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                    <h1 className="mt-2 sm:mt-3 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                       {currentUser.name}
                     </h1>
-                    <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-700 dark:text-stone-400 max-w-md">{getTranslation('passportSub')}</p>
+                    <p className="mt-2 sm:mt-2 text-xs sm:text-sm text-slate-700 dark:text-stone-400 max-w-md">{getTranslation('passportSub')}</p>
                   </div>
 
                   {/* photo + home immigration stamp — spread to opposite ends of
                       the row: photo on the left, stamp parked on the far right
                       so the two fill the space symmetrically instead of
                       clustering on one side */}
-                  <div className="wl-mobile-identity-badges flex items-start justify-between gap-3 sm:gap-5 w-full sm:w-auto sm:flex-1 sm:pl-8">
+                  <div className="wl-mobile-identity-badges flex items-center justify-between gap-3 sm:gap-5 w-full sm:w-auto sm:max-w-[270px]">
                     <div className="flex flex-col items-center gap-2">
                       {currentUser.avatar ? (
                         <img
                           src={currentUser.avatar}
                           alt={currentUser.name}
-                          className="w-12 h-12 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-violet-300/70 rotate-2 shadow-lg"
+                          className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-violet-300/70 rotate-2 shadow-lg"
                         />
                       ) : (
-                        <div className="w-12 h-12 sm:w-24 sm:h-24 rounded-2xl bg-violet-300 text-stone-950 flex items-center justify-center font-display font-extrabold text-2xl rotate-2 shadow-lg">
+                        <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-violet-300 text-stone-950 flex items-center justify-center font-display font-extrabold text-2xl rotate-2 shadow-lg">
                           {currentUser.name.split(' ').map((s) => s[0]).slice(0, 2).join('')}
                         </div>
                       )}
@@ -416,7 +416,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         backdrop so the design reads on the dark header */}
                     {homeStamp && (
                       <div
-                        className="w-16 h-16 sm:w-32 sm:h-32 -rotate-6 shrink-0 select-none rounded-full bg-white/[0.06] ring-1 ring-emerald-300/30 p-1.5 text-emerald-400 shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]"
+                        className="w-16 h-16 sm:w-24 sm:h-24 -rotate-6 shrink-0 select-none rounded-full bg-white/[0.06] ring-1 ring-emerald-300/30 p-1.5 text-emerald-400 shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]"
                         title={`${homeStamp.country} · Immigration Cleared`}
                       >
                         <PassportStamp
@@ -432,7 +432,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 </div>
 
                 {/* Passport data strip */}
-                <div className="mt-3 sm:mt-7 pt-3 sm:pt-5 border-t border-slate-300 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-4 text-xs">
+                <div className="mt-5 sm:mt-8 pt-4 sm:pt-5 border-t border-slate-300/80 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 sm:gap-6 text-xs">
                   <div>
                     <div className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-stone-400">
                       Departure
@@ -475,9 +475,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
                   </div>
                   <div className="flex items-center gap-2 mb-2 sm:mb-4">
                     <Route className="h-4 w-4 text-indigo-700 dark:text-violet-200" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-900 dark:text-violet-100">Travel record & achievements</span>
+                    <span className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-violet-100">Travel record</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-4">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4">
                     {([
                       ['Countries', countryCount.toLocaleString()],
                       ['Cities', uniqueCities.size.toLocaleString()],
@@ -486,9 +486,9 @@ export const PassportView: React.FC<PassportViewProps> = ({
                       ['Recorded days', recordedDays.toLocaleString()],
                       ['Distance', `${totalDistanceKm.toLocaleString()} km`]
                     ] as const).map(([label, value]) => (
-                      <div key={label} className="min-w-0 rounded-xl border border-slate-300 bg-white/90 dark:border-violet-200/15 dark:bg-white/[0.055] px-2 py-2 sm:px-4 sm:py-4">
-                        <div className="text-[9px] uppercase tracking-[0.12em] text-slate-700 dark:text-violet-100/65">{label}</div>
-                        <div className="mt-1 font-display text-sm sm:text-2xl font-bold text-slate-950 dark:text-white tabular-nums break-words">{value}</div>
+                      <div key={label} className="min-w-0 rounded-2xl border border-slate-200/90 bg-sky-50/90 dark:border-violet-200/20 dark:bg-white/[0.07] px-2.5 py-3 sm:px-5 sm:py-5 shadow-sm">
+                        <div className="text-[10px] font-medium tracking-[0.02em] text-slate-600 dark:text-violet-100/75">{label}</div>
+                        <div className="mt-1.5 font-display text-lg sm:text-3xl font-bold text-indigo-900 dark:text-white tabular-nums break-words">{value}</div>
                       </div>
                     ))}
                   </div>
