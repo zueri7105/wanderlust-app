@@ -954,32 +954,33 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                         }
                       }}
                       className="group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#355E64]">
-                      <div className="relative h-36 sm:h-40 overflow-hidden bg-[#E3EBE5] dark:bg-slate-700">
-                        {cover ? <img src={cover} alt={`${country} trip cover`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" /> : (
-                          <div className="absolute inset-0 flex items-center justify-center opacity-30"><Globe className="w-20 h-20 text-[#355E64] dark:text-blue-200" strokeWidth={1} /></div>
-                        )}
-                        {cover && <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" />}
-                        <span className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-sm ${status === 'Completed' ? 'bg-[#E3EBE5]/95 text-[#355E64] border-[#C5D8CE]' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#FDFCF8]/95 text-[#355E64] border-[#DEDCD2]'}`}>
-                          {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{status}
-                        </span>
-                      </div>
-                      <div className="p-4 sm:p-5 space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-[#A07854] dark:text-blue-300 mb-1">{country}</p>
-                            <h3 className="wl-typo-card-title font-display font-bold text-lg leading-snug text-slate-950 dark:text-white break-words">{cardName}</h3>
+                      <div className="p-4 sm:p-5 space-y-2.5 bg-[#FDFCF8] dark:bg-slate-900">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#A07854] dark:text-[#D0B18E]">{country}</p>
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${status === 'Completed' ? 'bg-[#E3EBE5] text-[#355E64] border-[#C5D8CE]' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#F0F3EF] text-[#355E64] border-[#DEDCD2]'}`}>
+                            {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{status}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <h3 className="wl-typo-card-title font-display font-bold text-lg leading-snug text-[#25383A] dark:text-white break-words">{cardName}</h3>
+                            <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
+                              <CalendarDays className="w-4 h-4 shrink-0" />
+                              <span>{itinerary.startDate} – {itinerary.endDate}</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
+                              <MapPin className="w-4 h-4 shrink-0" />
+                              <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
+                            </div>
                           </div>
-                          <ArrowRight className="w-4 h-4 shrink-0 mt-2 text-slate-400 group-hover:text-[#355E64] group-hover:translate-x-0.5 transition-all" />
+                          {cover && <img src={cover} alt={`${country} trip cover`} className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border border-[#DEDCD2]" />}
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                          <CalendarDays className="w-4 h-4 shrink-0 text-[#7C807B]" />
-                          <span>{itinerary.startDate} – {itinerary.endDate}</span>
+                        <div className="pt-2 border-t border-[#DEDCD2] dark:border-slate-800 flex items-center justify-between gap-2">
+                          <div className="min-w-0 text-[11px] text-[#7C807B] dark:text-slate-400">
+                            {visa && <span className="inline-flex items-center gap-1.5"><Stamp className="w-3.5 h-3.5" />{visa.status === 'home' ? getTranslation('visaChipHome') : visa.status === 'required' ? getTranslation('visaChipRequired') : visa.status === 'free' ? getTranslation('visaChipFree') : visa.verdict}</span>}
+                          </div>
+                          <ArrowRight className="w-4 h-4 shrink-0 text-[#355E64] group-hover:translate-x-0.5 transition-transform" />
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                          <MapPin className="w-4 h-4 shrink-0 text-[#7C807B]" />
-                          <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
-                        </div>
-                        {visa && <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"><Stamp className="w-3.5 h-3.5" />{visa.status === 'home' ? getTranslation('visaChipHome') : visa.status === 'required' ? getTranslation('visaChipRequired') : visa.status === 'free' ? getTranslation('visaChipFree') : visa.verdict}</div>}
                       </div>
                     </div>
                   );

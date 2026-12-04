@@ -1003,7 +1003,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
       {!embedded && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
-          <div className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#A07854] dark:text-violet-300">
+          <div className="mb-2 text-xs font-normal uppercase tracking-[0.2em] text-[#A07854] dark:text-violet-300">
             MOMENTS THAT MATTER
           </div>
           <h2 className="wl-typo-page-title font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
@@ -1075,42 +1075,6 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
           )}
 
           {/* Full-screen toggle */}
-          {/* Pinpoint layers — expand to choose what shows on the map */}
-          <div className="absolute top-3 right-12 z-[600]">
-            <button
-              type="button"
-              onClick={() => setPinPanelOn((v) => !v)}
-              className="w-8 h-8 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-stone-200 dark:border-stone-700 shadow-lg flex items-center justify-center text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer transition-colors"
-              title="Choose which pinpoints show on the map"
-            >
-              {pinPanelOn ? <MapPinOff className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
-            </button>
-            {pinPanelOn && (
-              <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-200 dark:border-stone-700 rounded-2xl shadow-xl p-2.5 space-y-1 text-[11px] font-semibold text-stone-700 dark:text-stone-200">
-                <div className="px-1 pb-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">
-                  Map pinpoints
-                </div>
-                {([
-                  ['current', '#10b981', 'Current', pinLayers.current, () => setPinLayers((pl) => ({ ...pl, current: !pl.current }))],
-                  ['visited', '#0ea5e9', 'Visited', pinLayers.visited, () => setPinLayers((pl) => ({ ...pl, visited: !pl.visited }))],
-                  ['dream', '#f59e0b', 'Dream Next', pinLayers.dream, () => setPinLayers((pl) => ({ ...pl, dream: !pl.dream }))]
-                ] as const).map(([key, color, label, on, toggle]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={toggle as any}
-                    className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full" style={{ background: on ? (color as string) : '#a8a29e' }} />
-                      {label}
-                    </span>
-                    {on ? <Eye className="w-3.5 h-3.5 text-stone-500" /> : <EyeOff className="w-3.5 h-3.5 text-stone-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <button
             type="button"
             onClick={() => setIsMapFullscreen((v) => !v)}
