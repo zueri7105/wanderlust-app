@@ -432,6 +432,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 }) => {
   const [manageDaysOpen, setManageDaysOpen] = useState(false);
   const draggedDay = useRef<number | null>(null);
+  const [dropTargetDay, setDropTargetDay] = useState<number | null>(null);
   const [pendingDeleteDay, setPendingDeleteDay] = useState<number | null>(null);
   const [moveTarget, setMoveTarget] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState(0); // 0 = Overview, else 1-based day number
@@ -1064,16 +1065,48 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 
       {manageDaysOpen && (
         <div className="wl-reference-sheet-backdrop fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="wl-reference-sheet w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#F5F3EE] dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-[#25383A] dark:text-white border border-[#DEDCD2] dark:border-slate-700">
+          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="wl-reference-sheet w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#F5F3EE] p-5 sm:p-6 shadow-2xl text-[#25383A] border border-[#DEDCD2]">
             <div className="flex items-start justify-between gap-3 mb-5">
-              <div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A07854] dark:text-blue-300 mb-1">WANDERLUST · YOUR JOURNEY</div><h2 className="text-xl font-semibold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Drag to reorder, or add and remove days.</p></div>
+              <div><h2 className="text-xl font-semibold">Manage itinerary days</h2><p className="text-sm text-[#667773] mt-1">Drag to reorder, or add and remove days.</p></div>
               <button type="button" aria-label="Close" onClick={() => setManageDaysOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5" /></button>
             </div>
             <div className="wl-reference-dayrows space-y-2">
               {itinerary.days.map((d,i) => (
-                <div key={d.dayNumber} data-day-drop={d.dayNumber} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (draggedDay.current !== null) reorderDay(draggedDay.current, d.dayNumber); draggedDay.current = null; }} className="flex items-center gap-3 rounded-2xl border border-[#DEDCD2] dark:border-slate-700 bg-[#FDFCF8] dark:bg-slate-800 p-3">
-                  <span draggable onDragStart={e => { draggedDay.current = d.dayNumber; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { draggedDay.current = null; }} role="button" tabIndex={0} aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder" onPointerDown={e => { if(e.pointerType === "mouse") return; draggedDay.current = d.dayNumber; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if(e.pointerType === "mouse") return; e.currentTarget.releasePointerCapture(e.pointerId); const target = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-day-drop]"); const targetDay = Number(target?.getAttribute("data-day-drop")); if(draggedDay.current !== null && targetDay && targetDay !== draggedDay.current) reorderDay(draggedDay.current,targetDay); draggedDay.current = null; }} onPointerCancel={() => { draggedDay.current = null; }} className="cursor-grab active:cursor-grabbing touch-none text-slate-400 hover:text-[#355E64]"><GripVertical className="w-5 h-5" /></span>
-                  <span className="w-9 h-9 rounded-xl bg-[#E3EBE5] dark:bg-blue-900 flex items-center justify-center text-[#355E64] dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
+                <div key={d.dayNumber} data-day-drop={d.dayNumber} className={`flex items-center gap-3 rounded-2xl border border-[#DEDCD2] dark:border-slate-700 bg-[#FDFCF8] dark:bg-slate-800 p-3 ${dropTargetDay === d.dayNumber ? "wl-drop-target" : ""}`}>
+                  <button type="button" data-drag-handle aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Hold and drag to reorder" className="shrink-0 p-2 -m-1 cursor-grab active:cursor-grabbing touch-none text-[#355E64]" onPointerDown={e => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    e.preventDefault();
+                    draggedDay.current = d.dayNumber;
+                    const pointerId = e.pointerId;
+                    const handle = e.currentTarget;
+                    handle.setPointerCapture(pointerId);
+                    const locate = (x: number, y: number) => {
+                      const el = document.elementFromPoint(x, y)?.closest('[data-day-drop]');
+                      const n = Number(el?.getAttribute('data-day-drop'));
+                      setDropTargetDay(n || null);
+                      const dialog = handle.closest('[role="dialog"]');
+                      if (dialog && y < dialog.getBoundingClientRect().top + 65) dialog.scrollTop -= 16;
+                      else if (dialog && y > dialog.getBoundingClientRect().bottom - 65) dialog.scrollTop += 16;
+                      return n;
+                    };
+                    const move = (event: PointerEvent) => { if(event.pointerId === pointerId) { event.preventDefault(); locate(event.clientX, event.clientY); } };
+                    const finish = (event: PointerEvent) => {
+                      if (event.pointerId !== pointerId) return;
+                      const target = locate(event.clientX, event.clientY);
+                      const source = draggedDay.current;
+                      draggedDay.current = null;
+                      setDropTargetDay(null);
+                      if (source !== null && target && source !== target && event.type === 'pointerup') reorderDay(source, target);
+                      window.removeEventListener('pointermove', move);
+                      window.removeEventListener('pointerup', finish);
+                      window.removeEventListener('pointercancel', finish);
+                      if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+                    };
+                    window.addEventListener('pointermove', move, {passive:false});
+                    window.addEventListener('pointerup', finish);
+                    window.addEventListener('pointercancel', finish);
+                  }}><GripVertical className="w-5 h-5" /></button>
+                  <span className="w-9 h-9 rounded-xl bg-[#E3EBE5] flex items-center justify-center text-[#355E64]"><CalendarDays className="w-4 h-4" /></span>
                   <div className="flex-1 min-w-0"><div className="font-bold text-sm">Day {d.dayNumber}</div><div className="text-xs text-slate-500 dark:text-slate-400">{dateForDay(d,i)}{dayHasContent(d) ? ' · Has saved content' : ''}</div></div>
                   <button type="button" disabled={itinerary.days.length<=1} aria-label={`Remove Day ${d.dayNumber}`} title={`Remove Day ${d.dayNumber}`} onClick={() => { if(dayHasContent(d)){setPendingDeleteDay(d.dayNumber);setMoveTarget(null);}else removeDay(d.dayNumber); }} className="p-2 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-30"><Trash2 className="w-5 h-5" /></button>
                 </div>

@@ -1003,7 +1003,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
       {!embedded && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
-          <div className="mb-2 text-xs font-normal uppercase tracking-[0.2em] text-[#A07854] dark:text-violet-300">
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-[#C9AA8A] mb-2">
             MOMENTS THAT MATTER
           </div>
           <h2 className="wl-typo-page-title font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">

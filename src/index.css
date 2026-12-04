@@ -674,11 +674,11 @@ html:not(.dark) .wl-passport-cover .text-stone-400 { color: #386061; }
 .wl-reference-itinerary-heading>button {background:rgba(255,255,255,.84) !important; border-color:#3a645f !important; border-radius:999px !important; color:#386061 !important;}
 .wl-reference-daytabs>button {border-radius:999px !important; box-shadow:0 2px 5px rgba(35,80,128,.08);}
 .wl-reference-sheet-backdrop {backdrop-filter:blur(4px);}
-.wl-reference-sheet {border-radius:30px !important; background:#24211c !important; box-shadow:0 22px 65px rgba(20,52,92,.22) !important;}
-.wl-reference-dayrows>div {background:#fff !important; border:1px solid #3b3c2a !important; border-radius:18px !important; padding:13px !important;}
+.wl-reference-sheet {border-radius:30px !important; background:#FDFCF8 !important; color:#25383A !important; box-shadow:0 22px 65px rgba(37,56,58,.16) !important;}
+.wl-reference-dayrows>div {background:#fff !important; border:1px solid #DEDCD2 !important; border-radius:18px !important; padding:13px !important;}
 .wl-reference-dayrows>div:has(:focus-visible) {outline:2px solid #386061;}
-.wl-reference-add-day {background:#3b3c2a !important; color:#386061 !important; border-radius:18px !important; box-shadow:none !important;}
-.wl-reference-add-day:hover {background:#3b3c2a !important;}
+.wl-reference-add-day {background:#355E64 !important; color:#FFFFFF !important; border-radius:18px !important; box-shadow:none !important;}
+.wl-reference-add-day:hover {background:#294B50 !important;}
 .wl-reference-delete-dialog {background:#fff !important; box-shadow:0 22px 65px rgba(20,52,92,.25) !important;}
 @media(max-width:640px) {.wl-reference-brand {top:3px; font-size:24px;} .wl-reference-masthead {padding-top:3rem !important;} .wl-reference-trip::after {width:52%; height:125px; top:50px;} .wl-reference-sheet {border-radius:30px 30px 0 0 !important; padding-bottom:max(22px,env(safe-area-inset-bottom)) !important;} .wl-reference-tabs {gap:5px !important;} .wl-reference-tabs>button {padding-left:8px !important;padding-right:8px !important;}}
 @media(prefers-reduced-motion:reduce) {.wl-reference-trip * {scroll-behavior:auto !important;}}
@@ -855,3 +855,12 @@ html:not(.dark) .wl-atlas-costs-surface,
 html:not(.dark) .wl-atlas-guide-surface { background:#FDFCF8; border-color:#DEDCD2; }
 html:not(.dark) .wl-atlas-costs-surface .wl-atlas-inner-surface,
 html:not(.dark) .wl-atlas-guide-surface .wl-atlas-inner-surface { background:#F0F3EF; border-color:#DEDCD2; }
+
+/* Day manager: override older dark-mode styling with the same readable Atlas palette. */
+.wl-reference-sheet, .dark .wl-reference-sheet {background:#FDFCF8 !important;color:#25383A !important;border-color:#DEDCD2 !important;}
+.wl-reference-sheet h2 {color:#25383A !important;}
+.wl-reference-sheet p {color:#667773 !important;}
+.wl-reference-dayrows>div, .dark .wl-reference-dayrows>div {background:#FFFFFF !important;color:#25383A !important;border-color:#DEDCD2 !important;}
+.wl-reference-add-day, .dark .wl-reference-add-day {background:#355E64 !important;color:#FFFFFF !important;}
+.wl-reference-dayrows [data-drag-handle] {touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;}
+.wl-reference-dayrows [data-day-drop].wl-drop-target {outline:2px solid #355E64;outline-offset:2px;background:#E3EBE5 !important;}
