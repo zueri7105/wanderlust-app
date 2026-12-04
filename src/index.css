@@ -12,8 +12,8 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: #dbeafe;
-  color: #0F172A;
+  background-color: #3b3c2a;
+  color: #386061;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -29,7 +29,7 @@ body {
     radial-gradient(ellipse 70% 50% at 82% -8%, rgba(2, 132, 199, 0.35), transparent 72%),
     radial-gradient(ellipse 55% 40% at 6% 108%, rgba(67, 56, 202, 0.25), transparent 72%),
     radial-gradient(ellipse 60% 40% at 50% 50%, rgba(56, 189, 248, 0.18), transparent 78%),
-    linear-gradient(180deg, #bae6fd 0%, #dbeafe 38%, #bfdbfe 72%, #c7d2fe 100%);
+    linear-gradient(180deg, #3a645f 0%, #3b3c2a 38%, #3b3c2a 72%, #3b3c2a 100%);
 }
 html.dark body {
   background:
@@ -37,7 +37,7 @@ html.dark body {
     radial-gradient(ellipse 45% 35% at 10% 80%, rgba(76, 29, 149, 0.30), transparent 70%),
     radial-gradient(ellipse 32% 26% at 90% 64%, rgba(219, 39, 119, 0.12), transparent 70%),
     radial-gradient(ellipse 42% 32% at 28% 34%, rgba(59, 7, 100, 0.24), transparent 75%),
-    linear-gradient(180deg, #06030f, #06030f);
+    linear-gradient(180deg, #386061, #386061);
 }
 
 /* Daybreak: a few light-mode-only surfaces that read flat against the sky
@@ -52,11 +52,11 @@ html:not(.dark) .bg-slate-50 {
    in the bright theme, so every button integrates with the blue layout.
    Galaxy (dark) styling is untouched. */
 html:not(.dark) .bg-stone-950 {
-  background-color: #0369a1 !important;
-  background-image: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
+  background-color: #386061 !important;
+  background-image: linear-gradient(135deg, #386061 0%, #386061 100%) !important;
 }
 html:not(.dark) .border-stone-950 {
-  border-color: #0369a1 !important;
+  border-color: #386061 !important;
 }
 html:not(.dark) .bg-stone-950.text-violet-300,
 html:not(.dark) .bg-stone-950 .text-violet-300 {
@@ -66,7 +66,7 @@ html:not(.dark) .bg-stone-950 .text-violet-300 {
 /* Daybreak: the onboarding / question wizard backdrop swaps its dark-space
    purple gradient for a bright sky wash so it matches the Daybreak layout. */
 html:not(.dark) .wl-onboard-backdrop {
-  background: linear-gradient(180deg, #eaf3fe 0%, #dbeafe 45%, #cfe3fd 100%) !important;
+  background: linear-gradient(180deg, #24211c 0%, #3b3c2a 45%, #3b3c2a 100%) !important;
 }
 html:not(.dark) .wl-onboard-backdrop .bg-violet-600\/20 {
   background: rgba(56, 189, 248, 0.28) !important;
@@ -79,22 +79,22 @@ html:not(.dark) .wl-onboard-backdrop .bg-rose-500\/10 {
    constellation, globe watermark and dotted flight path stay, just drawn in
    deep indigo on a bright gradient so they read in the light theme too. */
 html:not(.dark) .wl-passport-cover {
-  background: linear-gradient(160deg, #ffffff 0%, #eef5ff 55%, #e2eeff 100%) !important;
-  border: 1px solid #d3e2f5 !important;
-  color: #1e3a5f !important;
+  background: linear-gradient(160deg, #ffffff 0%, #24211c 55%, #24211c 100%) !important;
+  border: 1px solid #3b3c2a !important;
+  color: #386061 !important;
 }
-html:not(.dark) .wl-passport-cover .text-white { color: #16345c !important; }
-html:not(.dark) .wl-passport-cover .text-stone-400 { color: #5b7ba6 !important; }
-html:not(.dark) .wl-passport-cover .text-stone-200 { color: #47678f !important; }
-html:not(.dark) .wl-passport-cover .text-stone-300 { color: #5b7ba6 !important; }
-html:not(.dark) .wl-passport-cover .text-stone-500 { color: #6b8ab3 !important; }
-html:not(.dark) .wl-passport-cover .text-violet-300 { color: #5b4bc4 !important; }
+html:not(.dark) .wl-passport-cover .text-white { color: #386061 !important; }
+html:not(.dark) .wl-passport-cover .text-stone-400 { color: #386061 !important; }
+html:not(.dark) .wl-passport-cover .text-stone-200 { color: #386061 !important; }
+html:not(.dark) .wl-passport-cover .text-stone-300 { color: #386061 !important; }
+html:not(.dark) .wl-passport-cover .text-stone-500 { color: #386061 !important; }
+html:not(.dark) .wl-passport-cover .text-violet-300 { color: #386061 !important; }
 html:not(.dark) .wl-passport-cover .text-violet-300\/50,
 html:not(.dark) .wl-passport-cover .text-violet-300\/60,
 html:not(.dark) .wl-passport-cover .text-violet-300\/70,
 html:not(.dark) .wl-passport-cover .text-violet-300\/80 { color: rgba(91, 75, 196, 0.62) !important; }
 html:not(.dark) .wl-passport-cover .text-violet-200\/10 { color: rgba(91, 75, 196, 0.12) !important; }
-html:not(.dark) .wl-passport-cover .bg-violet-300 { background-color: #c4b5fd !important; }
+html:not(.dark) .wl-passport-cover .bg-violet-300 { background-color: #3a645f !important; }
 html:not(.dark) .wl-passport-cover .border-violet-300\/70 { border-color: rgba(139, 122, 230, 0.75) !important; }
 html:not(.dark) .wl-passport-cover [stroke="rgba(196,181,253,0.4)"] { stroke: rgba(91, 75, 196, 0.5) !important; }
 
@@ -130,12 +130,12 @@ html.dark .wl-book .wl-spine > div {
   background: linear-gradient(to right, rgba(196, 181, 253, 0.35) 0%, rgba(196, 181, 253, 0.14) 60%, transparent 100%) !important;
 }
 
-.leaflet-container { background: #dbeafe; }
+.leaflet-container { background: #3b3c2a; }
 
 /* Permanent per-leg label: "67 km · ALSA" — pill that never touches the map tiles */
 .leaflet-tooltip.wl-leg-tip {
-  background: #0f172a;
-  color: #f8fafc;
+  background: #386061;
+  color: #24211c;
   border: 2px solid #ffffff;
   border-radius: 9999px;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.45);
@@ -148,14 +148,14 @@ html.dark .wl-book .wl-spine > div {
 }
 .leaflet-tooltip.wl-leg-tip::before { display: none; }
 /* maps join the night sky in galaxy mode */
-html.dark .leaflet-container { background: #0b0620; }
+html.dark .leaflet-container { background: #386061; }
 html.dark .leaflet-tile {
   filter: invert(0.92) hue-rotate(185deg) brightness(0.86) contrast(0.92) saturate(0.55);
 }
 
 /* ── Galaxy theme: deep-space backdrop + starfield, dark mode only ── */
 html.dark body {
-  color: #F1F5F9;
+  color: #24211c;
 }
 
 /* nebula glows */
@@ -456,9 +456,9 @@ html.dark .wl-modal-card {
   font-weight: 800;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: #7c3aed;
+  color: #856a47;
 }
-html.dark .wl-modal-eyebrow { color: #a78bfa; }
+html.dark .wl-modal-eyebrow { color: #856a47; }
 
 .wl-modal-title {
   font-family: var(--font-display);
@@ -515,11 +515,11 @@ html.dark .wl-modal-close:hover { color: #f5f5f4; border-color: rgba(167, 139, 2
 }
 :where(.wl-modal-card) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):focus {
   outline: none;
-  border-color: #8b5cf6;
+  border-color: #856a47;
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
 }
 :where(html.dark .wl-modal-card) :where(input, select, textarea)::placeholder { color: #78716c; }
-:where(html.dark .wl-modal-card) :where(select) option { background: #17102b; color: #f5f5f4; }
+:where(html.dark .wl-modal-card) :where(select) option { background: #856a47; color: #f5f5f4; }
 
 /* ── My Journal galaxy timeline ─────────────────────────────────────────── */
 
@@ -527,14 +527,14 @@ html.dark .wl-modal-close:hover { color: #f5f5f4; border-color: rgba(167, 139, 2
    dotted flight path on the travel passport. */
 .wl-timeline-line {
   width: 3px;
-  background-image: radial-gradient(circle at center, #c4b5fd 1.5px, transparent 1.6px);
+  background-image: radial-gradient(circle at center, #3a645f 1.5px, transparent 1.6px);
   background-size: 3px 12px;
   background-repeat: repeat-y;
   background-position: center top;
   opacity: 0.75;
 }
 html.dark .wl-timeline-line {
-  background-image: radial-gradient(circle at center, #a78bfa 1.5px, transparent 1.6px);
+  background-image: radial-gradient(circle at center, #856a47 1.5px, transparent 1.6px);
   filter: drop-shadow(0 0 3px rgba(167, 139, 250, 0.55));
   opacity: 0.9;
 }
@@ -655,30 +655,30 @@ html.dark .wl-timeline-line-dream {
 /* Passport: one visible page during transitions; no ghosted stamp layer. */
 .wl-page-transition { animation: wlPageFadeIn .24s ease-out both; }
 @keyframes wlPageFadeIn { from { opacity: .55; transform: translateX(7px); } to { opacity: 1; transform: translateX(0); } }
-html:not(.dark) .wl-passport-cover { color: #17243b; }
+html:not(.dark) .wl-passport-cover { color: #386061; }
 html:not(.dark) .wl-passport-cover .text-slate-400,
-html:not(.dark) .wl-passport-cover .text-stone-400 { color: #475569; }
+html:not(.dark) .wl-passport-cover .text-stone-400 { color: #386061; }
 
 /* WanderLust approved day-management reference: visual treatment only. */
 .wl-reference-trip {position:relative; isolation:isolate; width:100%;}
 .wl-reference-trip::before {content:""; position:absolute; z-index:-1; pointer-events:none; inset:-24px -18px auto; height:390px; background:radial-gradient(ellipse 280px 140px at 89% 25%,rgba(139,190,240,.30),transparent 85%),radial-gradient(ellipse 250px 140px at 76% 40%,rgba(153,199,244,.30),transparent 85%);}
-.wl-reference-trip::after {content:""; position:absolute; z-index:-1; pointer-events:none; right:0; top:38px; width:min(45%,420px); height:175px; opacity:.33; background:#9dc8f1; clip-path:polygon(0 100%,16% 75%,33% 83%,55% 28%,67% 9%,78% 19%,100% 75%,100% 100%); border-radius:55% 55% 0 0;}
-.wl-reference-brand {position:absolute; top:0; left:50%; transform:translateX(-50%); color:#0755b8; font-family:"Brush Script MT","Segoe Script","Apple Chancery",cursive; font-size:clamp(23px,2.5vw,34px); font-style:italic; font-weight:600; white-space:nowrap; line-height:1.3; pointer-events:none;}
+.wl-reference-trip::after {content:""; position:absolute; z-index:-1; pointer-events:none; right:0; top:38px; width:min(45%,420px); height:175px; opacity:.33; background:#3a645f; clip-path:polygon(0 100%,16% 75%,33% 83%,55% 28%,67% 9%,78% 19%,100% 75%,100% 100%); border-radius:55% 55% 0 0;}
+.wl-reference-brand {position:absolute; top:0; left:50%; transform:translateX(-50%); color:#386061; font-family:"Brush Script MT","Segoe Script","Apple Chancery",cursive; font-size:clamp(23px,2.5vw,34px); font-style:italic; font-weight:600; white-space:nowrap; line-height:1.3; pointer-events:none;}
 .wl-reference-brand span {font-family:system-ui,sans-serif; font-size:.65em; display:inline-block; transform:rotate(-20deg);}
 .wl-reference-masthead {padding-top:3.2rem !important;}
 .wl-reference-tabs {background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; gap:10px !important;}
 .wl-reference-tabs>button {border-radius:999px !important; background:rgba(248,251,255,.90); border:1px solid rgba(191,214,237,.9); box-shadow:0 3px 9px rgba(38,84,139,.08);}
-.wl-reference-tabs>button.bg-blue-600 {background:#0877ef !important; border-color:#0877ef; color:white !important;}
+.wl-reference-tabs>button.bg-blue-600 {background:#386061 !important; border-color:#386061; color:white !important;}
 .wl-reference-itinerary {background:linear-gradient(145deg,rgba(233,243,255,.82),rgba(208,229,251,.72)); border-radius:30px; padding:clamp(12px,2.3vw,24px); box-shadow:0 5px 22px rgba(51,104,166,.045);}
 .wl-reference-itinerary-heading {padding:4px 2px 8px !important;}
-.wl-reference-itinerary-heading>button {background:rgba(255,255,255,.84) !important; border-color:#b9d0ed !important; border-radius:999px !important; color:#0755b8 !important;}
+.wl-reference-itinerary-heading>button {background:rgba(255,255,255,.84) !important; border-color:#3a645f !important; border-radius:999px !important; color:#386061 !important;}
 .wl-reference-daytabs>button {border-radius:999px !important; box-shadow:0 2px 5px rgba(35,80,128,.08);}
 .wl-reference-sheet-backdrop {backdrop-filter:blur(4px);}
-.wl-reference-sheet {border-radius:30px !important; background:#fbfdff !important; box-shadow:0 22px 65px rgba(20,52,92,.22) !important;}
-.wl-reference-dayrows>div {background:#fff !important; border:1px solid #dce5ee !important; border-radius:18px !important; padding:13px !important;}
-.wl-reference-dayrows>div:has(:focus-visible) {outline:2px solid #2680f0;}
-.wl-reference-add-day {background:#d9eafe !important; color:#0755b8 !important; border-radius:18px !important; box-shadow:none !important;}
-.wl-reference-add-day:hover {background:#c7dfff !important;}
+.wl-reference-sheet {border-radius:30px !important; background:#24211c !important; box-shadow:0 22px 65px rgba(20,52,92,.22) !important;}
+.wl-reference-dayrows>div {background:#fff !important; border:1px solid #3b3c2a !important; border-radius:18px !important; padding:13px !important;}
+.wl-reference-dayrows>div:has(:focus-visible) {outline:2px solid #386061;}
+.wl-reference-add-day {background:#3b3c2a !important; color:#386061 !important; border-radius:18px !important; box-shadow:none !important;}
+.wl-reference-add-day:hover {background:#3b3c2a !important;}
 .wl-reference-delete-dialog {background:#fff !important; box-shadow:0 22px 65px rgba(20,52,92,.25) !important;}
 @media(max-width:640px) {.wl-reference-brand {top:3px; font-size:24px;} .wl-reference-masthead {padding-top:3rem !important;} .wl-reference-trip::after {width:52%; height:125px; top:50px;} .wl-reference-sheet {border-radius:30px 30px 0 0 !important; padding-bottom:max(22px,env(safe-area-inset-bottom)) !important;} .wl-reference-tabs {gap:5px !important;} .wl-reference-tabs>button {padding-left:8px !important;padding-right:8px !important;}}
 @media(prefers-reduced-motion:reduce) {.wl-reference-trip * {scroll-behavior:auto !important;}}
@@ -698,10 +698,10 @@ html:not(.dark) .wl-passport-cover .text-stone-400 { color: #475569; }
   background:linear-gradient(145deg,rgba(144,193,239,.23),rgba(172,212,247,.11));
   clip-path:polygon(0 100%,12% 79%,25% 86%,43% 47%,56% 14%,67% 29%,80% 8%,100% 73%,100% 100%);
 }
-.wl-global-brand-wrap { display:flex; align-items:center; justify-content:center; gap:5px; padding:15px 16px 0; color:#0755b8; position:relative; z-index:1; }
+.wl-global-brand-wrap { display:flex; align-items:center; justify-content:center; gap:5px; padding:15px 16px 0; color:#386061; position:relative; z-index:1; }
 .wl-global-brand-name { font-family:"Brush Script MT","Segoe Script","Apple Chancery",cursive; font-size:clamp(26px,2.7vw,36px); font-weight:600; font-style:italic; line-height:1.25; }
 .wl-global-brand-plane { width:25px; height:25px; transform:translateY(-4px) rotate(-10deg); }
-html.dark .wl-global-brand-wrap {color:#a8ccff;}
+html.dark .wl-global-brand-wrap {color:#3a645f;}
 html.dark .wl-global-shell::after {background:linear-gradient(145deg,rgba(66,101,165,.19),rgba(44,71,128,.10));}
 @media(max-width:640px) {
  .wl-global-shell::after {width:65vw; height:155px; top:45px; opacity:.75;}
@@ -713,11 +713,11 @@ html.dark .wl-global-shell::after {background:linear-gradient(145deg,rgba(66,101
 .wl-page-main { max-width:1600px; }
 .wl-reference-trip { width:100%; max-width:none; }
 .wl-back-link { background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
-.wl-global-shell { background:linear-gradient(180deg,#dceeff 0%,#eaf4ff 420px,transparent 860px); }
+.wl-global-shell { background:linear-gradient(180deg,#3b3c2a 0%,#24211c 420px,transparent 860px); }
 .wl-global-shell::after { opacity:.7; }
 .wl-explore-filters input { min-height:42px; font-size:13px; }
 .wl-explore-filters button { min-height:30px; }
-html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b48 430px,transparent 860px); }
+html.dark .wl-global-shell { background:linear-gradient(180deg,#386061 0%,#386061 430px,transparent 860px); }
 @media (max-width:640px) { .wl-page-main { max-width:100%; } }
 
 /* 2026-12-04: coherent page design, scoped to avoid affecting Leaflet. */
@@ -726,19 +726,24 @@ html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b4
 .wl-reference-masthead {max-width:none;}
 .wl-reference-tabs {max-width:none !important; width:100% !important; display:flex; justify-content:flex-start; gap:12px !important;}
 .wl-reference-tabs>button {flex:0 1 auto !important; min-width:clamp(110px,15vw,190px); padding:11px 22px !important;}
-.wl-back-link {background:none !important; padding-left:0 !important; color:#1554a3 !important;}
+.wl-back-link {background:none !important; padding-left:0 !important; color:#386061 !important;}
 .wl-explore-page .wl-explore-heading {padding-bottom:10px; border-bottom:1px solid rgba(87,139,191,.15);}
 .wl-explore-page .wl-explore-heading h1 {font-size:clamp(30px,3vw,44px);}
 .wl-explore-page .wl-explore-heading button {min-width:145px; justify-content:center;}
 .wl-explore-page .wl-explore-filters {border-radius:20px; padding:16px 18px; box-shadow:0 5px 22px rgba(40,88,139,.07);}
 .wl-explore-page .wl-explore-filters input {width:100%; min-height:46px;}
 .wl-explore-page .wl-explore-filters button {border-radius:999px;}
-.wl-global-shell {background:linear-gradient(180deg,#d9ecff 0%,#e7f3ff 380px,#edf5ff 780px,#f4f8ff 100%) !important;}
+.wl-global-shell {background:linear-gradient(180deg,#3b3c2a 0%,#24211c 380px,#24211c 780px,#24211c 100%) !important;}
 .wl-global-shell::before {z-index:-1; height:510px; background:radial-gradient(ellipse 44% 55% at 83% 22%,rgba(147,195,242,.29),transparent 80%);}
 .wl-global-shell::after {z-index:-1; top:58px; right:0; width:min(48vw,650px); height:230px; opacity:.6; background:linear-gradient(160deg,rgba(128,183,238,.28),rgba(175,215,249,.14)); clip-path:polygon(0 100%,14% 78%,29% 83%,46% 42%,58% 10%,70% 34%,83% 18%,100% 78%,100% 100%);}
-html.dark .wl-global-shell {background:linear-gradient(180deg,#142844,#192e4d 650px,#121d31) !important;}
+html.dark .wl-global-shell {background:linear-gradient(180deg,#386061,#386061 650px,#386061) !important;}
 @media(max-width:640px) {.wl-reference-tabs>button {flex:1 1 0 !important; min-width:0; padding:10px 6px !important;} .wl-global-shell::after {height:150px; width:70vw;} .wl-explore-page .wl-explore-heading button {min-width:0;}}
 
 /* My Trips editorial greeting; scoped so other pages retain their existing fonts. */
 .wl-holiday-heading { font-family: "Cormorant Garamond", Georgia, serif !important; font-weight: 600; }
 .wl-holiday-subtitle { font-family: "Cormorant Garamond", Georgia, serif !important; font-style: italic; font-weight: 500; }
+
+/* Modern Atlas palette: colour-only layer; layout and interactions unchanged. */
+html:not(.dark) body { background: radial-gradient(ellipse 65% 42% at 85% 0%,rgba(84,137,135,.12),transparent 75%),linear-gradient(180deg,#f5f3ee 0%,#f9f7f1 55%,#f5f3ee 100%) !important; }
+html:not(.dark) .wl-global-shell {background:linear-gradient(180deg,#f5f3ee 0%,#f9f7f1 45%,#f5f3ee 100%) !important;}
+html:not(.dark) .wl-passport-cover {background:linear-gradient(160deg,#fdfcf8 0%,#f7f4ec 60%,#f0eee6 100%) !important;}

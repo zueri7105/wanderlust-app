@@ -919,7 +919,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     <Plane className="absolute top-5 w-6 h-6 text-violet-500 dark:text-violet-300 wl-plane-fly" />
                     {[
                       { left: '12%', top: '18%', color: '#f59e0b', delay: '0.2s' },
-                      { left: '78%', top: '12%', color: '#8b5cf6', delay: '0.7s' },
+                      { left: '78%', top: '12%', color: '#856a47', delay: '0.7s' },
                       { left: '55%', top: '30%', color: '#ec4899', delay: '1.1s' },
                       { left: '32%', top: '8%', color: '#10b981', delay: '1.5s' }
                     ].map((p, i) => (

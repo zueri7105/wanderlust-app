@@ -278,7 +278,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
     `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[38rem] sm:h-[42rem] touch-pan-y select-none ${
       p === 0
         ? 'wl-passport-cover bg-[#faf9f5] text-slate-900 dark:bg-[#0c0a09] dark:text-stone-100 shadow-xl'
-        : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#0e0820] border border-stone-200 dark:border-violet-900/40 shadow-xl'
+        : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#386061] border border-stone-200 dark:border-violet-900/40 shadow-xl'
     }`;
 
   const pageTurnHandlers = {
@@ -497,8 +497,8 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
                   <svg viewBox="0 0 40 26" className="h-4 w-6 text-indigo-800 dark:text-violet-200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="1" y="2" width="38" height="22" rx="2.5" fill="currentColor" />
-                    <path d="M2 8.5H38M2 17.5H38" stroke="#F8F7FF" strokeWidth="3.2" />
-                    <circle cx="20" cy="13" r="7" fill="currentColor" stroke="#F8F7FF" strokeWidth="3.2" />
+                    <path d="M2 8.5H38M2 17.5H38" stroke="#24211c" strokeWidth="3.2" />
+                    <circle cx="20" cy="13" r="7" fill="currentColor" stroke="#24211c" strokeWidth="3.2" />
                   </svg>
                 </span>
                 <span className="text-[9px] sm:text-xs font-bold tracking-[0.08em] sm:tracking-[0.16em] uppercase text-indigo-800 dark:text-violet-100/85 text-center">Passport · Passeport · Pasaporte</span>
