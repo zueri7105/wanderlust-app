@@ -223,6 +223,7 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ startX: number; startOffset: number; moved: boolean } | null>(null);
+  const offsetRef = useRef(0);
   // After a real drag, the browser still fires a click on release — that
   // phantom click must not immediately close the zone we just opened.
   const suppressClick = useRef(false);
@@ -245,7 +246,9 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
     if (!drag.current.moved && Math.abs(dx) < 6) return;
     drag.current.moved = true;
     setDragging(true);
-    setOffset(Math.min(0, Math.max(-STOP_SWIPE_WIDTH, drag.current.startOffset + dx)));
+    const next = Math.min(0, Math.max(-STOP_SWIPE_WIDTH, drag.current.startOffset + dx));
+    offsetRef.current = next;
+    setOffset(next);
   };
   const endDrag = () => {
     if (!drag.current) return;
@@ -257,9 +260,10 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
     window.setTimeout(() => {
       suppressClick.current = false;
     }, 350);
-    const staysOpen = offset < -STOP_SWIPE_WIDTH / 2;
+    const staysOpen = offsetRef.current < -STOP_SWIPE_WIDTH / 2;
     setOpen(staysOpen);
-    setOffset(staysOpen ? -STOP_SWIPE_WIDTH : 0);
+    offsetRef.current = staysOpen ? -STOP_SWIPE_WIDTH : 0;
+    setOffset(offsetRef.current);
   };
 
   return (
@@ -286,7 +290,7 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onPointerLeave={endDrag}
+
         onClickCapture={(e) => {
           if (open) {
             // open + plain tap (not the trash) → close instead of bubbling a
@@ -297,6 +301,7 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
             e.stopPropagation();
             if (suppressClick.current) return;
             setOpen(false);
+            offsetRef.current = 0;
             setOffset(0);
           }
         }}
@@ -758,6 +763,72 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
     slots[a[0]][a[1]] = slots[b[0]][b[1]];
     slots[b[0]][b[1]] = tmp;
     commitSlots(d.dayNumber, slots);
+  };
+
+  // Pointer-based drag: the whole card follows the finger. Only the handle
+  // starts a drag, so taps, text fields and normal vertical scrolling still work.
+  const activityDrag = useRef<{ day: ItineraryDay; from: number; y: number; card: HTMLElement; pointer: number } | null>(null);
+  const startActivityDrag = (e: React.PointerEvent<HTMLButtonElement>, day: ItineraryDay, from: number) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const card = e.currentTarget.closest('[data-activity-index]') as HTMLElement | null;
+    if (!card) return;
+    e.preventDefault();
+    e.stopPropagation();
+    activityDrag.current = { day, from, y: e.clientY, card, pointer: e.pointerId };
+    card.style.position = 'relative';
+    card.style.zIndex = '50';
+    card.style.transition = 'none';
+    card.style.boxShadow = '0 14px 30px rgba(24,55,50,.18)';
+    card.style.pointerEvents = 'none';
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const moveActivityDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = activityDrag.current;
+    if (!drag || drag.pointer !== e.pointerId) return;
+    e.preventDefault();
+    drag.card.style.transform = `translateY(${e.clientY - drag.y}px)`;
+    const edge = 90;
+    if (e.clientY < edge) window.scrollBy(0, -12);
+    else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 12);
+  };
+  const finishActivityDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = activityDrag.current;
+    if (!drag || drag.pointer !== e.pointerId) return;
+    const dy = e.clientY - drag.y;
+    const cards = Array.from(drag.card.parentElement?.parentElement?.querySelectorAll('[data-activity-index]') || []) as HTMLElement[];
+    let target = drag.from;
+    let closest = Infinity;
+    for (const card of cards) {
+      if (card === drag.card) continue;
+      const rect = card.getBoundingClientRect();
+      const dist = Math.abs(e.clientY - (rect.top + rect.height / 2));
+      if (dist < closest) { closest = dist; target = Number(card.dataset.activityIndex); }
+    }
+    drag.card.style.transform = '';
+    drag.card.style.position = '';
+    drag.card.style.zIndex = '';
+    drag.card.style.transition = '';
+    drag.card.style.boxShadow = '';
+    drag.card.style.pointerEvents = '';
+    activityDrag.current = null;
+    if (Math.abs(dy) < 12 || target === drag.from || !Number.isFinite(target)) return;
+    const slots = slotsOfDay(drag.day);
+    const flat = flatPositions(drag.day);
+    const values = flat.map(([slot, index]) => slots[slot][index]);
+    const [moved] = values.splice(drag.from, 1);
+    values.splice(target, 0, moved);
+    flat.forEach(([slot, index], i) => { slots[slot][index] = values[i]; });
+    commitSlots(drag.day.dayNumber, slots);
+  };
+  const cancelActivityDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = activityDrag.current;
+    if (!drag) return;
+    drag.card.style.transform = '';
+    drag.card.style.position = '';
+    drag.card.style.zIndex = '';
+    drag.card.style.boxShadow = '';
+    drag.card.style.pointerEvents = '';
+    activityDrag.current = null;
   };
 
   const renameStop = (d: ItineraryDay, flatIdx: number, newLabel: string) => {
@@ -1351,58 +1422,23 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           </div>
         </div>
       ) : (
-        /* ── All days on one dotted-line timeline: a heading + a remark box per
-             day. Double-tap a day card to edit its heading and activities. ── */
-        <div className="min-w-0 w-full max-w-none">
-          <p className="text-[10px] font-medium text-stone-400 dark:text-stone-500 mb-2 pl-11">
-            {getTranslation('dblTapHint')}
-          </p>
-          <div className="relative">
-            {/* the dotted line linking every day's heading */}
-            <span
-              className="absolute left-[15px] top-4 bottom-4 border-l-2 border-dotted border-stone-300 dark:border-stone-600"
-              aria-hidden
-            />
-            <div className="space-y-4">
-              {/* Only the selected day renders here — picking Day 1 shows Day 1
-                  and nothing else. Overview keeps every day one tap away. */}
+        /* 2A.2: clean day header and independent activity cards. */
+        <div className="w-full min-w-0">
+          <div className="space-y-4">
               {itinerary.days.filter((d) => d.dayNumber === activeDay).map((d, dayIdx) => {
                 const dayColor = dayRouteColor(d.dayNumber);
                 const stops = stopsOf(d, geoContext);
                 const legs = legsOf(d, geoContext, geoVer);
                 const editing = editingDay === d.dayNumber;
                 return (
-                  <div
-                    key={d.dayNumber}
-                    ref={(el) => {
-                      dayRefs.current[d.dayNumber] = el;
-                    }}
-                    className="relative pl-11 pr-0 scroll-mt-24 w-full max-w-none min-w-0"
-                  >
-                    {/* Day badge sitting on the dotted line — a calendar marks
-                        the DAY so its number never fights the 1-2-3 activity
-                        numbers inside the card. Tap to focus the map. */}
-                    <button
-                      type="button"
-                      onClick={() => setActiveDay(d.dayNumber)}
-                      className="absolute left-0 top-3.5 w-8 h-8 rounded-full text-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 transition-transform z-10"
-                      style={{ backgroundColor: dayColor }}
-                      aria-label={tv('dayN', { n: d.dayNumber })}
-                    >
-                      <CalendarDays className="w-4 h-4" />
-                    </button>
-
+                  <div key={d.dayNumber} ref={(el) => { dayRefs.current[d.dayNumber] = el; }} className="w-full min-w-0 scroll-mt-24">
                     <div
                       onDoubleClick={(e) => {
                         const t = e.target as HTMLElement;
                         if (t.closest('textarea, input, button, a, img')) return;
                         beginEditDay(d);
                       }}
-                      className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0 [touch-action:manipulation] transition-shadow ${
-                        editing
-                          ? 'border-violet-200 dark:border-violet-800/70 shadow-md'
-                          : 'border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-sm cursor-pointer'
-                      }`}
+                      className="rounded-[22px] bg-[#FDFCF8] dark:bg-slate-900 border border-[#E4E4DD] dark:border-slate-700 px-3 py-4 sm:px-5 space-y-4 min-w-0"
                     >
                       {/* Heading — and DIRECTLY below it one heading + write box
                           per activity. Display: heading + notes box + picture +
@@ -1585,53 +1621,16 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           </div>
                         </>
                       ) : (
-                        /* Day banner — the day's colour washes behind the
-                           heading, with a solid day chip on the left spine. */
-                        <div
-                          className="relative overflow-hidden rounded-xl px-3 py-2.5 -mx-1 -mt-1"
-                          style={{
-                            background: `linear-gradient(115deg, ${dayColor}26 0%, ${dayColor}0d 55%, transparent 100%)`,
-                            borderLeft: `3px solid ${dayColor}`
-                          }}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              className="shrink-0 px-2 py-1 rounded-lg text-white text-[10px] font-black uppercase tracking-wider shadow-sm"
-                              style={{ backgroundColor: dayColor }}
-                            >
-                              {tv('dayN', { n: d.dayNumber })}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="font-display text-base font-bold text-stone-950 dark:text-stone-50 truncate leading-tight">
-                                {d.title || tv('dayN', { n: d.dayNumber })}
-                              </div>
-                              <div className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 mt-0.5">
-                                {(() => {
-                                  try {
-                                    return d.date
-                                      ? new Date(`${d.date}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short' }) + ' '
-                                      : '';
-                                  } catch {
-                                    return '';
-                                  }
-                                })()}
-                                {dayDate(dayIdx)} · {tv('jdStops', { n: stops.length })}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setRescueDay(d);
-                              }}
-                              disabled={stops.length < 2}
-                              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:border-violet-400 dark:hover:border-violet-600 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                              title="AI day planner — rescue this day or optimize its route"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              Rescue
-                            </button>
+                        /* 2A.2: no pink banner, top colour column, badge, or outer dotted spine. */
+                        <div className="flex items-center justify-between gap-3 pb-1">
+                          <div className="min-w-0">
+                            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#25383A] dark:text-stone-50">{d.title || tv('dayN', { n: d.dayNumber })}</h3>
+                            <p className="text-xs text-[#747D77] mt-1">{dayDate(dayIdx)} · {tv('jdStops', { n: stops.length })}</p>
                           </div>
+                          <button type="button" onClick={() => setRescueDay(d)} disabled={stops.length < 2}
+                            className="shrink-0 rounded-full px-3 py-1.5 text-xs text-[#355E64] border border-[#CED8D1] hover:bg-[#EDF3EF] disabled:opacity-40" title="Optimize this day">
+                            <Sparkles className="inline w-3.5 h-3.5 mr-1" />Rescue
+                          </button>
                         </div>
                       )}
 
@@ -1660,7 +1659,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
                               {slotHeader && (
-                                <div className="flex items-center gap-1.5 pt-2">
+                                <div className="flex items-center gap-2 pt-1">
                                   <SlotIcon className="w-3.5 h-3.5 shrink-0" style={{ color: dayColor }} />
                                   <span className="text-[10px] font-black uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">
                                     {getTranslation(stop.slotLabelKey)}
@@ -1670,19 +1669,19 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               )}
                               {idx > 0 && (
                                 <div className="py-1 space-y-1">
-                                  <div className="flex items-center gap-2">
-                                    <span className="hidden" />
+                                  <div className="flex items-center justify-center gap-2">
+                                    <span className="h-px flex-1 bg-[#D8DED8]" />
                                     {leg && LegIcon && (
                                       <button
                                         type="button"
                                         onClick={() =>
                                           setOpenLegPicker((cur) => (cur === legPickerKey ? null : legPickerKey))
                                         }
-                                        className="inline-flex items-center gap-2 text-[11px] font-medium text-[#526760] bg-transparent hover:bg-[#EDF2ED] px-3 py-1 rounded-lg transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-stone-500 dark:text-stone-400 bg-stone-100/80 dark:bg-stone-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-700 dark:hover:text-violet-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                                         title={getTranslation('travelModeTitle')}
                                       >
-                                        <LegIcon className="w-3.5 h-3.5" />
-                                        <span className="font-semibold text-[#355E64]">
+                                        <LegIcon className="w-3 h-3" />
+                                        <span className="font-bold text-violet-600 dark:text-violet-300">
                                           {legOperatorFor(leg.mode, itinerary.country, leg.from, leg.to) ??
                                             getTranslation(LEG_MODE_CHOICES.find((c) => c.mode === leg.mode)?.labelKey || '')}
                                         </span>
@@ -1692,6 +1691,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                       </button>
                                     )}
                                   </div>
+                                  <span className="block h-px bg-[#D8DED8]" />
                                   {/* Inline transport picker — tap the leg chip, pick a mode,
                                       compare the minutes, choose what suits best */}
                                   {leg && openLegPicker === legPickerKey && (
@@ -1729,15 +1729,19 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               )}
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
-                              <SwipeableStop onDelete={() => renameStop(d, idx, '')}>
-                                <div className={`relative w-full p-2.5 sm:p-3 bg-white dark:bg-slate-900 border border-[#D7DCD6] dark:border-slate-700 rounded-xl space-y-2 shadow-sm hover:shadow-md transition-all overflow-hidden ${stopExpanded ? 'ring-1 ring-[#B9CDC4]' : ''}`} style={{ borderLeft: `4px solid ${dayColor}` }}>
-                                  <div className="flex items-center gap-2.5">
-                                    <span className="shrink-0 text-[#879A90] cursor-grab select-none" title="Use the move controls to reorder" aria-hidden="true"><GripVertical className="w-4 h-4" /></span>
-                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#E2E8E2] dark:border-slate-700 object-cover" />
+                              <div data-activity-index={idx}><SwipeableStop onDelete={() => renameStop(d, idx, '')}>
+                                <div className="w-full overflow-hidden rounded-xl border border-[#D7DCD6] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow">
+                                  <div className="flex items-stretch">
+                                    <span className="w-1 shrink-0" style={{ backgroundColor: dayColor }} aria-hidden="true" />
+                                    <div className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 min-w-0 w-full">
+                                    <button type="button" className="shrink-0 flex items-center justify-center w-8 h-12 text-[#82958C] cursor-grab active:cursor-grabbing select-none touch-none" aria-label={`Drag ${stop.label} to reorder`} title="Drag to reorder" onPointerDown={(e) => startActivityDrag(e, d, idx)} onPointerMove={moveActivityDrag} onPointerUp={finishActivityDrag} onPointerCancel={cancelActivityDrag}>
+                                      <GripVertical className="w-5 h-5 pointer-events-none" />
+                                    </button>
+                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#E3E7E1] dark:border-slate-700 object-cover" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
                                       <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#386061] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
-                                      <span className="text-sm sm:text-base font-semibold text-[#25383A] dark:text-slate-50 leading-snug break-words">{stop.label}</span>
-                                      
+                                      <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
+                                      <span className="text-[#82958C]">{stopExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</span>
                                     </button>
                                     <div className="flex items-center gap-1">
                                       <button
@@ -1777,10 +1781,11 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         <ChevronDown className="w-3.5 h-3.5" />
                                       </button>
                                     </span>
+                                    </div>
                                   </div>
                                   {/* notes + photos for this activity — flat, no nested box;
                                       write straight in, saves as you type */}
-                                  {stopExpanded && <div className="border-t border-dashed border-stone-200 dark:border-slate-700 pt-2">
+                                  {stopExpanded && <div className="border-t border-[#E4E8E3] dark:border-slate-700 p-3">
                                     <textarea
                                       value={d.stopDetails?.[stop.label] ?? ''}
                                       onChange={(e) => setStopDetail(d, stop.label, e.target.value)}
@@ -1851,7 +1856,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                     </div>
                                   </div>}
                                 </div>
-                              </SwipeableStop>
+                              </SwipeableStop></div>
                             </React.Fragment>
                           );
                         })}
@@ -1862,7 +1867,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </div>
           </div>
 
-        </div>
       )}
 
       {/* Trip Rescue (AI day planner) — pick the best of a broken day, or
