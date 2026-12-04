@@ -747,3 +747,69 @@ html.dark .wl-global-shell {background:linear-gradient(180deg,#386061,#386061 65
 html:not(.dark) body { background: radial-gradient(ellipse 65% 42% at 85% 0%,rgba(84,137,135,.12),transparent 75%),linear-gradient(180deg,#f5f3ee 0%,#f9f7f1 55%,#f5f3ee 100%) !important; }
 html:not(.dark) .wl-global-shell {background:linear-gradient(180deg,#f5f3ee 0%,#f9f7f1 45%,#f5f3ee 100%) !important;}
 html:not(.dark) .wl-passport-cover {background:linear-gradient(160deg,#fdfcf8 0%,#f7f4ec 60%,#f0eee6 100%) !important;}
+
+/* WanderLust Modern Atlas — unified LIGHT-MODE UI colour layer.
+   Colour-only: no spacing, sizing, typography, markup or behaviour changes.
+   Deliberately does not affect dark mode, map tiles, route SVGs or status alerts. */
+html:not(.dark) {
+  --wl-atlas-primary: #355e64;
+  --wl-atlas-primary-hover: #294b50;
+  --wl-atlas-ink: #25383a;
+  --wl-atlas-muted: #667773;
+  --wl-atlas-accent: #a07854;
+  --wl-atlas-border: #dedcd2;
+  --wl-atlas-surface: #fdfcf8;
+  --wl-atlas-soft: #f0f3ef;
+}
+/* Buttons and selected tabs, including previously hardcoded blue/indigo/violet utilities. */
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-blue-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-blue-700,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-indigo-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-violet-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-sky-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-stone-950,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-\[\#1436E8\],
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-\[\#1465D8\] {
+  background-color: var(--wl-atlas-primary) !important;
+  color: #fff !important;
+  border-color: var(--wl-atlas-primary) !important;
+}
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-blue-600:hover,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).bg-stone-950:hover {
+  background-color: var(--wl-atlas-primary-hover) !important;
+}
+/* Selected category chips may be divs rather than buttons. */
+html:not(.dark) :is(div,span).bg-blue-600,
+html:not(.dark) :is(div,span).bg-blue-700,
+html:not(.dark) :is(div,span).bg-indigo-600,
+html:not(.dark) :is(div,span).bg-violet-600 {
+  background-color: var(--wl-atlas-primary) !important;
+  color: white !important;
+}
+/* Legacy accent text, icons and subtle outlines: keep semantic red/green statuses. */
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).text-blue-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).text-blue-700,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).text-indigo-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).text-violet-600,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).text-violet-700 {
+  color: var(--wl-atlas-primary) !important;
+}
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).border-blue-200,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).border-blue-300,
+html:not(.dark) :is(button,a,[role="tab"], [role="button"]).border-violet-300 {
+  border-color: var(--wl-atlas-border) !important;
+}
+/* Existing shared navigation and Explore selected states. */
+html:not(.dark) .wl-reference-tabs > button.bg-blue-600,
+html:not(.dark) .wl-explore-page button.bg-blue-600,
+html:not(.dark) .wl-explore-page button.bg-stone-950 {
+  background: var(--wl-atlas-primary) !important;
+  border-color: var(--wl-atlas-primary) !important;
+  color: white !important;
+}
+/* Soft blue boxes used behind ordinary icons and controls. */
+html:not(.dark) :is(button,[role="tab"]).bg-blue-50,
+html:not(.dark) :is(button,[role="tab"]).bg-sky-50,
+html:not(.dark) :is(button,[role="tab"]).bg-violet-50 {
+  background-color: var(--wl-atlas-soft) !important;
+}

@@ -1,9 +1,4 @@
-WanderLust trip detail corrections
-
-Apply these 3 files to the matching paths in your passport-map-redesign repository.
-
-Desktop: the App main viewport no longer restricts trip details to max-w-6xl.
-Activity labels: muted slate-blue, original position.
-Place imagery: Wikimedia Commons search for commercial-use photos with attribution; specific Budapest illustration fallback.
-
-Run npm run build on your own machine, then test Deploy Preview #2 before merging. Live image licensing and visual appearance are NOT verified.
+Modern Atlas light-mode UI colour standardisation.
+Replace src/index.css in your passport-map-redesign repository.
+No other files changed. Dark mode, route map, layouts and functionality retained.
+Run npm run build, commit and push; verify Deploy Preview #2.
