@@ -494,7 +494,13 @@ export const PassportView: React.FC<PassportViewProps> = ({
               </div>
               {/* Centered passport inscription, anchored within the page rather than after overflowing content. */}
               <div className="absolute z-20 bottom-4 sm:bottom-6 left-5 right-5 flex justify-center items-center gap-2 border-t border-slate-300/70 dark:border-violet-200/20 pt-2 sm:pt-3 pointer-events-none">
-                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-indigo-300/80 bg-indigo-50/80 text-indigo-800 dark:border-violet-300/40 dark:bg-violet-300/10 dark:text-violet-100" aria-hidden="true"><BookOpen className="h-3 w-3" strokeWidth={1.8} /></span>
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                  <svg viewBox="0 0 40 26" className="h-4 w-6 text-indigo-800 dark:text-violet-200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="2" width="38" height="22" rx="2.5" fill="currentColor" />
+                    <path d="M2 8.5H38M2 17.5H38" stroke="#F8F7FF" strokeWidth="3.2" />
+                    <circle cx="20" cy="13" r="7" fill="currentColor" stroke="#F8F7FF" strokeWidth="3.2" />
+                  </svg>
+                </span>
                 <span className="text-[9px] sm:text-xs font-bold tracking-[0.08em] sm:tracking-[0.16em] uppercase text-indigo-800 dark:text-violet-100/85 text-center">Passport · Passeport · Pasaporte</span>
               </div>
             </div>
