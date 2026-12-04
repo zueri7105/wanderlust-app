@@ -464,15 +464,6 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 </div>
                 {/* Security-document details and the former achievements, unified with identity. */}
                 <div className="mt-3 sm:mt-7 pt-3 sm:pt-5 border-t border-slate-300 dark:border-violet-200/25">
-                  <div className="flex items-center justify-between gap-3 mb-2 sm:mb-5">
-                    <div className="flex items-center gap-2 min-w-0 text-indigo-800 dark:text-violet-100/85">
-                      <span className="inline-flex h-7 w-9 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 dark:border-violet-200/40 dark:bg-white/10 text-sm" aria-hidden>▣</span>
-                      <span className="text-[10px] sm:text-xs font-bold tracking-[0.13em] uppercase">Passport · Passeport · Pasaporte</span>
-                    </div>
-                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
-                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-indigo-400 dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-indigo-900 dark:text-white/85">WL</div>
-                    </div>
-                  </div>
                   <div className="flex items-center gap-2 mb-2 sm:mb-4">
                     <Route className="h-4 w-4 text-indigo-700 dark:text-violet-200" />
                     <span className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-violet-100">Travel record</span>
@@ -491,6 +482,15 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         <div className="mt-1.5 font-display text-lg sm:text-3xl font-bold text-indigo-900 dark:text-white tabular-nums break-words">{value}</div>
                       </div>
                     ))}
+                  </div>
+                  <div className="flex items-center justify-between gap-3 mt-5 sm:mt-8 pt-3 sm:pt-4 border-t border-slate-300/70 dark:border-violet-200/20">
+                    <div className="flex items-center gap-2 min-w-0 text-indigo-800 dark:text-violet-100/85">
+                      <span className="inline-flex h-7 w-9 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 dark:border-violet-200/40 dark:bg-white/10 text-sm" aria-hidden>▣</span>
+                      <span className="text-[10px] sm:text-xs font-bold tracking-[0.13em] uppercase">Passport · Passeport · Pasaporte</span>
+                    </div>
+                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
+                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-indigo-400 dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-indigo-900 dark:text-white/85">WL</div>
+                    </div>
                   </div>
                 </div>
               </div>
