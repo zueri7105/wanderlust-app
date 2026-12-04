@@ -712,7 +712,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
-          <h1 className="wl-holiday-heading text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">
+          <h1 className="wl-holiday-heading wl-typo-greeting text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">
             {typedGreeting}
           </h1>
           <p className="wl-holiday-subtitle mt-2 min-h-[1.5em] text-xl sm:text-2xl text-stone-600 dark:text-stone-300 max-w-xl">
@@ -733,7 +733,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               <MapPin className="w-5 h-5" />
             </div>
             <div className="relative min-w-0">
-              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+              <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
                 {getTranslation('planNewItinerary')}
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
@@ -842,7 +842,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
       {/* My trips */}
       {!detailTripId && (
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+        <h2 className="wl-typo-section-title font-display text-xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
           {getTranslation('myTripsTitle')}
         </h2>
         <span className="text-xs font-medium text-stone-400 font-mono tabular-nums">
@@ -967,7 +967,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-[#A07854] dark:text-blue-300 mb-1">{country}</p>
-                            <h3 className="font-display font-bold text-lg leading-snug text-slate-950 dark:text-white break-words">{cardName}</h3>
+                            <h3 className="wl-typo-card-title font-display font-bold text-lg leading-snug text-slate-950 dark:text-white break-words">{cardName}</h3>
                           </div>
                           <ArrowRight className="w-4 h-4 shrink-0 mt-2 text-slate-400 group-hover:text-[#355E64] group-hover:translate-x-0.5 transition-all" />
                         </div>

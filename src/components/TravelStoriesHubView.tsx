@@ -314,7 +314,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
       {!hideHero && (
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-8 sm:-mt-10 px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 bg-gradient-to-b from-stone-200/60 via-stone-100/40 to-transparent dark:from-stone-900/60 dark:via-stone-950/20">
         <div className="max-w-3xl mx-auto text-center space-y-3">
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50">
+          <h1 className="wl-typo-page-title font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50">
             {getTranslation('inspirationHeroTitle')}
           </h1>
           <p className="text-sm sm:text-base text-stone-500 dark:text-stone-400">

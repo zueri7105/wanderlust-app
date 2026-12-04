@@ -361,7 +361,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                         {getTranslation('passportKicker')}
                       </span>
                     </div>
-                    <h1 className="mt-2 sm:mt-3 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#25383A] dark:text-white">
+                    <h1 className="mt-2 sm:mt-3 wl-typo-page-title font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#25383A] dark:text-white">
                       {currentUser.name}
                     </h1>
                     <p className="mt-2 sm:mt-2 text-xs sm:text-sm text-slate-700 dark:text-stone-400 max-w-md">{getTranslation('passportSub')}</p>
@@ -468,7 +468,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                   <div className="flex items-center justify-between gap-3 mb-2 sm:mb-4">
                     <div className="flex items-center gap-2">
                       <Route className="h-4 w-4 text-[#355E64] dark:text-violet-200" />
-                      <span className="text-sm sm:text-lg font-bold tracking-tight text-[#25383A] dark:text-violet-100">Travel record</span>
+                      <span className="wl-typo-section-title text-sm sm:text-lg font-bold tracking-tight text-[#25383A] dark:text-violet-100">Travel record</span>
                     </div>
                     <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-[#A8C1B8]/60 bg-[#E7EFE8] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
                       <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-[#8AA9A1] dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-[#355E64] dark:text-white/85">WL</div>

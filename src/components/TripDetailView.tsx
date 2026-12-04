@@ -196,7 +196,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
               className="min-w-0 flex-1 max-w-xl rounded-xl border-2 border-blue-400 bg-white dark:bg-slate-900 px-3 py-2 font-display text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white" />
           ) : (
             <>
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
+              <h1 className="wl-typo-page-title font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
               <button type="button" aria-label="Rename trip" title="Rename trip" onClick={() => { setRenameDraft(itinerary.name || ''); setRenaming(true); }} className="shrink-0 rounded-xl p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-slate-800"><Pencil className="w-5 h-5" /></button>
             </>
           )}

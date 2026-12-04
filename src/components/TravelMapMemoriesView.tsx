@@ -1006,7 +1006,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
           <div className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#A07854] dark:text-violet-300">
             MOMENTS THAT MATTER
           </div>
-          <h2 className="font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+          <h2 className="wl-typo-page-title font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             {getTranslation('navJournal')}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">

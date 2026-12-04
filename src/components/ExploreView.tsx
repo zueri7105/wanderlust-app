@@ -52,7 +52,7 @@ export const ExploreView: React.FC<ExploreViewProps> = (props) => {
       {/* One compact header: tabs and creation action share a row. */}
       <div className="wl-explore-heading space-y-3">
         <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-[#C9AA8A]">DISCOVER THE WORLD</div>
-        <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#25383A] dark:text-stone-50">{getTranslation('navExplore')}</h1>
+        <h1 className="wl-typo-page-title font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#25383A] dark:text-stone-50">{getTranslation('navExplore')}</h1>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {pill('activities', 'exploreActivitiesTab', Users)}
