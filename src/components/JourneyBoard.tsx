@@ -257,22 +257,18 @@ const SwipeableStop: React.FC<{ onDelete: () => void; children: React.ReactNode 
     window.setTimeout(() => {
       suppressClick.current = false;
     }, 350);
-    if (offset <= -STOP_SWIPE_WIDTH + 6) {
-      onDelete(); // full swipe — the bullet is gone, no second tap needed
-      return;
-    }
     const staysOpen = offset < -STOP_SWIPE_WIDTH / 2;
     setOpen(staysOpen);
     setOffset(staysOpen ? -STOP_SWIPE_WIDTH : 0);
   };
 
   return (
-    <div className="relative rounded-xl w-full min-w-0">
+    <div className="relative rounded-xl w-full min-w-0 overflow-hidden overscroll-x-none" style={{ touchAction: "pan-y" }}>
       {/* Red delete zone behind the bullet, revealed on swipe-left. Only
           mounted while open so it never pokes out behind the bullet — in
           Daybreak (light mode) the bullet's translucent light card would
           otherwise show a red sliver at the right edge. */}
-      {open && (
+      {(open || dragging) && (
         <button
           type="button"
           onClick={onDelete}
@@ -1298,10 +1294,47 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
               const dateObj = new Date(`${rawDate}T12:00:00`);
               const dateLabel = Number.isNaN(dateObj.getTime()) ? dayDate(i) : dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
               return (
-                <button key={d.dayNumber} type="button" onClick={() => focusDay(d.dayNumber)}
-                  className="w-full flex items-center gap-3 px-4 sm:px-5 py-4 text-left hover:bg-[#F0F3EF] dark:hover:bg-slate-800 transition-colors min-w-0 group">
+                <div key={d.dayNumber} data-overview-day={d.dayNumber}
+                  className={`w-full flex items-center gap-3 px-3 sm:px-5 py-4 text-left hover:bg-[#F0F3EF] dark:hover:bg-slate-800 transition-colors min-w-0 group ${dropTargetDay === d.dayNumber ? 'bg-[#E3EBE5] ring-2 ring-inset ring-[#355E64]' : ''}`}>
+                  <button type="button" aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder days" data-drag-handle
+                    className="shrink-0 cursor-grab active:cursor-grabbing touch-none p-2 text-[#355E64]"
+                    onPointerDown={e => {
+                      if (e.pointerType === 'mouse' && e.button !== 0) return;
+                      e.preventDefault(); e.stopPropagation();
+                      const handle = e.currentTarget;
+                      const id = e.pointerId;
+                      draggedDay.current = d.dayNumber;
+                      handle.setPointerCapture(id);
+                      const targetAt = (x: number, y: number) => {
+                        const node = document.elementFromPoint(x, y)?.closest('[data-overview-day]');
+                        const target = Number(node?.getAttribute('data-overview-day')) || null;
+                        setDropTargetDay(target);
+                        const scrollMargin = 70;
+                        if (y < scrollMargin) window.scrollBy(0, -18);
+                        else if (y > window.innerHeight - scrollMargin) window.scrollBy(0, 18);
+                        return target;
+                      };
+                      const move = (event: PointerEvent) => {
+                        if (event.pointerId !== id) return;
+                        event.preventDefault(); targetAt(event.clientX, event.clientY);
+                      };
+                      const finish = (event: PointerEvent) => {
+                        if (event.pointerId !== id) return;
+                        const target = targetAt(event.clientX, event.clientY);
+                        const source = draggedDay.current;
+                        draggedDay.current = null; setDropTargetDay(null);
+                        window.removeEventListener('pointermove', move);
+                        window.removeEventListener('pointerup', finish);
+                        window.removeEventListener('pointercancel', finish);
+                        if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+                        if (event.type === 'pointerup' && source !== null && target && source !== target) reorderDay(source, target);
+                      };
+                      window.addEventListener('pointermove', move, { passive: false });
+                      window.addEventListener('pointerup', finish);
+                      window.addEventListener('pointercancel', finish);
+                    }}><GripVertical className="w-5 h-5" /></button>
                   <span aria-hidden="true" className="w-1 self-stretch min-h-[48px] shrink-0 rounded-full" style={{ backgroundColor: overviewDayColor }} />
-                  <span className="min-w-0 flex-1 space-y-1.5">
+                  <button type="button" onClick={() => focusDay(d.dayNumber)} className="min-w-0 flex-1 space-y-1.5 text-left">
                     <span className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-semibold tracking-wide text-[#355E64] dark:text-[#A6C9BE]">DAY {String(d.dayNumber).padStart(2, '0')}</span>
                       <span className="text-[#B7B9AF]">/</span>
@@ -1310,9 +1343,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                     <span className={`block text-sm leading-relaxed break-words ${dayStops.length ? 'text-[#25383A] dark:text-stone-100' : 'text-[#9BA09A] italic'}`}>
                       {dayStops.length ? dayStops.map(stop => stop.label).join(' → ') : 'Add your first destination'}
                     </span>
-                  </span>
-                  <span aria-hidden="true" className="shrink-0 text-[#82958C] group-hover:text-[#355E64]">↗</span>
-                </button>
+                  </button>
+                  <button type="button" aria-label={`Open Day ${d.dayNumber}`} onClick={() => focusDay(d.dayNumber)} className="shrink-0 p-2 text-[#82958C] group-hover:text-[#355E64]">↗</button>
+                </div>
               );
             })}
           </div>
