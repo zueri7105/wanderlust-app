@@ -767,14 +767,14 @@ export const optimizeStopOrder = <T extends { geo: PlaceGeo | null }>(items: T[]
 
 /** Distinct, colour-blind-friendly hues for Day 1..N route lines. */
 export const DAY_ROUTE_COLORS = [
-  '#f43f5e',
-  '#f59e0b',
-  '#10b981',
-  '#3b82f6',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316'
+  '#B43C47',
+  '#A66A12',
+  '#267D68',
+  '#285F96',
+  '#78539A',
+  '#A04474',
+  '#237B82',
+  '#A45325'
 ];
 
 export const dayRouteColor = (dayNumber: number) =>

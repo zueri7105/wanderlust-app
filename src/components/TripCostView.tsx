@@ -580,13 +580,13 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
         <div className="p-4 bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 rounded-2xl space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full border-2 border-violet-500 text-violet-600 dark:text-violet-300 flex items-center justify-center font-bold text-sm shrink-0">
+              <div className="w-7 h-7 rounded-full border-2 border-[#355E64] text-[#355E64] dark:text-violet-300 flex items-center justify-center font-bold text-sm shrink-0">
                 ¥
               </div>
               <div>
                 <div className="text-xs font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <span>Currency Basket Box</span>
-                  <span className="text-violet-700 dark:text-violet-300 font-mono font-bold">
+                  <span className="text-[#355E64] dark:text-violet-300 font-mono font-bold">
                     Active: {activeCurrency} ({activeCurrencyDef.symbol})
                   </span>
                 </div>
@@ -714,7 +714,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
       <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <div className="text-xs font-semibold text-violet-700 dark:text-violet-300 uppercase tracking-wider">
+            <div className="text-xs font-semibold text-[#355E64] dark:text-violet-300 uppercase tracking-wider">
               Solo Financials
             </div>
             <h3 className="font-display font-bold text-lg text-stone-950 dark:text-stone-50 mt-0.5">
@@ -744,7 +744,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
                     setBudgetEditInput(String(targetBudgetUSD));
                     setIsEditingBudget(!isEditingBudget);
                   }}
-                  className="text-xs text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                  className="text-xs text-[#355E64] dark:text-violet-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                 >
                   <Edit3 className="w-3 h-3" />
                   <span>Edit</span>
@@ -907,7 +907,7 @@ export const TripCostView: React.FC<TripCostViewProps> = ({
       <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
           <div>
-            <div className="text-xs font-semibold text-violet-700 dark:text-violet-300 uppercase tracking-wider">
+            <div className="text-xs font-semibold text-[#355E64] dark:text-violet-300 uppercase tracking-wider">
               Companion Splitting Ledger
             </div>
             <h3 className="font-display font-bold text-lg text-stone-950 dark:text-stone-50 mt-0.5">

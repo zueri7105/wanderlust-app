@@ -104,7 +104,7 @@ const teardropPin = (n: number, color: string, big = false) => {
   const s = big ? 30 : 25;
   return L.divIcon({
     className: 'wl-route-stop-icon',
-    html: `<div style="width:${s}px;height:${s}px;box-sizing:border-box;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 8px rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;color:white;font:700 ${big ? 13 : 11}px system-ui,sans-serif;">${n}</div>`,
+    html: `<div style="width:${s}px;height:${s}px;box-sizing:border-box;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 1px 0 2px rgba(15,23,42,.55),0 3px 10px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;color:white;font:700 ${big ? 13 : 11}px system-ui,sans-serif;">${n}</div>`,
     iconSize: [s, s],
     iconAnchor: [s / 2, s / 2]
   });
@@ -532,7 +532,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         pathOptions={{
                           color,
                           weight: focused ? 3 : 2.5,
-                          opacity: focused ? 0.95 : 0.8,
+                          opacity: focused ? 1 : 0.95,
                           dashArray: dotted ? '1 10' : undefined,
                           lineCap: 'round'
                         }}

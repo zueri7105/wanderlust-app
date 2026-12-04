@@ -453,16 +453,16 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
         </div>
 
         {/* Visa & Entry — short verdict strip; details live in a popup */}
-        <div className="p-4 sm:p-5 bg-violet-50/70 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 sm:p-5 bg-[#F0F3EF] dark:bg-violet-950/20 border border-[#DEDCD2] dark:border-violet-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-violet-500 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#355E64] flex items-center justify-center shrink-0">
               <Stamp className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
               <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                 {getTranslation('visaEntryLabel')} · {guideKb.name}
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-violet-500 dark:text-violet-400">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[#355E64] dark:text-violet-400">
                 {guideNat ? tv('forPassport', { nat: guideNat }) : getTranslation('visaNeedNatShort')}
               </div>
             </div>
@@ -505,7 +505,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
             <button
               type="button"
               onClick={() => setVisaPopupOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-800 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-[#355E64] dark:text-violet-300 bg-white dark:bg-slate-900 border border-[#DEDCD2] dark:border-violet-800 rounded-lg hover:bg-[#E3EBE5] dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
             >
               {getTranslation('moreDetails')}
             </button>
@@ -697,7 +697,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
                         <button
                           type="button"
                           onClick={() => setTaxTipsCountry(countryNameFor(`${itinerary.country || ''} ${itinerary.destination}`))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 rounded-lg hover:bg-violet-100 transition-colors cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-[#355E64] dark:text-violet-300 bg-[#F0F3EF] dark:bg-violet-950/40 border border-[#DEDCD2] dark:border-violet-800 rounded-lg hover:bg-violet-100 transition-colors cursor-pointer shrink-0"
                           title={getTranslation('taxBack')}
                         >
                           {getTranslation('taxTips')}
@@ -897,7 +897,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
                   <h3 className="font-display font-bold text-lg text-slate-950 dark:text-slate-50">
                     {getTranslation('visaEntryLabel')} · {kb.name}
                   </h3>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-violet-500 dark:text-violet-400 mt-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#355E64] dark:text-violet-400 mt-0.5">
                     {nat ? tv('forPassport', { nat }) : getTranslation('visaNeedNatShort')}
                   </p>
                 </div>

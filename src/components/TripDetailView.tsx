@@ -182,21 +182,16 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
           <span>{getTranslation('backToTrips').replace('← ', '')}</span>
         </button>
 
-        {(itinerary.country || itinerary.destination.split(',').pop()?.trim()) && (
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">
-            {getTranslation('myTripsTitle')} · {itinerary.country || itinerary.destination.split(',').pop()?.trim()}
-          </div>
-        )}
         {/* The trip's own editable name is the only prominent heading. Destination is metadata. */}
         <div className="flex items-center gap-3 min-w-0">
           {renaming ? (
             <input autoFocus value={renameDraft} onChange={e => setRenameDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { onUpdateItinerary({ ...itinerary, name: renameDraft.trim() }); setRenaming(false); } if (e.key === 'Escape') setRenaming(false); }}
               onBlur={() => { onUpdateItinerary({ ...itinerary, name: renameDraft.trim() }); setRenaming(false); }}
-              className="min-w-0 flex-1 max-w-xl rounded-xl border-2 border-blue-400 bg-white dark:bg-slate-900 px-3 py-2 font-display text-2xl sm:text-4xl font-extrabold text-slate-950 dark:text-white" />
+              className="min-w-0 flex-1 max-w-xl rounded-xl border-2 border-blue-400 bg-white dark:bg-slate-900 px-3 py-2 font-sans text-2xl sm:text-4xl font-bold text-slate-950 dark:text-white" />
           ) : (
             <>
-              <h1 className="wl-typo-page-title font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
+              <h1 className="wl-typo-page-title font-sans text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white break-words">{(itinerary.name || '').trim() || getTranslation('untitledTrip')}</h1>
               <button type="button" aria-label="Rename trip" title="Rename trip" onClick={() => { setRenameDraft(itinerary.name || ''); setRenaming(true); }} className="shrink-0 rounded-xl p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-slate-800"><Pencil className="w-5 h-5" /></button>
             </>
           )}

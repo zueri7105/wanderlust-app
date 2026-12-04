@@ -50,6 +50,7 @@ import {
   dayRouteColor,
   getLegRoute,
   onRouteResolved,
+  onRouteResolved,
   legOperatorFor,
   TravelMode
 } from '../utils/placeGeo';
@@ -96,7 +97,8 @@ const stopsOf = (day: ItineraryDay, context = ''): StopItem[] => {
       // A typed pinpoint (address / street / postcode / coords) outranks the
       // guessed geocode of the stop's name.
       const override = day.locationOverrides?.[task]?.trim();
-      const geo = (override ? geoForTask(override, context) : null) || geoForTask(task, context);
+      const explicitPin = day.locationPins?.[task];
+      const geo = (explicitPin && Number.isFinite(explicitPin.lat) && Number.isFinite(explicitPin.lng)) ? explicitPin : (override ? geoForTask(override, context) : null) || geoForTask(task, context);
       out.push({ label: task, slotLabelKey: labelKey, slotKey: key, lat: geo?.lat, lng: geo?.lng });
     });
   });
@@ -477,6 +479,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   // one for any stop the local landmark table doesn't know yet.
   const geoContext = tripGeoContext(itinerary.destination, itinerary.country);
   const [geoVer, setGeoVer] = useState(0);
+  // Keep the activity timeline in sync with OSRM routes as they resolve on the map.
+  useEffect(() => onRouteResolved(() => setGeoVer(v => v + 1)), []);
   useEffect(() => onGeocodeResolved(() => setGeoVer((v) => v + 1)), []);
   // Re-render when a road-network (OSRM) measurement lands — leg chips then
   // show the real driven km/minutes instead of the straight-line guess.
@@ -1019,15 +1023,15 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   const pillCls = (active: boolean) =>
     `shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
       active
-        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-blue-100 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500'
+        ? 'bg-[#355E64] text-white border-[#355E64] shadow-sm'
+        : 'bg-[#FDFCF8] dark:bg-slate-900 text-[#355E64] dark:text-slate-300 border-[#DEDCD2] dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500'
     }`;
 
   return (
     <div className="wl-reference-itinerary space-y-4 min-w-0 w-full max-w-none">
       <div className="wl-reference-itinerary-heading flex items-center justify-between gap-3 px-1 py-2">
         <h2 className="font-display font-bold text-lg text-slate-950 dark:text-white">Your itinerary</h2>
-        <button type="button" onClick={() => setManageDaysOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-950 px-3 py-2 text-xs font-bold text-blue-700 dark:text-blue-200 hover:bg-blue-100">
+        <button type="button" onClick={() => setManageDaysOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-[#DEDCD2] dark:border-blue-700 bg-[#FDFCF8] dark:bg-blue-950 px-3 py-2 text-xs font-bold text-[#355E64] dark:text-blue-200 hover:bg-[#E3EBE5]">
           <CalendarDays className="w-4 h-4" /> Manage days
         </button>
       </div>
@@ -1063,22 +1067,22 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 
       {manageDaysOpen && (
         <div className="wl-reference-sheet-backdrop fixed inset-0 z-[2500] flex items-end sm:items-center justify-center bg-slate-950/45 p-0 sm:p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setManageDaysOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="wl-reference-sheet w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-slate-950 dark:text-white border border-blue-100 dark:border-slate-700">
+          <div role="dialog" aria-modal="true" aria-label="Manage itinerary days" className="wl-reference-sheet w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#F5F3EE] dark:bg-slate-900 p-5 sm:p-6 shadow-2xl text-[#25383A] dark:text-white border border-[#DEDCD2] dark:border-slate-700">
             <div className="flex items-start justify-between gap-3 mb-5">
-              <div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-300 mb-1">WANDERLUST · YOUR JOURNEY</div><h2 className="text-xl font-extrabold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Add or remove days from your journey.</p></div>
+              <div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A07854] dark:text-blue-300 mb-1">WANDERLUST · YOUR JOURNEY</div><h2 className="text-xl font-semibold">Manage itinerary days</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Drag to reorder, or add and remove days.</p></div>
               <button type="button" aria-label="Close" onClick={() => setManageDaysOpen(false)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-5 h-5" /></button>
             </div>
             <div className="wl-reference-dayrows space-y-2">
               {itinerary.days.map((d,i) => (
-                <div key={d.dayNumber} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (draggedDay.current !== null) reorderDay(draggedDay.current, d.dayNumber); draggedDay.current = null; }} className="flex items-center gap-3 rounded-2xl border border-blue-100 dark:border-slate-700 bg-blue-50/50 dark:bg-slate-800 p-3">
-                  <span draggable onDragStart={e => { draggedDay.current = d.dayNumber; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { draggedDay.current = null; }} role="button" tabIndex={0} aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder" className="cursor-grab active:cursor-grabbing touch-none text-slate-400 hover:text-blue-600"><GripVertical className="w-5 h-5" /></span>
-                  <span className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-700 dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
+                <div key={d.dayNumber} data-day-drop={d.dayNumber} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (draggedDay.current !== null) reorderDay(draggedDay.current, d.dayNumber); draggedDay.current = null; }} className="flex items-center gap-3 rounded-2xl border border-[#DEDCD2] dark:border-slate-700 bg-[#FDFCF8] dark:bg-slate-800 p-3">
+                  <span draggable onDragStart={e => { draggedDay.current = d.dayNumber; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { draggedDay.current = null; }} role="button" tabIndex={0} aria-label={`Drag Day ${d.dayNumber} to reorder`} title="Drag to reorder" onPointerDown={e => { if(e.pointerType === "mouse") return; draggedDay.current = d.dayNumber; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if(e.pointerType === "mouse") return; e.currentTarget.releasePointerCapture(e.pointerId); const target = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-day-drop]"); const targetDay = Number(target?.getAttribute("data-day-drop")); if(draggedDay.current !== null && targetDay && targetDay !== draggedDay.current) reorderDay(draggedDay.current,targetDay); draggedDay.current = null; }} onPointerCancel={() => { draggedDay.current = null; }} className="cursor-grab active:cursor-grabbing touch-none text-slate-400 hover:text-[#355E64]"><GripVertical className="w-5 h-5" /></span>
+                  <span className="w-9 h-9 rounded-xl bg-[#E3EBE5] dark:bg-blue-900 flex items-center justify-center text-[#355E64] dark:text-blue-200"><CalendarDays className="w-4 h-4" /></span>
                   <div className="flex-1 min-w-0"><div className="font-bold text-sm">Day {d.dayNumber}</div><div className="text-xs text-slate-500 dark:text-slate-400">{dateForDay(d,i)}{dayHasContent(d) ? ' · Has saved content' : ''}</div></div>
                   <button type="button" disabled={itinerary.days.length<=1} aria-label={`Remove Day ${d.dayNumber}`} title={`Remove Day ${d.dayNumber}`} onClick={() => { if(dayHasContent(d)){setPendingDeleteDay(d.dayNumber);setMoveTarget(null);}else removeDay(d.dayNumber); }} className="p-2 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-30"><Trash2 className="w-5 h-5" /></button>
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addDay} className="wl-reference-add-day w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white py-3 font-bold shadow-sm"><Plus className="w-5 h-5" /> Add day</button>
+            <button type="button" onClick={addDay} className="wl-reference-add-day w-full mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[#355E64] hover:bg-[#294B50] text-white py-3 font-bold shadow-sm"><Plus className="w-5 h-5" /> Add day</button>
           </div>
         </div>
       )}
@@ -1112,24 +1116,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
       {activeDay === 0 ? (
         /* ── Overview: checklist first, then the notebook for penning notes ── */
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700">
-              {tv('daysCount', { n: itinerary.days.length })}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
-              {tv('jdStops', { n: totalStops })}
-            </span>
-            <button
-              type="button"
-              onClick={() => setCoverOpen((v) => !v)}
-              className={`ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-2xl transition-all cursor-pointer shadow-xs ${
-                coverOpen
-                  ? 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950'
-                  : 'text-stone-600 dark:text-stone-300 bg-white dark:bg-slate-900 border border-stone-200 dark:border-stone-700 hover:border-violet-300'
-              }`}
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>{getTranslation('coverBtn')}</span>
+          <div className="flex justify-end">
+            <button type="button" onClick={() => setCoverOpen(v => !v)} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-[#DEDCD2] bg-[#FDFCF8] text-[#355E64] hover:bg-[#E3EBE5]">
+              <ImageIcon className="w-4 h-4" />{getTranslation('coverBtn')}
             </button>
           </div>
 
