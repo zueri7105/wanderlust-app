@@ -1003,9 +1003,8 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
       {!embedded && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 rounded-full mb-2 border border-violet-300/70 dark:border-violet-800/40">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{getTranslation('navJournal')}</span>
+          <div className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+            MOMENTS THAT MATTER
           </div>
           <h2 className="font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             {getTranslation('navJournal')}
