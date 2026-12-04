@@ -169,14 +169,14 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
   );
 
   return (
-    <div className="wl-reference-trip space-y-3 sm:space-y-4 max-w-[1600px] mx-auto">
+    <div className="wl-reference-trip space-y-3 sm:space-y-4 w-full mx-auto">
       {/* Masthead: back link + big destination + trip meta */}
       <div className="wl-reference-brand" aria-label="WanderLust">WanderLust <span aria-hidden="true">✈</span></div>
       <div className="wl-reference-masthead space-y-3 sm:space-y-4 px-1 sm:px-2 py-2 sm:py-3">
         <button
           type="button"
           onClick={onBack}
-          className="wl-back-link inline-flex items-center gap-1.5 px-1 py-2 text-sm font-semibold text-blue-700 dark:text-blue-200 hover:text-blue-900 transition-colors cursor-pointer"
+          className="wl-back-link inline-flex items-center gap-1.5 px-0 py-2 text-sm font-semibold text-blue-700 dark:text-blue-200 hover:text-blue-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{getTranslation('backToTrips').replace('← ', '')}</span>
@@ -248,7 +248,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         </div>
 
         {/* Page tabs: Trips (default) / Trip costs / Travel Guide */}
-        <div className="wl-reference-tabs flex items-center gap-1 sm:gap-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-blue-100 dark:border-slate-700 p-1.5 shadow-sm max-w-2xl">
+        <div className="wl-reference-tabs flex items-center gap-1 sm:gap-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-blue-100 dark:border-slate-700 p-1.5 shadow-sm w-full">
           {tabPill('plan', 'Itinerary', RouteIcon)}
           {tabPill('costs', 'Costs', Wallet)}
           {tabPill('guide', getTranslation('travelGuideTab'), BookOpen)}

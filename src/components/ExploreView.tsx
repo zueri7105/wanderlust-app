@@ -47,9 +47,9 @@ export const ExploreView: React.FC<ExploreViewProps> = (props) => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="wl-explore-page space-y-6">
       {/* Editorial header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="wl-explore-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2">
             DISCOVER THE WORLD

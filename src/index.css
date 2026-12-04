@@ -717,3 +717,22 @@ html.dark .wl-global-shell::after {background:linear-gradient(145deg,rgba(66,101
 .wl-explore-filters button { min-height:30px; }
 html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b48 430px,transparent 860px); }
 @media (max-width:640px) { .wl-page-main { max-width:100%; } }
+
+/* 2026-12-04: coherent page design, scoped to avoid affecting Leaflet. */
+.wl-page-main {max-width: none !important; width:100%;}
+.wl-reference-trip {max-width:none !important; width:100% !important;}
+.wl-reference-masthead {max-width:none;}
+.wl-reference-tabs {max-width:none !important; width:100% !important; display:flex; justify-content:flex-start; gap:12px !important;}
+.wl-reference-tabs>button {flex:0 1 auto !important; min-width:clamp(110px,15vw,190px); padding:11px 22px !important;}
+.wl-back-link {background:none !important; padding-left:0 !important; color:#1554a3 !important;}
+.wl-explore-page .wl-explore-heading {padding-bottom:10px; border-bottom:1px solid rgba(87,139,191,.15);}
+.wl-explore-page .wl-explore-heading h1 {font-size:clamp(30px,3vw,44px);}
+.wl-explore-page .wl-explore-heading button {min-width:145px; justify-content:center;}
+.wl-explore-page .wl-explore-filters {border-radius:20px; padding:16px 18px; box-shadow:0 5px 22px rgba(40,88,139,.07);}
+.wl-explore-page .wl-explore-filters input {width:100%; min-height:46px;}
+.wl-explore-page .wl-explore-filters button {border-radius:999px;}
+.wl-global-shell {background:linear-gradient(180deg,#d9ecff 0%,#e7f3ff 380px,#edf5ff 780px,#f4f8ff 100%) !important;}
+.wl-global-shell::before {z-index:-1; height:510px; background:radial-gradient(ellipse 44% 55% at 83% 22%,rgba(147,195,242,.29),transparent 80%);}
+.wl-global-shell::after {z-index:-1; top:58px; right:0; width:min(48vw,650px); height:230px; opacity:.6; background:linear-gradient(160deg,rgba(128,183,238,.28),rgba(175,215,249,.14)); clip-path:polygon(0 100%,14% 78%,29% 83%,46% 42%,58% 10%,70% 34%,83% 18%,100% 78%,100% 100%);}
+html.dark .wl-global-shell {background:linear-gradient(180deg,#142844,#192e4d 650px,#121d31) !important;}
+@media(max-width:640px) {.wl-reference-tabs>button {flex:1 1 0 !important; min-width:0; padding:10px 6px !important;} .wl-global-shell::after {height:150px; width:70vw;} .wl-explore-page .wl-explore-heading button {min-width:0;}}
