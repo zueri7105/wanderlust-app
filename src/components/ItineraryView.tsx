@@ -708,14 +708,14 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
       {/* ── Studio header: editorial greeting + command-bar creation (list view only) ── */}
       {!detailTripId && (
       <div className="space-y-7">
-        <div className="max-w-2xl">
+        <div className="max-w-5xl min-h-[190px] sm:min-h-[225px] pb-10 sm:pb-12 flex flex-col justify-start">
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 leading-[1.05]">
+          <h1 className="font-display text-[clamp(2.1rem,4.2vw,3.75rem)] font-semibold tracking-[-0.035em] text-stone-950 dark:text-stone-50 leading-[1.15] min-h-[1.3em]">
             {typedGreeting}
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-stone-500 dark:text-stone-400 max-w-xl">
+          <p className="mt-4 min-h-[1.75em] font-sans font-normal tracking-[-0.01em] text-base sm:text-lg text-stone-600 dark:text-stone-300 max-w-xl">
             {typedSubtitle}
           </p>
         </div>

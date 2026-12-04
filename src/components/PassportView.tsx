@@ -493,7 +493,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 </div>
               </div>
               {/* Centered passport inscription, anchored within the page rather than after overflowing content. */}
-              <div className="absolute z-20 bottom-4 sm:bottom-6 left-5 right-5 flex justify-center items-center gap-2 border-t border-slate-300/70 dark:border-violet-200/20 pt-2 sm:pt-3 pointer-events-none">
+              <div className="absolute z-20 bottom-12 sm:bottom-14 left-5 right-5 flex justify-center items-center gap-2 pointer-events-none">
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
                   <svg viewBox="0 0 40 26" className="h-4 w-6 text-indigo-800 dark:text-violet-200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="1" y="2" width="38" height="22" rx="2.5" fill="currentColor" />
