@@ -274,7 +274,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
   const websiteLabel = websiteUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
   const pageShellCls = (p: number) =>
-    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[35rem] sm:h-[38rem] touch-pan-y select-none ${
+    `wl-book-page relative ml-2 overflow-hidden rounded-r-[2rem] rounded-l-md h-[38rem] sm:h-[42rem] touch-pan-y select-none ${
       p === 0
         ? 'wl-passport-cover bg-[#faf9f5] text-slate-900 dark:bg-[#0c0a09] dark:text-stone-100 shadow-xl'
         : 'bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(139,92,246,0.14),transparent_70%)] bg-white dark:bg-[#0e0820] border border-stone-200 dark:border-violet-900/40 shadow-xl'
@@ -351,7 +351,7 @@ export const PassportView: React.FC<PassportViewProps> = ({
               </svg>
               <Plane className="absolute right-6 bottom-6 w-4 h-4 text-indigo-400 rotate-45 dark:text-violet-300/80" />
 
-              <div className="wl-mobile-cover-content relative z-10 p-4 sm:p-9">
+              <div className="wl-mobile-cover-content relative z-10 p-4 pb-16 sm:p-9 sm:pb-20">
                 <div className="wl-mobile-identity flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-8">
                   <div>
                     <div className="flex items-center gap-2 text-indigo-700 dark:text-violet-300">
@@ -464,9 +464,14 @@ export const PassportView: React.FC<PassportViewProps> = ({
                 </div>
                 {/* Security-document details and the former achievements, unified with identity. */}
                 <div className="mt-3 sm:mt-7 pt-3 sm:pt-5 border-t border-slate-300 dark:border-violet-200/25">
-                  <div className="flex items-center gap-2 mb-2 sm:mb-4">
-                    <Route className="h-4 w-4 text-indigo-700 dark:text-violet-200" />
-                    <span className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-violet-100">Travel record</span>
+                  <div className="flex items-center justify-between gap-3 mb-2 sm:mb-4">
+                    <div className="flex items-center gap-2">
+                      <Route className="h-4 w-4 text-indigo-700 dark:text-violet-200" />
+                      <span className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-violet-100">Travel record</span>
+                    </div>
+                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
+                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-indigo-400 dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-indigo-900 dark:text-white/85">WL</div>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 sm:gap-4">
                     {([
@@ -483,16 +488,12 @@ export const PassportView: React.FC<PassportViewProps> = ({
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between gap-3 mt-5 sm:mt-8 pt-3 sm:pt-4 border-t border-slate-300/70 dark:border-violet-200/20">
-                    <div className="flex items-center gap-2 min-w-0 text-indigo-800 dark:text-violet-100/85">
-                      <span className="inline-flex h-7 w-9 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 dark:border-violet-200/40 dark:bg-white/10 text-sm" aria-hidden>▣</span>
-                      <span className="text-[10px] sm:text-xs font-bold tracking-[0.13em] uppercase">Passport · Passeport · Pasaporte</span>
-                    </div>
-                    <div className="relative h-8 w-8 sm:h-12 sm:w-12 shrink-0 rounded-full border border-cyan-200/50 bg-[conic-gradient(from_20deg,rgba(165,243,252,.35),rgba(196,181,253,.4),rgba(253,230,138,.3),rgba(165,243,252,.35))] shadow-[0_0_18px_rgba(165,243,252,.16)] flex items-center justify-center" aria-label="WanderLust decorative security seal">
-                      <div className="h-6 w-6 sm:h-9 sm:w-9 rounded-full border border-indigo-400 dark:border-white/50 flex items-center justify-center text-[8px] font-bold tracking-widest text-indigo-900 dark:text-white/85">WL</div>
-                    </div>
-                  </div>
+
                 </div>
+              </div>
+              {/* Centered passport inscription, anchored within the page rather than after overflowing content. */}
+              <div className="absolute z-20 bottom-3 sm:bottom-5 left-5 right-5 flex justify-center items-center border-t border-slate-300/70 dark:border-violet-200/20 pt-2 sm:pt-3 pointer-events-none">
+                <span className="text-[9px] sm:text-xs font-bold tracking-[0.10em] sm:tracking-[0.16em] uppercase text-indigo-800 dark:text-violet-100/85 text-center">Passport · Passeport · Pasaporte</span>
               </div>
             </div>
           ) : (
