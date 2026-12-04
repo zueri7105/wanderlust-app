@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -738,5 +738,5 @@ html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b4
 html.dark .wl-global-shell {background:linear-gradient(180deg,#142844,#192e4d 650px,#121d31) !important;}
 @media(max-width:640px) {.wl-reference-tabs>button {flex:1 1 0 !important; min-width:0; padding:10px 6px !important;} .wl-global-shell::after {height:150px; width:70vw;} .wl-explore-page .wl-explore-heading button {min-width:0;}}
 
-/* Editorial holiday heading for My Trips only */
+/* My Trips greeting: distinctive editorial travel heading, without changing other page titles. */
 .font-holiday { font-family: "DM Serif Display", Georgia, serif; }
