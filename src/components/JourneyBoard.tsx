@@ -1744,7 +1744,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
                                       <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#386061] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
                                       <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
-                                      <span className="text-[#82958C]">{stopExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</span>
                                     </button>
                                     <div className="flex items-center gap-1">
                                       <button
@@ -1763,27 +1762,15 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         />
                                       </button>
                                     </div>
-                                    {/* move the activity up / down (across slots too) */}
-                                    <span className="flex flex-col shrink-0 -my-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => moveStop(d, idx, -1)}
-                                        disabled={idx === 0}
-                                        className="p-1 text-stone-400 hover:text-violet-500 disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
-                                        aria-label="Move up"
-                                      >
-                                        <ChevronUp className="w-3.5 h-3.5" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => moveStop(d, idx, 1)}
-                                        disabled={idx === stops.length - 1}
-                                        className="p-1 text-stone-400 hover:text-violet-500 disabled:opacity-25 disabled:hover:text-stone-400 transition-colors cursor-pointer"
-                                        aria-label="Move down"
-                                      >
-                                        <ChevronDown className="w-3.5 h-3.5" />
-                                      </button>
-                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleStopExpanded(stopCardKey)}
+                                      aria-expanded={stopExpanded}
+                                      aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label} details`}
+                                      className="shrink-0 p-2 text-[#355E64] hover:bg-[#F0F3EF] rounded-lg transition-colors cursor-pointer"
+                                    >
+                                      {stopExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                                    </button>
                                     </div>
                                   </div>
                                   {/* notes + photos for this activity — flat, no nested box;
