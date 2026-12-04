@@ -176,7 +176,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:brightness-110 transition-all cursor-pointer shadow-md"
+          className="wl-back-link inline-flex items-center gap-1.5 px-1 py-2 text-sm font-semibold text-blue-700 dark:text-blue-200 hover:text-blue-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{getTranslation('backToTrips').replace('← ', '')}</span>

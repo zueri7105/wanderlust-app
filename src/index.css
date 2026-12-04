@@ -706,3 +706,14 @@ html.dark .wl-global-shell::after {background:linear-gradient(145deg,rgba(66,101
  .wl-global-brand-wrap {padding-top:12px;}
  .wl-global-brand-name {font-size:28px;}
 }
+
+/* WanderLust shared layout refinement: preserve original date chips and map. */
+.wl-page-main { max-width:1600px; }
+.wl-reference-trip { width:100%; max-width:none; }
+.wl-back-link { background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+.wl-global-shell { background:linear-gradient(180deg,#dceeff 0%,#eaf4ff 420px,transparent 860px); }
+.wl-global-shell::after { opacity:.7; }
+.wl-explore-filters input { min-height:42px; font-size:13px; }
+.wl-explore-filters button { min-height:30px; }
+html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b48 430px,transparent 860px); }
+@media (max-width:640px) { .wl-page-main { max-width:100%; } }
