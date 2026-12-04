@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -737,3 +737,6 @@ html.dark .wl-global-shell { background:linear-gradient(180deg,#142844 0%,#172b4
 .wl-global-shell::after {z-index:-1; top:58px; right:0; width:min(48vw,650px); height:230px; opacity:.6; background:linear-gradient(160deg,rgba(128,183,238,.28),rgba(175,215,249,.14)); clip-path:polygon(0 100%,14% 78%,29% 83%,46% 42%,58% 10%,70% 34%,83% 18%,100% 78%,100% 100%);}
 html.dark .wl-global-shell {background:linear-gradient(180deg,#142844,#192e4d 650px,#121d31) !important;}
 @media(max-width:640px) {.wl-reference-tabs>button {flex:1 1 0 !important; min-width:0; padding:10px 6px !important;} .wl-global-shell::after {height:150px; width:70vw;} .wl-explore-page .wl-explore-heading button {min-width:0;}}
+
+/* Editorial holiday heading for My Trips only */
+.font-holiday { font-family: "DM Serif Display", Georgia, serif; }
