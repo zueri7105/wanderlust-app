@@ -317,6 +317,12 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   const [selectedStop, setSelectedStop] = useState<string | null>(null);
   const [labelsHidden, setLabelsHidden] = useState(false);
   const [englishLabels, setEnglishLabels] = useState(false);
+  const [showEmptyHint, setShowEmptyHint] = useState(true);
+  useEffect(() => {
+    setShowEmptyHint(true);
+    const timer = window.setTimeout(() => setShowEmptyHint(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [activeDay, itinerary.id]);
 
   // Re-render whenever a queued online geocode lands, and queue lookups for
   // every stop the local table doesn't know (anchored to this trip's
@@ -462,9 +468,9 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           {/* OpenStreetMap standard tiles for both label modes. Preserve the existing
               Leaflet routing, markers, fit bounds and interaction layers. */}
           <TileLayer
-            key="osm-standard"
+            key={englishLabels ? 'carto-voyager' : 'osm-standard'}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            url={englishLabels ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png' : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'}
             maxNativeZoom={19}
             maxZoom={19}
           />
@@ -620,7 +626,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
         <button
           type="button"
           onClick={() => setEnglishLabels((v) => !v)}
-          title={englishLabels ? 'Show local-language map' : 'Translate map labels to English'}
+          title={englishLabels ? 'Return to original map tiles' : 'Use alternate map labels (English where available)'}
           className={`absolute top-3 left-14 z-[1000] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur border shadow-lg text-[11px] font-bold transition-colors cursor-pointer ${
             englishLabels
               ? 'bg-emerald-600 text-white border-emerald-500'
@@ -632,7 +638,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
         </button>
 
         {/* Empty-trip hint floats over the map instead of replacing it */}
-        {totalStops === 0 && (
+        {totalStops === 0 && showEmptyHint && (
           <div className="absolute left-1/2 top-3 -translate-x-1/2 z-[1000] max-w-[90%] rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-emerald-200 dark:border-emerald-800 shadow-md px-3.5 py-2 text-center">
             <div className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
               {getTranslation('routeMapEmptyTitle')}

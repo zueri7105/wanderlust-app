@@ -1152,6 +1152,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </button>
           </div>
 
+          <div className="flex justify-end text-xs font-medium text-[#355E64]">{itinerary.days.length} days · {totalStops} places</div>
+
           {coverOpen && <section className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
             <h3 className="font-bold text-sm text-stone-900 dark:text-white">Trip cover photo</h3>
             {cover && !coverDraft && <div className="relative rounded-xl overflow-hidden aspect-video"><img src={cover} alt="Saved trip cover" className="w-full h-full object-cover" /></div>}
@@ -1177,7 +1179,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">Trip essentials</h3>
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{itinerary.days.length} days · {totalStops} stops</span>
+
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {/* Checklist — add your own, tap to strike through when done */}

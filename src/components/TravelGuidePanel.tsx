@@ -725,25 +725,11 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
               <Smartphone className="w-4 h-4 text-blue-600" />
               <span>{getTranslation('connectivityTitle')}</span>
             </div>
-            <span className="text-[10px] text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded font-medium">
-              {getTranslation('criticalAdvice')}
-            </span>
             {guideToggleBtn('navigation')}
           </div>
 
           {guideOpen.navigation && (
           <>
-          {/* Connectivity & VPN guidance */}
-          {itinerary.travelGuide.arrivalRulesAndApps?.connectivityAdvice && (
-            <div className="p-3 bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/80 rounded-lg text-slate-800 dark:text-slate-200">
-              <div className="font-semibold text-blue-900 dark:text-blue-300 text-xs mb-0.5">
-                {getTranslation('connectivityAdvice')}
-              </div>
-              <p className="leading-relaxed text-xs">
-                {itinerary.travelGuide.arrivalRulesAndApps.connectivityAdvice}
-              </p>
-            </div>
-          )}
 
           {/* Recommended Apps — concrete apps locals actually use */}
           <div>
@@ -863,14 +849,6 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
                 <div className="font-mono font-extrabold text-rose-700 dark:text-rose-300 text-sm tabular-nums">{guideEmergency.numbers.fire}</div>
               </div>
             )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            {itinerary.travelGuide.soloSafetyAdvisories?.map((adv, idx) => (
-              <div key={idx} className="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-                {adv}
-              </div>
-            ))}
           </div>
         </div>
       </div>
