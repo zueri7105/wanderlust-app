@@ -299,6 +299,43 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     : [...itineraries]
   ).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
+  // Type the traveller's personalised greeting first, then the new subtitle.
+  // The animation is presentation-only; profile data and trip logic are unchanged.
+  const travellerFirstName = (currentUser.name || '').trim().split(/\s+/)[0] || 'traveller';
+  const greetingText = tv('tripsGreeting', { name: travellerFirstName });
+  const subtitleText = 'Write your next chapter.';
+  const [typedGreeting, setTypedGreeting] = useState('');
+  const [typedSubtitle, setTypedSubtitle] = useState('');
+  useEffect(() => {
+    if (detailTripId) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setTypedGreeting(greetingText);
+      setTypedSubtitle(subtitleText);
+      return;
+    }
+    setTypedGreeting('');
+    setTypedSubtitle('');
+    let greetingIndex = 0;
+    let subtitleIndex = 0;
+    let subtitleTimer: ReturnType<typeof setInterval> | undefined;
+    const greetingTimer = setInterval(() => {
+      greetingIndex += 1;
+      setTypedGreeting(greetingText.slice(0, greetingIndex));
+      if (greetingIndex >= greetingText.length) {
+        clearInterval(greetingTimer);
+        subtitleTimer = setInterval(() => {
+          subtitleIndex += 1;
+          setTypedSubtitle(subtitleText.slice(0, subtitleIndex));
+          if (subtitleIndex >= subtitleText.length) clearInterval(subtitleTimer);
+        }, 75);
+      }
+    }, 75);
+    return () => {
+      clearInterval(greetingTimer);
+      if (subtitleTimer) clearInterval(subtitleTimer);
+    };
+  }, [greetingText, detailTripId]);
+
   const [tripFilter, setTripFilter] = useState<'all' | 'upcoming' | 'ongoing' | 'completed'>('all');
   const visibleItineraries = detailTripId ? sortedItineraries : sortedItineraries.filter(it => {
     if (tripFilter === 'all') return true;
@@ -676,10 +713,10 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
             {getTranslation('myTripsTitle')}
           </div>
           <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 leading-[1.05]">
-            {tv('tripsGreeting', { name: currentUser.name.split(' ')[0] })}
+            {typedGreeting}
           </h1>
           <p className="mt-3 text-sm sm:text-base text-stone-500 dark:text-stone-400 max-w-xl">
-            {getTranslation('tripsHeroSub')}
+            {typedSubtitle}
           </p>
         </div>
 
