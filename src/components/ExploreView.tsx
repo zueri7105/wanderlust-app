@@ -37,8 +37,8 @@ export const ExploreView: React.FC<ExploreViewProps> = (props) => {
       onClick={() => setTab(key)}
       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
         tab === key
-          ? 'bg-blue-600 text-white shadow-sm'
-          : 'text-slate-700 dark:text-slate-200 hover:text-blue-700 bg-white/85 dark:bg-slate-800 border border-blue-100 dark:border-slate-700'
+          ? 'bg-[#355E64] text-white shadow-sm'
+          : 'text-slate-700 dark:text-slate-200 hover:text-[#355E64] bg-white/85 dark:bg-slate-800 border border-[#DEDCD2] dark:border-slate-700'
       }`}
     >
       <Icon className="w-3.5 h-3.5" />
@@ -51,7 +51,7 @@ export const ExploreView: React.FC<ExploreViewProps> = (props) => {
       {/* Editorial header */}
       <div className="wl-explore-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2">
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400 mb-2">
             DISCOVER THE WORLD
           </div>
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50">

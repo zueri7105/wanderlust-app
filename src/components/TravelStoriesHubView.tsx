@@ -351,29 +351,15 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
       </div>
       )}
 
-      {/* Header — minimal */}
-      <div className="pb-6 border-b border-stone-200/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
-            {getTranslation('storiesTitle')}
-          </h2>
-          <p className="text-sm text-stone-500 dark:text-stone-400 mt-1.5 max-w-2xl">
-            {getTranslation('storiesSub')}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsWriteModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-blue-600 text-white rounded-lg hover:brightness-105 transition-colors shadow-sm cursor-pointer shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{getTranslation('writeStory')}</span>
+      {/* Compact action row; ExploreView owns the page heading and tab navigation. */}
+      <div className="flex justify-end">
+        <button type="button" onClick={() => setIsWriteModalOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#355E64] rounded-lg hover:bg-[#294B50] transition-colors shadow-sm cursor-pointer">
+          <Plus className="w-4 h-4" /><span>{getTranslation('writeStory')}</span>
         </button>
       </div>
 
       {/* Search & Category Filter Bar */}
-      <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-blue-100 dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">
         {/* Search Input on Top as requested */}
         <div className="relative">
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -382,7 +368,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={getTranslation('searchArticles')}
-            className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-xl bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-xl bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
           />
           {searchQuery && (
             <button
@@ -420,7 +406,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer font-medium ${
                   selectedCategory === cat
-                    ? 'bg-blue-600 text-white font-semibold shadow-xs'
+                    ? 'bg-[#355E64] text-white font-semibold shadow-xs'
                     : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200'
                 }`}
               >
@@ -687,7 +673,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveArticle(null)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 text-white rounded-lg hover:brightness-105 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#355E64] text-white rounded-lg hover:brightness-105 cursor-pointer"
               >
                 Close Article
               </button>
@@ -731,7 +717,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                   placeholder="e.g. Navigating Paris Metro or Best Night Markets in Taipei"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -743,7 +729,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     {STORY_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -763,7 +749,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                     placeholder="e.g. Japan, Italy, China, Mexico"
                     value={newDestination}
                     onChange={(e) => setNewDestination(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   />
                 </div>
               </div>
@@ -778,7 +764,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                   placeholder="Summarize the core lesson, rule, or recommendation..."
                   value={newSummary}
                   onChange={(e) => setNewSummary(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -836,7 +822,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                           placeholder="Share the context, what happened, and step-by-step guidance..."
                           value={block.text}
                           onChange={(e) => updateBlock(idx, e.target.value)}
-                          className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                          className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64] resize-y"
                         />
                       )}
                     </div>
@@ -872,7 +858,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                   placeholder="e.g. Budget, Cafes, Offline Maps, Safety"
                   value={newTags}
                   onChange={(e) => setNewTags(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -886,7 +872,7 @@ export const TravelStoriesHubView: React.FC<TravelStoriesHubViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 text-white rounded-lg hover:brightness-105 cursor-pointer shadow-xs"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#355E64] text-white rounded-lg hover:brightness-105 cursor-pointer shadow-xs"
                 >
                   Publish Article
                 </button>

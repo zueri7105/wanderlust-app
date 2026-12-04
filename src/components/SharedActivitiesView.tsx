@@ -214,34 +214,21 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200/80 dark:border-stone-800">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
-            {getTranslation('activitiesTitle')}
-          </h2>
-          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            {getTranslation('activitiesSub')}
-          </p>
-        </div>
-
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:brightness-105 transition-colors shadow-sm cursor-pointer shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Propose Activity</span>
+      {/* Compact action row; ExploreView owns the page heading and tab navigation. */}
+      <div className="flex justify-end">
+        <button onClick={() => setIsCreateModalOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#355E64] rounded-lg hover:bg-[#294B50] transition-colors shadow-sm cursor-pointer">
+          <Plus className="w-4 h-4" /><span>Propose Activity</span>
         </button>
       </div>
 
       {/* Shared search/filter visual system with Stories & Tips. */}
-      <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-blue-100 dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="wl-explore-filters bg-white/90 dark:bg-stone-900 border border-[#DEDCD2] dark:border-stone-700 rounded-2xl p-4 shadow-sm space-y-3">
         <label className="relative block">
           <span className="sr-only">Search activities</span>
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input type="search" value={activitySearch} onChange={e => setActivitySearch(e.target.value)}
             placeholder="Search activities, destinations, experiences..."
-            className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-xl bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="w-full pl-9 pr-8 py-2 text-xs border border-stone-300 dark:border-stone-700 rounded-xl bg-stone-50/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#355E64]" />
         </label>
         <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
           {CATEGORIES.map((cat, idx) => (
@@ -254,7 +241,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                 </button>
               )}
               <button onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer font-medium ${selectedCategory === cat ? 'bg-blue-600 text-white font-semibold shadow-xs' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200'}`}>
+                className={`px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer font-medium ${selectedCategory === cat ? 'bg-[#355E64] text-white font-semibold shadow-xs' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200'}`}>
                 {cat}
               </button>
             </React.Fragment>
@@ -302,7 +289,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
             )}
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold bg-blue-600 text-white rounded-2xl hover:brightness-105 cursor-pointer"
+              className="inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold bg-[#355E64] text-white rounded-2xl hover:brightness-105 cursor-pointer"
             >
               Propose First Activity
             </button>
@@ -822,7 +809,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   placeholder="e.g. Kyoto, Osaka, Japan — list cities separated by commas, country last"
                   value={formDest}
                   onChange={(e) => setFormDest(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
                 <p className="text-[10px] text-stone-400 mt-1">
                   Single city is fine too (e.g. "Lisbon, Portugal"). Multi-city routes show as connected chips on the card.
@@ -839,7 +826,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   placeholder="e.g. Sunrise Boat Rental to Capri Grottos"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -851,7 +838,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     {ACTIVITY_CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat} value={cat}>
@@ -871,7 +858,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                     max="8"
                     value={formMax}
                     onChange={(e) => setFormMax(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   />
                 </div>
               </div>
@@ -890,7 +877,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full min-w-0 px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full min-w-0 px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   />
                 </div>
 
@@ -903,7 +890,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                     min={formDate}
                     value={formEndDate}
                     onChange={(e) => setFormEndDate(e.target.value)}
-                    className="w-full min-w-0 px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full min-w-0 px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   />
                 </div>
               </div>
@@ -916,7 +903,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   <select
                     value={formHour}
                     onChange={(e) => setFormHour(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     {HOUR_OPTIONS.map((h) => (
                       <option key={h} value={h}>
@@ -927,7 +914,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   <select
                     value={formMinute}
                     onChange={(e) => setFormMinute(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     {MINUTE_OPTIONS.map((m) => (
                       <option key={m} value={m}>
@@ -938,7 +925,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   <select
                     value={formAmPm}
                     onChange={(e) => setFormAmPm(e.target.value as 'AM' | 'PM')}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     <option value="AM">AM</option>
                     <option value="PM">PM</option>
@@ -956,7 +943,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   placeholder="e.g. Marina Grande Pier 3"
                   value={formLoc}
                   onChange={(e) => setFormLoc(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -969,7 +956,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   placeholder="e.g. Outside Port Ticket Office in broad daylight"
                   value={formMeet}
                   onChange={(e) => setFormMeet(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 
@@ -984,7 +971,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                     placeholder="Leave blank if free"
                     value={formCost}
                     onChange={(e) => setFormCost(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   />
                 </div>
 
@@ -995,7 +982,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   <select
                     value={formCurrency}
                     onChange={(e) => setFormCurrency(e.target.value)}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                   >
                     {WORLD_CURRENCIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -1016,7 +1003,7 @@ export const SharedActivitiesView: React.FC<SharedActivitiesViewProps> = ({
                   placeholder="Describe the plan, what to bring, and why doing it together is great..."
                   value={formDesc}
                   onChange={(e) => setFormDesc(e.target.value)}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-stone-300 rounded-md bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#355E64]"
                 />
               </div>
 

@@ -813,3 +813,13 @@ html:not(.dark) :is(button,[role="tab"]).bg-sky-50,
 html:not(.dark) :is(button,[role="tab"]).bg-violet-50 {
   background-color: var(--wl-atlas-soft) !important;
 }
+
+/* Modern Atlas: scoped consistency for Explore controls, without recolouring semantic status indicators. */
+html:not(.dark) .wl-explore-page .wl-explore-filters { background-color:#fdfcf8 !important; border-color:#dedcd2 !important; }
+html:not(.dark) .wl-explore-page .wl-explore-filters input { background-color:#fdfcf8 !important; border-color:#dedcd2 !important; }
+html:not(.dark) .wl-explore-page .wl-explore-filters input:focus { --tw-ring-color:#355e64 !important; border-color:#355e64 !important; }
+html:not(.dark) .wl-explore-page button.bg-\[\#355E64\] { background-color:#355e64 !important; color:#fff !important; }
+html:not(.dark) .wl-explore-page button.bg-\[\#355E64\]:hover { background-color:#294b50 !important; }
+html:not(.dark) .wl-explore-page .bg-blue-50, html:not(.dark) .wl-explore-page .bg-blue-100 { background-color:#f0f3ef !important; }
+html:not(.dark) .wl-explore-page .text-blue-600, html:not(.dark) .wl-explore-page .text-blue-700 { color:#355e64 !important; }
+html:not(.dark) .wl-explore-page .border-blue-100, html:not(.dark) .wl-explore-page .border-blue-200 { border-color:#dedcd2 !important; }
