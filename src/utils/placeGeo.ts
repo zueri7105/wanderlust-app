@@ -767,14 +767,18 @@ export const optimizeStopOrder = <T extends { geo: PlaceGeo | null }>(items: T[]
 
 /** Distinct, colour-blind-friendly hues for Day 1..N route lines. */
 export const DAY_ROUTE_COLORS = [
-  '#B43C47',
-  '#A66A12',
-  '#267D68',
-  '#285F96',
-  '#78539A',
-  '#A04474',
-  '#237B82',
-  '#A45325'
+  '#D65A62', // 01 Coral
+  '#D69A35', // 02 Amber
+  '#438C75', // 03 Sage
+  '#4C79B7', // 04 Ocean
+  '#9274BC', // 05 Lavender
+  '#C97852', // 06 Terracotta
+  '#31999B', // 07 Teal
+  '#C46F91', // 08 Rose
+  '#87974A', // 09 Olive
+  '#6671B2', // 10 Indigo
+  '#B67C47', // 11 Copper
+  '#648C9F'  // 12 Slate
 ];
 
 export const dayRouteColor = (dayNumber: number) =>

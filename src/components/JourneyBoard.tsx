@@ -1288,17 +1288,19 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </div>
           </section>
 
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Your itinerary</h3>
+          <h3 className="text-base font-bold text-[#25383A] dark:text-white">Journey at a glance</h3>
           {/* B4 Contemporary Journey: one editorial list, no calendar badges. */}
-          <div className="overflow-hidden rounded-2xl border border-[#DEDCD2] bg-[#FDFCF8] dark:bg-slate-900 divide-y divide-[#E8E6DE] dark:divide-slate-700">
+          <div className="overflow-hidden rounded-2xl border border-[#C6D0C9] bg-white dark:bg-slate-900 divide-y divide-[#D8DED8] dark:divide-slate-700">
             {itinerary.days.map((d, i) => {
               const dayStops = stopsOf(d, geoContext);
+              const overviewDayColor = dayRouteColor(d.dayNumber);
               const rawDate = d.date || dateForDay(d, i);
               const dateObj = new Date(`${rawDate}T12:00:00`);
               const dateLabel = Number.isNaN(dateObj.getTime()) ? dayDate(i) : dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
               return (
                 <button key={d.dayNumber} type="button" onClick={() => focusDay(d.dayNumber)}
-                  className="w-full flex items-start gap-3 px-4 sm:px-5 py-4 text-left hover:bg-[#F0F3EF] dark:hover:bg-slate-800 transition-colors min-w-0 group">
+                  className="w-full flex items-center gap-3 px-4 sm:px-5 py-4 text-left hover:bg-[#F0F3EF] dark:hover:bg-slate-800 transition-colors min-w-0 group">
+                  <span aria-hidden="true" className="w-1 self-stretch min-h-[48px] shrink-0 rounded-full" style={{ backgroundColor: overviewDayColor }} />
                   <span className="min-w-0 flex-1 space-y-1.5">
                     <span className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-semibold tracking-wide text-[#355E64] dark:text-[#A6C9BE]">DAY {String(d.dayNumber).padStart(2, '0')}</span>
