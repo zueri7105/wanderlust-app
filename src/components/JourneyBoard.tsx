@@ -50,7 +50,6 @@ import {
   dayRouteColor,
   getLegRoute,
   onRouteResolved,
-  onRouteResolved,
   legOperatorFor,
   TravelMode
 } from '../utils/placeGeo';
@@ -479,8 +478,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
   // one for any stop the local landmark table doesn't know yet.
   const geoContext = tripGeoContext(itinerary.destination, itinerary.country);
   const [geoVer, setGeoVer] = useState(0);
-  // Keep the activity timeline in sync with OSRM routes as they resolve on the map.
-  useEffect(() => onRouteResolved(() => setGeoVer(v => v + 1)), []);
   useEffect(() => onGeocodeResolved(() => setGeoVer((v) => v + 1)), []);
   // Re-render when a road-network (OSRM) measurement lands — leg chips then
   // show the real driven km/minutes instead of the straight-line guess.
