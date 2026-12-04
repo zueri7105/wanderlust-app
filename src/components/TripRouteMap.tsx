@@ -621,15 +621,12 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           <span>{isFullscreen ? 'Exit' : 'Full screen'}</span>
         </button>
 
-        {/* Translation requires a multilingual vector tile source; do not switch to CARTO.
-            The control is disabled until a licensed multilingual source is configured.
-            Translate map toggle — swaps local-script labels to English.
+        {/* Translate map toggle — swaps local-script labels to English.
             Sits right of the zoom control (Leaflet keeps +/- at top-left). */}
         <button
           type="button"
-          disabled
           onClick={() => setEnglishLabels((v) => !v)}
-          title='English map labels require a multilingual vector map provider; standard OpenStreetMap remains active'
+          title={englishLabels ? 'Return to original map tiles' : 'Use alternate map labels (English where available)'}
           className={`absolute top-3 left-14 z-[1000] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur border shadow-lg text-[11px] font-bold transition-colors cursor-pointer ${
             englishLabels
               ? 'bg-emerald-600 text-white border-emerald-500'
@@ -637,7 +634,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           }`}
         >
           <Languages className="w-3.5 h-3.5" />
-          <span>Translation unavailable</span>
+          <span>{englishLabels ? 'Local map' : 'Translate map'}</span>
         </button>
 
         {/* Empty-trip hint floats over the map instead of replacing it */}
