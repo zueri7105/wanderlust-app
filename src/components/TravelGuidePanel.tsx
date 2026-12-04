@@ -722,8 +722,8 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
         <div className="p-4 sm:p-5 bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 text-xs">
           <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between text-sm pb-2 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-blue-600" />
-              <span>{getTranslation('connectivityTitle')}</span>
+              <Smartphone className="w-4 h-4 text-[#355E64]" />
+              <span>Essential travel apps</span>
             </div>
             {guideToggleBtn('navigation')}
           </div>

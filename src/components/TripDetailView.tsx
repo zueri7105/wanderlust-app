@@ -200,8 +200,8 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="relative">
             <button type="button" onClick={() => { setDateStartDraft(itinerary.startDate); setDateEndDraft(itinerary.endDate); setRangeStep(0); setCalendarMonth(new Date(`${itinerary.startDate}T12:00:00`)); setEditingDates(v => !v); }}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 font-semibold text-stone-800 dark:text-stone-100 shadow-sm hover:border-violet-400">
-              <CalendarDays className="w-4 h-4 text-violet-500" />
+              className="inline-flex items-center gap-2 py-1.5 font-medium text-[#355E64] dark:text-[#A6C9BE] hover:underline">
+              <CalendarDays className="w-4 h-4 text-[#355E64]" />
               <span className="tabular-nums">{shortDate(itinerary.startDate)} – {shortDate(itinerary.endDate)}</span>
             </button>
             {editingDates && <div className="absolute z-[1200] top-full left-0 mt-2 w-[min(340px,calc(100vw-40px))] rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-2xl p-3 sm:p-4 text-stone-900 dark:text-white">
@@ -230,10 +230,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
               </div>
             </div>}
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 font-semibold text-stone-700 dark:text-stone-200">
-            <MapPin className="w-3.5 h-3.5 text-stone-400" />
-            {itinerary.days.length} days · {placesCount} places
-          </span>
+
           {tripExpenses.length > 0 && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-200 dark:bg-violet-300 border border-violet-400/60 font-bold text-stone-900 tabular-nums">
               <Wallet className="w-3.5 h-3.5" />

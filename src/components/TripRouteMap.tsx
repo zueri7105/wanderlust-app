@@ -468,9 +468,9 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           {/* OpenStreetMap standard tiles for both label modes. Preserve the existing
               Leaflet routing, markers, fit bounds and interaction layers. */}
           <TileLayer
-            key={englishLabels ? 'carto-voyager' : 'osm-standard'}
+            key='osm-standard'
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url={englishLabels ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png' : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'}
+            url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
             maxNativeZoom={19}
             maxZoom={19}
           />
@@ -621,12 +621,15 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           <span>{isFullscreen ? 'Exit' : 'Full screen'}</span>
         </button>
 
-        {/* Translate map toggle — swaps local-script labels to English.
+        {/* Translation requires a multilingual vector tile source; do not switch to CARTO.
+            The control is disabled until a licensed multilingual source is configured.
+            Translate map toggle — swaps local-script labels to English.
             Sits right of the zoom control (Leaflet keeps +/- at top-left). */}
         <button
           type="button"
+          disabled
           onClick={() => setEnglishLabels((v) => !v)}
-          title={englishLabels ? 'Return to original map tiles' : 'Use alternate map labels (English where available)'}
+          title='English map labels require a multilingual vector map provider; standard OpenStreetMap remains active'
           className={`absolute top-3 left-14 z-[1000] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur border shadow-lg text-[11px] font-bold transition-colors cursor-pointer ${
             englishLabels
               ? 'bg-emerald-600 text-white border-emerald-500'
@@ -634,7 +637,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           }`}
         >
           <Languages className="w-3.5 h-3.5" />
-          <span>{englishLabels ? 'Local map' : 'Translate map'}</span>
+          <span>Translation unavailable</span>
         </button>
 
         {/* Empty-trip hint floats over the map instead of replacing it */}
