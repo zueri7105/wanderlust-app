@@ -316,7 +316,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [selectedStop, setSelectedStop] = useState<string | null>(null);
   const [labelsHidden, setLabelsHidden] = useState(false);
-  const [englishLabels, setEnglishLabels] = useState(false);
+  
   const [showEmptyHint, setShowEmptyHint] = useState(true);
   useEffect(() => {
     setShowEmptyHint(true);
@@ -621,21 +621,9 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           <span>{isFullscreen ? 'Exit' : 'Full screen'}</span>
         </button>
 
-        {/* Translate map toggle — swaps local-script labels to English.
-            Sits right of the zoom control (Leaflet keeps +/- at top-left). */}
-        <button
-          type="button"
-          onClick={() => setEnglishLabels((v) => !v)}
-          title={englishLabels ? 'Return to original map tiles' : 'Use alternate map labels (English where available)'}
-          className={`absolute top-3 left-14 z-[1000] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur border shadow-lg text-[11px] font-bold transition-colors cursor-pointer ${
-            englishLabels
-              ? 'bg-emerald-600 text-white border-emerald-500'
-              : 'bg-white/95 dark:bg-slate-900/95 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
-          <Languages className="w-3.5 h-3.5" />
-          <span>{englishLabels ? 'Local map' : 'Translate map'}</span>
-        </button>
+        {/* Standard OpenStreetMap raster tiles embed local-language names.
+            Do not display a fake translation toggle or load unauthenticated CARTO tiles.
+            A future multilingual vector basemap can provide genuine language selection. */}
 
         {/* Empty-trip hint floats over the map instead of replacing it */}
         {totalStops === 0 && showEmptyHint && (

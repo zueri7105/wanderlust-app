@@ -172,7 +172,7 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
     <div className="wl-reference-trip space-y-3 sm:space-y-4 w-full mx-auto">
       {/* Masthead: back link + big destination + trip meta */}
       <div className="wl-reference-brand" aria-label="WanderLust">WanderLust <span aria-hidden="true">✈</span></div>
-      <div className="wl-reference-masthead space-y-3 sm:space-y-4 px-1 sm:px-2 py-2 sm:py-3">
+      <div className="wl-reference-masthead space-y-2 sm:space-y-2 px-1 sm:px-2 py-2 sm:py-3">
         <button
           type="button"
           onClick={onBack}
@@ -200,9 +200,9 @@ export const TripDetailView: React.FC<TripDetailViewProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="relative">
             <button type="button" onClick={() => { setDateStartDraft(itinerary.startDate); setDateEndDraft(itinerary.endDate); setRangeStep(0); setCalendarMonth(new Date(`${itinerary.startDate}T12:00:00`)); setEditingDates(v => !v); }}
-              className="inline-flex items-center gap-2 py-1.5 font-medium text-[#355E64] dark:text-[#A6C9BE] hover:underline">
+              className="inline-flex items-center gap-2 py-1 font-medium text-[#64756F] dark:text-[#A6C9BE] hover:text-[#355E64] hover:underline">
               <CalendarDays className="w-4 h-4 text-[#355E64]" />
-              <span className="tabular-nums">{shortDate(itinerary.startDate)} – {shortDate(itinerary.endDate)}</span>
+              <span className="tabular-nums">{new Date(`${itinerary.startDate}T12:00:00`).toLocaleDateString('en-US', {month:'short',day:'numeric'})} – {new Date(`${itinerary.endDate}T12:00:00`).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}</span>
             </button>
             {editingDates && <div className="absolute z-[1200] top-full left-0 mt-2 w-[min(340px,calc(100vw-40px))] rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-2xl p-3 sm:p-4 text-stone-900 dark:text-white">
               <div className="flex items-center justify-between mb-3">

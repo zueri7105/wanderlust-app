@@ -1152,7 +1152,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
             </button>
           </div>
 
-          <div className="flex justify-end text-xs font-medium text-[#355E64]">{itinerary.days.length} days · {totalStops} places</div>
 
           {coverOpen && <section className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
             <h3 className="font-bold text-sm text-stone-900 dark:text-white">Trip cover photo</h3>
@@ -1178,7 +1177,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
 
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Trip essentials</h3>
+              <h3 className="text-lg font-bold text-[#25383A] dark:text-white">Trip essentials</h3>
+              <span className="text-xs sm:text-sm font-medium text-[#355E64] dark:text-[#A6C9BE] whitespace-nowrap">{itinerary.days.length} days · {totalStops} places</span>
 
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -1289,35 +1289,27 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           </section>
 
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Your itinerary</h3>
-          {/* Day summary chips — tap to jump into that day */}
-          <div className="grid gap-2 sm:grid-cols-2">
+          {/* B4 Contemporary Journey: one editorial list, no calendar badges. */}
+          <div className="overflow-hidden rounded-2xl border border-[#DEDCD2] bg-[#FDFCF8] dark:bg-slate-900 divide-y divide-[#E8E6DE] dark:divide-slate-700">
             {itinerary.days.map((d, i) => {
               const dayStops = stopsOf(d, geoContext);
+              const rawDate = d.date || dateForDay(d, i);
+              const dateObj = new Date(`${rawDate}T12:00:00`);
+              const dateLabel = Number.isNaN(dateObj.getTime()) ? dayDate(i) : dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
               return (
-                <button
-                  key={d.dayNumber}
-                  type="button"
-                  onClick={() => focusDay(d.dayNumber)}
-                  className="flex items-center gap-3 p-3 text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl hover:border-violet-300 dark:hover:border-violet-600 hover:shadow-sm transition-all cursor-pointer min-w-0"
-                >
-                  <span
-                    className="w-7 h-7 rounded-full text-white flex items-center justify-center shrink-0 shadow-sm"
-                    style={{ backgroundColor: dayRouteColor(d.dayNumber) }}
-                    aria-hidden
-                  >
-                    <CalendarDays className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold text-stone-900 dark:text-stone-100 truncate">
-                      {d.title || tv('dayN', { n: d.dayNumber })}
-                      <span className="ml-1.5 font-medium text-stone-400">{dayDate(i)}</span>
+                <button key={d.dayNumber} type="button" onClick={() => focusDay(d.dayNumber)}
+                  className="w-full flex items-start gap-3 px-4 sm:px-5 py-4 text-left hover:bg-[#F0F3EF] dark:hover:bg-slate-800 transition-colors min-w-0 group">
+                  <span className="min-w-0 flex-1 space-y-1.5">
+                    <span className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold tracking-wide text-[#355E64] dark:text-[#A6C9BE]">DAY {String(d.dayNumber).padStart(2, '0')}</span>
+                      <span className="text-[#B7B9AF]">/</span>
+                      <span className="text-[#A07854]">{dateLabel}</span>
                     </span>
-                    <span className="block text-[11px] text-stone-500 dark:text-stone-400 truncate">
-                      {dayStops.length
-                        ? dayStops.map((s) => s.label).join(' → ')
-                        : getTranslation('jdEmptyDay')}
+                    <span className={`block text-sm leading-relaxed break-words ${dayStops.length ? 'text-[#25383A] dark:text-stone-100' : 'text-[#9BA09A] italic'}`}>
+                      {dayStops.length ? dayStops.map(stop => stop.label).join(' → ') : 'Add your first destination'}
                     </span>
                   </span>
+                  <span aria-hidden="true" className="shrink-0 text-[#82958C] group-hover:text-[#355E64]">↗</span>
                 </button>
               );
             })}
