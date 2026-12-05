@@ -897,3 +897,14 @@ html:not(.dark) .wl-global-shell::after {content:"";pointer-events:none;position
 .wl-transport-leg > div:first-child > span {height:1px !important;flex:1 1 0 !important;background:#d9ded9 !important;}
 .wl-transport-leg button {background:transparent !important; border-radius:8px !important; padding:4px 7px !important; box-shadow:none !important; font-size:12px !important;}
 @media(max-width:640px){.wl-trip-card{border-radius:19px !important}.wl-transport-leg button{font-size:11px !important}.wl-daypart-heading{margin-top:14px !important}}
+
+/* Pre-Flutter journey layout: full-size cards, clear dayparts, centred route connectors */
+.wl-activity-card { border-radius: 18px !important; box-shadow: 0 2px 8px rgba(33,58,53,.035); }
+.wl-daypart-heading { margin: 20px 0 10px !important; min-height: 34px; }
+.wl-daypart-heading > span:last-child { flex:1; height:1px; background:#dddcd4; }
+.wl-transport-leg { display:block !important; width:100% !important; margin:12px auto 14px !important; padding:0 4px !important; }
+.wl-transport-leg > div:first-child { display:flex !important; width:100% !important; align-items:center !important; justify-content:center !important; gap:12px !important; }
+.wl-transport-leg > div:first-child > span { display:block !important; flex:1 1 0 !important; min-width:10px !important; height:1px !important; background:#dadfd9 !important; }
+.wl-transport-leg > div:first-child > button { display:inline-flex !important; flex:0 1 auto !important; max-width:75% !important; align-items:center !important; justify-content:center !important; white-space:normal !important; background:transparent !important; padding:5px 8px !important; margin:0 !important; color:#355e64 !important; font-size:12px !important; }
+.wl-stop-notes { display:block; box-sizing:border-box; resize:vertical; }
+@media(max-width:640px){ .wl-transport-leg > div:first-child {gap:6px !important;} .wl-transport-leg > div:first-child > button {max-width:84% !important; font-size:11px !important;} }

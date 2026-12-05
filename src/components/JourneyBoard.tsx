@@ -1661,17 +1661,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           const stopImage = activityImageUrl(stop.label, itinerary.destination);
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
-                              {slotHeader && (
-                                <div className="wl-daypart-heading flex items-center gap-2 pt-3 pb-2">
-                                  <SlotIcon className="w-4.5 h-4.5 shrink-0" style={{ color: '#A07854' }} />
-                                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#A07854] dark:text-[#D0B18E]">
-                                    {getTranslation(stop.slotLabelKey)}
-                                  </span>
-                                  <span className="flex-1 h-px bg-[#DEDCD2] dark:bg-stone-700" />
-                                </div>
-                              )}
                               {idx > 0 && (
-                                <div className="wl-transport-leg py-2 space-y-1">
+                                <div className="wl-transport-leg py-3 space-y-1">
                                   <div className="flex items-center justify-center gap-2">
                                     <span className="h-px flex-1 bg-[#D8DED8]" />
                                     {leg && LegIcon && (
@@ -1729,20 +1720,29 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                   )}
                                 </div>
                               )}
+                              {slotHeader && (
+                                <div className="wl-daypart-heading flex items-center gap-2 pt-4 pb-2">
+                                  <SlotIcon className="w-4.5 h-4.5 shrink-0" style={{ color: '#A07854' }} />
+                                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#A07854] dark:text-[#D0B18E]">
+                                    {getTranslation(stop.slotLabelKey)}
+                                  </span>
+                                  <span className="flex-1 h-px bg-[#DEDCD2] dark:bg-stone-700" />
+                                </div>
+                              )}
                               {/* Stop bullet — heading + its own write box below;
                                   swipe left to delete the whole bullet */}
                               <div data-day-activity={d.dayNumber} data-activity-index={idx}><SwipeableStop onDelete={() => renameStop(d, idx, '')}>
-                                <div className="w-full overflow-hidden rounded-xl border border-[#D7DCD6] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow">
+                                <div className="wl-activity-card w-full overflow-hidden rounded-2xl border border-[#D7DCD6] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow">
                                   <div className="flex items-stretch">
                                     <span className="w-1 shrink-0" style={{ backgroundColor: dayColor }} aria-hidden="true" />
-                                    <div className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 min-w-0 w-full">
+                                    <div className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 min-w-0 w-full">
                                     <button type="button" data-drag-handle className="shrink-0 flex items-center justify-center w-8 h-12 text-[#82958C] cursor-grab active:cursor-grabbing select-none touch-none" aria-label={`Drag ${stop.label} to reorder`} title="Drag to reorder" onPointerDown={(e) => startActivityDrag(e, d, idx)} onPointerMove={moveActivityDrag} onPointerUp={finishActivityDrag} onPointerCancel={cancelActivityDrag}>
                                       <GripVertical className="w-5 h-5 pointer-events-none" />
                                     </button>
-                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[58px] h-[58px] sm:w-[64px] sm:h-[64px] rounded-xl shrink-0 border border-[#E3E7E1] dark:border-slate-700 object-cover" />
+                                    <LicensedPlaceImage place={stop.label} destination={itinerary.destination} fallback={stopImage} className="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] rounded-xl shrink-0 border border-[#E3E7E1] dark:border-slate-700 object-cover" />
                                     <button type="button" onClick={() => toggleStopExpanded(stopCardKey)} aria-expanded={stopExpanded} aria-label={`${stopExpanded ? 'Collapse' : 'Expand'} ${stop.label}`} className="flex-1 min-w-0 text-left flex flex-col items-start gap-1 cursor-pointer">
                                       <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"><strong className="text-[12px] font-semibold text-[#386061] dark:text-slate-300">{String(idx + 1).padStart(2, '0')}</strong> · {getTranslation(meta.key)}</span>
-                                      <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
+                                      <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-50 leading-snug break-words">{stop.label}</span>
                                     </button>
                                     <div className="flex items-center gap-1">
                                       <button
@@ -1780,7 +1780,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                       onChange={(e) => setStopDetail(d, stop.label, e.target.value)}
                                       placeholder={getTranslation('jdStopNotePh')}
                                       rows={Math.max(1, (d.stopDetails?.[stop.label] ?? '').split('\n').length)}
-                                      className="w-full py-1 bg-transparent text-[11px] text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 leading-relaxed resize-none focus:outline-none"
+                                      className="wl-stop-notes w-full min-h-[100px] p-3 rounded-xl border border-[#D7DCD6] bg-white text-sm text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 leading-relaxed resize-none focus:outline-none"
                                     />
                                     {/* pinpoint box — type an address, street,
                                         postcode or coordinates and the map pins
@@ -1813,7 +1813,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                             resolvePin(d, stop.label);
                                           }}
                                           placeholder={getTranslation('jdLocationPh')}
-                                          className="flex-1 min-w-0 py-0.5 bg-transparent text-[10px] text-stone-600 dark:text-stone-300 placeholder:text-stone-400/70 dark:placeholder:text-stone-500 focus:outline-none border-b border-transparent focus:border-violet-400 transition-colors"
+                                          className="flex-1 min-w-0 py-2 px-3 rounded-full border border-[#D7DCD6] bg-white text-sm text-stone-600 dark:text-stone-300 placeholder:text-stone-400/70 dark:placeholder:text-stone-500 focus:outline-none border-b border-transparent focus:border-violet-400 transition-colors"
                                         />
                                         {locSuggest.label === stop.label && locSuggest.searching && (
                                           <span className="w-3 h-3 rounded-full border-2 border-violet-400 border-t-transparent animate-spin shrink-0" aria-label="Locating" />
