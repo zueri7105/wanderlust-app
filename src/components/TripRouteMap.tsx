@@ -59,7 +59,13 @@ export const stopsForDay = (day: ItineraryDay, context = ''): RouteStop[] => {
       // guessed geocode of the stop's name.
       const override = day.locationOverrides?.[task]?.trim();
       const explicitPin = day.locationPins?.[task];
-      const geo = explicitPin && Number.isFinite(explicitPin.lat) && Number.isFinite(explicitPin.lng) ? explicitPin : override ? geoForPinnedTask(override, context) : geoForTask(task, context);
+      const candidate = explicitPin && Number.isFinite(explicitPin.lat) && Number.isFinite(explicitPin.lng) ? explicitPin : override ? geoForPinnedTask(override, context) : geoForTask(task, context);
+      // Only city-name-only stops are checked: a specifically selected airport,
+      // address or landmark must retain its precise user-selected coordinates.
+      const knownCity = !override && !explicitPin?.type ? cityCentreFor(task) : null;
+      const geo = knownCity && (!candidate || farFromCityCentre(candidate, knownCity))
+        ? { ...knownCity, name: task }
+        : candidate;
       if (geo) {
         order += 1;
         stops.push({ label: task, pinnedLocation: override || undefined, pinnedType: explicitPin?.type, lat: geo.lat, lng: geo.lng, slot, order });
@@ -68,6 +74,16 @@ export const stopsForDay = (day: ItineraryDay, context = ''): RouteStop[] => {
   });
   return stops;
 };
+
+/** Validate exact city-only stops against known city centres. A stale saved pin
+ * hundreds of kilometres away must not silently relocate a named city. */
+const KNOWN_CITY_CENTRES: Record<string, { lat: number; lng: number }> = {
+  zagreb: { lat: 45.815, lng: 15.9819 },
+  budapest: { lat: 47.4979, lng: 19.0402 }
+};
+const cityCentreFor = (name: string) => KNOWN_CITY_CENTRES[name.trim().toLowerCase()] ?? null;
+const farFromCityCentre = (a: {lat: number; lng: number}, b: {lat: number; lng: number}) =>
+  haversineKm(a.lat, a.lng, b.lat, b.lng) > 30;
 
 /** Transport modes the traveller can pick for a leg, with map badge glyphs. */
 const LEG_MODES: Array<{ mode: TravelMode; glyph: string; labelKey: string }> = [
@@ -83,18 +99,14 @@ const LEG_MODES: Array<{ mode: TravelMode; glyph: string; labelKey: string }> = 
 
 const glyphFor = (mode: TravelMode) => LEG_MODES.find((m) => m.mode === mode)?.glyph || '🚶';
 
-/** Teardrop map marker in the day's route colour — WanderLust's own pin shape. */
+/** Compact, accessible numbered stop markers; retains all existing route interactions. */
 const teardropPin = (n: number, color: string, big = false) => {
-  const s = big ? 30 : 26;
+  const s = big ? 30 : 25;
   return L.divIcon({
-    className: '',
-    html: `<div style="width:${s}px;height:${s}px;transform:rotate(-45deg);
-      background:${color};border:2.5px solid #fff;border-radius:50% 50% 50% 4px;
-      box-shadow:0 3px 9px rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;">
-      <span style="transform:rotate(45deg);color:#fff;font-weight:800;
-        font-size:${big ? 13 : 11}px;font-family:system-ui,sans-serif;">${n}</span></div>`,
+    className: 'wl-route-stop-icon',
+    html: `<div style="width:${s}px;height:${s}px;box-sizing:border-box;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 1px 0 2px rgba(15,23,42,.55),0 3px 10px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;color:white;font:700 ${big ? 13 : 11}px system-ui,sans-serif;">${n}</div>`,
     iconSize: [s, s],
-    iconAnchor: [s / 2, s - 2]
+    iconAnchor: [s / 2, s / 2]
   });
 };
 
@@ -239,24 +251,6 @@ const crossesOcean = (a: [number, number], b: [number, number]): boolean => {
   return water >= 6; // mostly water — an ocean strait, not a coastal road
 };
 
-/** Road-following geometry for land legs, fetched from the public OSRM demo
- *  server (OpenStreetMap road network). Cached per leg; [] marks "failed, use straight". */
-const roadKey = (a: [number, number], b: [number, number]) =>
-  `${a[0].toFixed(5)},${a[1].toFixed(5)}>${b[0].toFixed(5)},${b[1].toFixed(5)}`;
-
-const fetchRoadRoute = async (a: [number, number], b: [number, number]): Promise<[number, number][] | null> => {
-  try {
-    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
-    const json = await res.json();
-    const coords = json?.routes?.[0]?.geometry?.coordinates;
-    if (!Array.isArray(coords) || coords.length < 2) return null;
-    return coords.map(([lng, lat]: [number, number]) => [lat, lng] as [number, number]);
-  } catch {
-    return null;
-  }
-};
-
 /** Stable key for a leg so the chosen transport mode survives reloads. */
 const legKey = (from: RouteStop, to: RouteStop) => `${from.label}→${to.label}`;
 
@@ -320,9 +314,15 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   // the map container turns into a fixed viewport overlay and the day
   // tabs / stop legend become floating panels on top of it.
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [legendHidden, setLegendHidden] = useState(false);
+  const [selectedStop, setSelectedStop] = useState<string | null>(null);
   const [labelsHidden, setLabelsHidden] = useState(false);
-  const [englishLabels, setEnglishLabels] = useState(false);
+  
+  const [showEmptyHint, setShowEmptyHint] = useState(true);
+  useEffect(() => {
+    setShowEmptyHint(true);
+    const timer = window.setTimeout(() => setShowEmptyHint(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [activeDay, itinerary.id]);
 
   // Re-render whenever a queued online geocode lands, and queue lookups for
   // every stop the local table doesn't know (anchored to this trip's
@@ -368,10 +368,6 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
   const visible =
     activeDay === 0 ? stopsByDay : stopsByDay.filter((x) => x.day.dayNumber === activeDay);
 
-  // Road-following paths for land legs — fetched once per leg, cached in state
-  const [roadPaths, setRoadPaths] = useState<Record<string, [number, number][] | null>>({});
-  const roadPending = useRef<Set<string>>(new Set());
-
   const visibleSignature = JSON.stringify(
     visible.map(({ day, stops }) => [
       day.dayNumber,
@@ -379,26 +375,6 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       day.legModes || {}
     ])
   );
-
-  useEffect(() => {
-    visible.forEach(({ day, stops }) => {
-      stops.slice(0, -1).forEach((from, i) => {
-        const to = stops[i + 1];
-        const { mode } = modeForLeg(day, from, to);
-        if (TRAVEL_MODE_LINE[mode] !== 'solid') return; // ferries + flights keep their own paths
-        const a: [number, number] = [from.lat, from.lng];
-        const b: [number, number] = [to.lat, to.lng];
-        const key = roadKey(a, b);
-        if (roadPaths[key] !== undefined || roadPending.current.has(key)) return;
-        roadPending.current.add(key);
-        fetchRoadRoute(a, b).then((path) => {
-          roadPending.current.delete(key);
-          setRoadPaths((prev) => ({ ...prev, [key]: path }));
-        });
-      });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleSignature]);
 
   const allPoints: Array<[number, number]> = visible.flatMap((x) =>
     x.stops.map((s) => [s.lat, s.lng] as [number, number])
@@ -422,8 +398,8 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       else airport⇄airport flies, else a distance-based guess. */
   const modeForLeg = (day: ItineraryDay, from: RouteStop, to: RouteStop): { mode: TravelMode; km: number; measured: boolean } => {
     const km = haversineKm(from.lat, from.lng, to.lat, to.lng);
-    // Road-network distance once OSRM has measured it — the same figure Google
-    // Maps quotes — falling back to the straight line until then.
+    // Road-network distance from shared OSRM cache; Google may choose a different route.
+    // Before routing resolves, only a straight-line estimate is available.
     const measuredKm = getLegRoute([from.lat, from.lng], [to.lat, to.lng])?.km ?? null;
     const road = measuredKm ?? km;
     const saved = day.legModes?.[legKey(from, to)] as TravelMode | undefined;
@@ -438,15 +414,18 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
 
   /** Queue road-network measurements for every visible leg (no-op when cached). */
   useEffect(() => {
-    visible.forEach(({ stops }) => {
+    visible.forEach(({ day, stops }) => {
       for (let i = 1; i < stops.length; i += 1) {
         const from = stops[i - 1];
         const to = stops[i];
+        const selectedMode = day.legModes?.[legKey(from, to)] as TravelMode | undefined;
+        if (selectedMode === 'flight' || selectedMode === 'ferry' ||
+            (!selectedMode && isAirportLeg(from.label, to.label))) continue;
         fetchLegRoute([from.lat, from.lng], [to.lat, to.lng]);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleSignature, geoVer]);
+  }, [visibleSignature]);
 
   const chooseMode = (leg: PickedLeg, mode: TravelMode) => {
     const day = days.find((d) => d.dayNumber === leg.dayNumber);
@@ -464,14 +443,14 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
       className={
         isFullscreen
           ? 'contents'
-          : 'rounded-2xl overflow-hidden border border-emerald-100 dark:border-emerald-900/60 bg-white dark:bg-slate-900 shadow-xs'
+          : 'w-full min-w-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm'
       }
     >
       <div
         className={
           isFullscreen
             ? 'fixed inset-0 z-[90] w-screen h-screen bg-white dark:bg-slate-950'
-            : 'relative'
+            : 'relative w-full min-w-0'
         }
       >
         <MapContainer
@@ -480,32 +459,21 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           zoom={baseZoom}
           scrollWheelZoom
           maxZoom={18}
-          className={isFullscreen ? 'w-full h-full z-0' : 'h-72 sm:h-80 w-full z-0'}
+          className={isFullscreen ? 'w-full h-full z-0' : 'h-80 sm:h-[440px] w-full min-w-0 z-0'}
+          zoomControl={true}
+          touchZoom={true}
+          doubleClickZoom={true}
+          dragging={true}
         >
-          {/* Map translation: default OSM shows labels in the local script
-              (日本語, 中文, 한국어…). The toggle swaps to an English-labelled
-              layer (Esri World Street Map — free to use with attribution) so
-              non-Latin destinations stay navigable. */}
-          {englishLabels ? (
-            <TileLayer
-              key="map-english"
-              attribution='&copy; <a href="https://www.esri.com/">Esri</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-              // The translated layer only renders detailed tiles up to z16 —
-              // past that coverage thins out ("map unavailable" grey squares).
-              // maxNativeZoom makes Leaflet upscale the z16 tiles instead of
-              // requesting non-existent deeper ones.
-              maxNativeZoom={16}
-              maxZoom={18}
-            />
-          ) : (
-            <TileLayer
-              key="map-standard"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              maxZoom={19}
-            />
-          )}
+          {/* OpenStreetMap standard tiles for both label modes. Preserve the existing
+              Leaflet routing, markers, fit bounds and interaction layers. */}
+          <TileLayer
+            key='osm-standard'
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+            maxNativeZoom={19}
+            maxZoom={19}
+          />
           {allPoints.length > 0 && <FitBounds points={allPoints} />}
           {visible.map(({ day, stops }) => {
             const color = dayRouteColor(day.dayNumber);
@@ -521,7 +489,7 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                   const a: [number, number] = [from.lat, from.lng];
                   const b: [number, number] = [to.lat, to.lng];
                   const dotted = lineKind !== 'solid';
-                  const road = lineKind === 'solid' ? roadPaths[roadKey(a, b)] : null;
+                  const road = lineKind === 'solid' ? getLegRoute(a, b)?.geometry : null;
                   const positions = lineKind === 'curved-dotted'
                     ? flightArc(a, b)
                     : road && road.length > 1
@@ -545,10 +513,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#0f172a',
-                          weight: (focused ? 4.5 : 3.5) + 9,
-                          opacity: 0.9,
+                          weight: (focused ? 3 : 2.5) + 4,
+                          opacity: 0.85,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 9' : undefined
+                          dashArray: dotted ? '1 10' : undefined
                         }}
                       />
                       <Polyline
@@ -557,10 +525,10 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         interactive={false}
                         pathOptions={{
                           color: '#ffffff',
-                          weight: (focused ? 4.5 : 3.5) + 4,
+                          weight: (focused ? 3 : 2.5) + 2,
                           opacity: 0.95,
                           lineCap: 'round',
-                          dashArray: dotted ? '1 9' : undefined
+                          dashArray: dotted ? '1 10' : undefined
                         }}
                       />
                       <Polyline
@@ -569,9 +537,9 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                         smoothFactor={positions.length > 2 ? 0 : 1}
                         pathOptions={{
                           color,
-                          weight: focused ? 4.5 : 3.5,
-                          opacity: focused ? 0.95 : 0.8,
-                          dashArray: dotted ? '1 9' : undefined,
+                          weight: focused ? 3 : 2.5,
+                          opacity: focused ? 1 : 0.95,
+                          dashArray: dotted ? '1 10' : undefined,
                           lineCap: 'round'
                         }}
                       />
@@ -618,12 +586,29 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
                     key={`${day.dayNumber}_${s.order}`}
                     position={[s.lat, s.lng]}
                     icon={teardropPin(s.order, color, focused)}
-                  />
+                    eventHandlers={{ click: () => setSelectedStop((current) => current === `${day.dayNumber}_${s.order}` ? null : `${day.dayNumber}_${s.order}`) }}
+                  >
+                    {selectedStop === `${day.dayNumber}_${s.order}` && (
+                      <Tooltip permanent direction="top" offset={[0, -26]} className="wl-stop-name-tip">
+                        {s.label}
+                      </Tooltip>
+                    )}
+                  </Marker>
                 ))}
               </React.Fragment>
             );
           })}
         </MapContainer>
+
+        <button
+          type="button"
+          onClick={() => setLabelsHidden((v) => !v)}
+          title={labelsHidden ? 'Show route labels' : 'Hide route labels'}
+          aria-label={labelsHidden ? 'Show route labels' : 'Hide route labels'}
+          className="absolute bottom-3 left-3 z-[1000] inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md cursor-pointer"
+        >
+          {labelsHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
 
         {/* Full-screen toggle — matches the journal map's expand control */}
         <button
@@ -636,24 +621,12 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
           <span>{isFullscreen ? 'Exit' : 'Full screen'}</span>
         </button>
 
-        {/* Translate map toggle — swaps local-script labels to English.
-            Sits right of the zoom control (Leaflet keeps +/- at top-left). */}
-        <button
-          type="button"
-          onClick={() => setEnglishLabels((v) => !v)}
-          title={englishLabels ? 'Show local-language map' : 'Translate map labels to English'}
-          className={`absolute top-3 left-14 z-[1000] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur border shadow-lg text-[11px] font-bold transition-colors cursor-pointer ${
-            englishLabels
-              ? 'bg-emerald-600 text-white border-emerald-500'
-              : 'bg-white/95 dark:bg-slate-900/95 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
-          }`}
-        >
-          <Languages className="w-3.5 h-3.5" />
-          <span>{englishLabels ? 'Local map' : 'Translate map'}</span>
-        </button>
+        {/* Standard OpenStreetMap raster tiles embed local-language names.
+            Do not display a fake translation toggle or load unauthenticated CARTO tiles.
+            A future multilingual vector basemap can provide genuine language selection. */}
 
         {/* Empty-trip hint floats over the map instead of replacing it */}
-        {totalStops === 0 && (
+        {totalStops === 0 && showEmptyHint && (
           <div className="absolute left-1/2 top-3 -translate-x-1/2 z-[1000] max-w-[90%] rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-emerald-200 dark:border-emerald-800 shadow-md px-3.5 py-2 text-center">
             <div className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
               {getTranslation('routeMapEmptyTitle')}
@@ -760,66 +733,8 @@ export const TripRouteMap: React.FC<TripRouteMapProps> = ({
         })}
       </div>
       )}
-      {/* Stop legend — hideable so it never covers the map when you want the
-          whole screen for the route itself */}
-      {legendHidden ? (
-        <button
-          type="button"
-          onClick={() => setLegendHidden(false)}
-          title="Show stops"
-          className={
-            isFullscreen
-              ? 'fixed bottom-16 sm:bottom-[4.5rem] right-3 z-[600] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer'
-              : 'mx-3.5 mb-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 dark:bg-slate-800 text-[10px] font-bold text-stone-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer self-start'
-          }
-        >
-          <Eye className="w-3.5 h-3.5" />
-          Stops
-        </button>
-      ) : (
-      <div
-        className={
-          isFullscreen
-            ? 'fixed bottom-16 sm:bottom-[4.5rem] inset-x-3 sm:inset-x-auto sm:right-3 sm:left-auto sm:max-w-[calc(100vw-2rem)] z-[600] flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300 rounded-2xl bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl max-h-[24vh] overflow-y-auto'
-            : 'px-3.5 pb-2.5 pt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900'
-        }
-      >
-        <button
-          type="button"
-          onClick={() => setLegendHidden(true)}
-          title="Hide stops"
-          className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-stone-100 dark:bg-slate-800 text-stone-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors cursor-pointer shrink-0"
-        >
-          <EyeOff className="w-3 h-3" />
-        </button>
-        {/* Labels toggle — hide the black leg signs for an unobstructed map */}
-        <button
-          type="button"
-          onClick={() => setLabelsHidden((v) => !v)}
-          title={labelsHidden ? 'Show leg labels' : 'Hide leg labels'}
-          className={`inline-flex items-center justify-center w-5 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-            labelsHidden
-              ? 'bg-stone-300 dark:bg-slate-600 text-stone-500 dark:text-slate-300'
-              : 'bg-stone-950 dark:bg-slate-200 text-white dark:text-slate-900'
-          }`}
-        >
-          {labelsHidden ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-        </button>
-        {visible.flatMap(({ day, stops }) =>
-          stops.map((s) => (
-            <span key={`${day.dayNumber}_${s.order}_lbl`} className="inline-flex items-center gap-1 min-w-0">
-              <span
-                className="w-3.5 h-3.5 text-white flex items-center justify-center text-[9px] font-extrabold shrink-0"
-                style={{ background: dayRouteColor(day.dayNumber), borderRadius: '50% 50% 50% 2px', transform: 'rotate(-45deg)' }}
-              >
-                <span style={{ transform: 'rotate(45deg)' }}>{s.order}</span>
-              </span>
-              <span className="truncate max-w-[180px]">{s.label}</span>
-            </span>
-          ))
-        )}
-      </div>
-      )}
+      {/* Single compact eye control; the stop legend is intentionally removed. */}
+
     </div>
   );
 };

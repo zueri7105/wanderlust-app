@@ -1,20 +1,12 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# WanderLust passport and footprint-map update
 
-# Run and deploy your AI Studio app
+Changes are limited to:
+- src/components/PassportView.tsx: preserves the existing identity page and adds travel-record statistics to its unused lower section.
+- src/utils/landmarkArt.tsx: country flag centred inside each stamp, full country names, synchronised city names and year; no duplicate badge.
+- src/components/TravelMapMemoriesView.tsx: retains existing OpenStreetMap map, GeoJSON country highlighting, zoom, layer controls and interactions; removes the redundant map legend and changes large memory pins to compact clickable dots.
 
-This contains everything you need to run your app locally.
+The source archive is based on the uploaded wanderlust-app-master.zip. This is not guaranteed to include changes made to GitHub after that snapshot. Compare these three files against your current repository before replacing them. The UN basemap request is NOT implemented: the existing OpenStreetMap tiles and country data remain in place rather than claiming UN endorsement or introducing unverified boundaries.
 
-View your app in AI Studio: https://ai.studio/apps/724e6a8f-e7af-4d11-83ec-9df83487ad4c
+Statistics use existing itinerary data. "Recorded days" counts itinerary day records; "Places" counts geocoded stops, not necessarily distinct or completed visits. These are not claims of verified travel history.
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Verification: automated npm dependency installation timed out in this environment; a full build and browser QA could not be completed. Run npm install, npm run build, and npm run lint in your current repository before committing. Deploy to a test branch first.

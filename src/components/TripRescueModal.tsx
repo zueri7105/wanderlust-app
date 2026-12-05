@@ -109,10 +109,8 @@ const TripRescueModal: React.FC<Props> = ({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="wl-modal-eyebrow flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3" /> WanderLust AI
-            </div>
-            <h3 className="wl-modal-title mt-1.5 text-lg">Trip Rescue</h3>
+            <div className="wl-modal-eyebrow">Re-plan</div>
+            <h3 className="wl-modal-title mt-1.5 text-lg">Re-plan this day</h3>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
               {day.title || `Day ${day.dayNumber}`} · {dayDateLabel} — behind schedule? The planner picks the best of
               what's left, orders it for least travel, and lays out an honest timeline. Runs on your device.
@@ -230,7 +228,6 @@ const TripRescueModal: React.FC<Props> = ({
         {/* Plan result */}
         <div className="mt-5 rounded-xl border border-violet-200 dark:border-violet-800/60 bg-violet-50/60 dark:bg-violet-950/30 p-3.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0" />
             {mode === 'rescue' ? (
               <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
                 {plan.feasible ? (

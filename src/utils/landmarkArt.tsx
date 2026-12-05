@@ -121,92 +121,37 @@ export const StampArt: React.FC<{ cities: string[]; className?: string }> = ({ c
 );
 
 
-/** Full circular passport stamp as one SVG: arced country name along the top,
- * landmark art in the middle, full city names stacked below (never truncated),
- * year at the bottom flanked by tiny stars. Ink colour comes from currentColor. */
+
+/** Country labels and emoji flags for the existing passport stamp artwork. */
+const COUNTRY_CODES: Record<string, string> = {"aruba": "AW", "afghanistan": "AF", "angola": "AO", "anguilla": "AI", "åland islands": "AX", "albania": "AL", "andorra": "AD", "united arab emirates": "AE", "argentina": "AR", "armenia": "AM", "american samoa": "AS", "antarctica": "AQ", "french southern territories": "TF", "antigua and barbuda": "AG", "australia": "AU", "austria": "AT", "azerbaijan": "AZ", "burundi": "BI", "belgium": "BE", "benin": "BJ", "bonaire, sint eustatius and saba": "BQ", "burkina faso": "BF", "bangladesh": "BD", "bulgaria": "BG", "bahrain": "BH", "bahamas": "BS", "bosnia and herzegovina": "BA", "saint barthélemy": "BL", "belarus": "BY", "belize": "BZ", "bermuda": "BM", "bolivia, plurinational state of": "BO", "brazil": "BR", "barbados": "BB", "brunei darussalam": "BN", "bhutan": "BT", "bouvet island": "BV", "botswana": "BW", "central african republic": "CF", "canada": "CA", "cocos (keeling) islands": "CC", "switzerland": "CH", "chile": "CL", "china": "CN", "côte d'ivoire": "CI", "cameroon": "CM", "congo, the democratic republic of the": "CD", "congo": "CG", "cook islands": "CK", "colombia": "CO", "comoros": "KM", "cabo verde": "CV", "costa rica": "CR", "cuba": "CU", "curaçao": "CW", "christmas island": "CX", "cayman islands": "KY", "cyprus": "CY", "czechia": "CZ", "germany": "DE", "djibouti": "DJ", "dominica": "DM", "denmark": "DK", "dominican republic": "DO", "algeria": "DZ", "ecuador": "EC", "egypt": "EG", "eritrea": "ER", "western sahara": "EH", "spain": "ES", "estonia": "EE", "ethiopia": "ET", "finland": "FI", "fiji": "FJ", "falkland islands (malvinas)": "FK", "france": "FR", "faroe islands": "FO", "micronesia, federated states of": "FM", "gabon": "GA", "united kingdom": "GB", "georgia": "GE", "guernsey": "GG", "ghana": "GH", "gibraltar": "GI", "guinea": "GN", "guadeloupe": "GP", "gambia": "GM", "guinea-bissau": "GW", "equatorial guinea": "GQ", "greece": "GR", "grenada": "GD", "greenland": "GL", "guatemala": "GT", "french guiana": "GF", "guam": "GU", "guyana": "GY", "hong kong": "HK", "heard island and mcdonald islands": "HM", "honduras": "HN", "croatia": "HR", "haiti": "HT", "hungary": "HU", "indonesia": "ID", "isle of man": "IM", "india": "IN", "british indian ocean territory": "IO", "ireland": "IE", "iran, islamic republic of": "IR", "iraq": "IQ", "iceland": "IS", "israel": "IL", "italy": "IT", "jamaica": "JM", "jersey": "JE", "jordan": "JO", "japan": "JP", "kazakhstan": "KZ", "kenya": "KE", "kyrgyzstan": "KG", "cambodia": "KH", "kiribati": "KI", "saint kitts and nevis": "KN", "korea, republic of": "KR", "kuwait": "KW", "lao people's democratic republic": "LA", "lebanon": "LB", "liberia": "LR", "libya": "LY", "saint lucia": "LC", "liechtenstein": "LI", "sri lanka": "LK", "lesotho": "LS", "lithuania": "LT", "luxembourg": "LU", "latvia": "LV", "macao": "MO", "saint martin (french part)": "MF", "morocco": "MA", "monaco": "MC", "moldova, republic of": "MD", "madagascar": "MG", "maldives": "MV", "mexico": "MX", "marshall islands": "MH", "north macedonia": "MK", "mali": "ML", "malta": "MT", "myanmar": "MM", "montenegro": "ME", "mongolia": "MN", "northern mariana islands": "MP", "mozambique": "MZ", "mauritania": "MR", "montserrat": "MS", "martinique": "MQ", "mauritius": "MU", "malawi": "MW", "malaysia": "MY", "mayotte": "YT", "namibia": "NA", "new caledonia": "NC", "niger": "NE", "norfolk island": "NF", "nigeria": "NG", "nicaragua": "NI", "niue": "NU", "netherlands": "NL", "norway": "NO", "nepal": "NP", "nauru": "NR", "new zealand": "NZ", "oman": "OM", "pakistan": "PK", "panama": "PA", "pitcairn": "PN", "peru": "PE", "philippines": "PH", "palau": "PW", "papua new guinea": "PG", "poland": "PL", "puerto rico": "PR", "korea, democratic people's republic of": "KP", "portugal": "PT", "paraguay": "PY", "palestine, state of": "PS", "french polynesia": "PF", "qatar": "QA", "réunion": "RE", "romania": "RO", "russian federation": "RU", "rwanda": "RW", "saudi arabia": "SA", "sudan": "SD", "senegal": "SN", "singapore": "SG", "south georgia and the south sandwich islands": "GS", "saint helena, ascension and tristan da cunha": "SH", "svalbard and jan mayen": "SJ", "solomon islands": "SB", "sierra leone": "SL", "el salvador": "SV", "san marino": "SM", "somalia": "SO", "saint pierre and miquelon": "PM", "serbia": "RS", "south sudan": "SS", "sao tome and principe": "ST", "suriname": "SR", "slovakia": "SK", "slovenia": "SI", "sweden": "SE", "eswatini": "SZ", "sint maarten (dutch part)": "SX", "seychelles": "SC", "syrian arab republic": "SY", "turks and caicos islands": "TC", "chad": "TD", "togo": "TG", "thailand": "TH", "tajikistan": "TJ", "tokelau": "TK", "turkmenistan": "TM", "timor-leste": "TL", "tonga": "TO", "trinidad and tobago": "TT", "tunisia": "TN", "türkiye": "TR", "tuvalu": "TV", "taiwan, province of china": "TW", "tanzania, united republic of": "TZ", "uganda": "UG", "ukraine": "UA", "united states minor outlying islands": "UM", "uruguay": "UY", "united states": "US", "uzbekistan": "UZ", "holy see (vatican city state)": "VA", "saint vincent and the grenadines": "VC", "venezuela, bolivarian republic of": "VE", "virgin islands, british": "VG", "virgin islands, u.s.": "VI", "viet nam": "VN", "vanuatu": "VU", "wallis and futuna": "WF", "samoa": "WS", "yemen": "YE", "south africa": "ZA", "zambia": "ZM", "zimbabwe": "ZW", "south korea": "KR", "north korea": "KP", "russia": "RU", "vietnam": "VN", "taiwan": "TW", "czech republic": "CZ", "turkey": "TR", "ivory coast": "CI", "kosovo": "XK", "macau": "MO", "palestine": "PS", "bolivia": "BO", "venezuela": "VE", "tanzania": "TZ", "moldova": "MD", "iran": "IR", "syria": "SY", "laos": "LA", "brunei": "BN", "uae": "AE", "usa": "US", "uk": "GB", "swiss": "CH"};
+const fullCountryName = (name: string): string => ({ swiss: 'Switzerland', usa: 'United States', uk: 'United Kingdom', uae: 'United Arab Emirates' }[name.trim().toLowerCase()] || name.trim());
+export const flagForCountry = (country: string): string => {
+  const code = COUNTRY_CODES[fullCountryName(country).toLowerCase()];
+  return code && /^[A-Z]{2}$/.test(code)
+    ? [...code].map(c => String.fromCodePoint(127397 + c.charCodeAt(0))).join('')
+    : '🌐';
+};
+
+/** Tactile travel-document stamp. Flag is rendered as real HTML text rather than
+ * an SVG foreignObject, which was unreliable on several browsers. */
 export const PassportStamp: React.FC<{ country: string; year: string; cities: string[]; className?: string; bottomText?: string }> = ({
-  country,
-  year,
-  cities,
-  className,
-  bottomText
+  country, year, cities, className = '', bottomText
 }) => {
-  const uid = React.useId().replace(/:/g, '');
-  const arcId = `stamp-arc-${uid}`;
-  const arcBotId = `stamp-arc-bot-${uid}`;
-  const names = cities.map((c) => c.split(',')[0].trim()).filter(Boolean);
-  const shown = names.slice(0, 3);
-  const extra = names.length - shown.length;
+  const displayCountry = fullCountryName(country);
+  const flag = flagForCountry(country);
+  const cityLine = cities.filter(c => c && c.trim().toLowerCase() !== displayCountry.toLowerCase()).slice(0, 2).join(' · ');
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden>
-      <defs>
-        <path id={arcId} d="M 60 60 m -44 0 a 44 44 0 1 1 88 0 a 44 44 0 1 1 -88 0" fill="none" />
-        <path id={arcBotId} d="M 14 56 a 46 46 0 0 0 92 0" fill="none" />
-      </defs>
-      {/* rings */}
-      <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="4 3.5" opacity="0.9" />
-      <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.9" opacity="0.55" />
-      {/* country around the top arc */}
-      <text
-        fontSize="10"
-        fontWeight="800"
-        letterSpacing="3"
-        fill="currentColor"
-        style={{ textTransform: 'uppercase', fontFamily: 'inherit' }}
-      >
-        <textPath href={`#${arcId}`} startOffset="25%" textAnchor="middle">
-          {country.toUpperCase()}
-        </textPath>
-      </text>
-      {/* landmark art — nested 24x24 canvas centred */}
-      <g transform="translate(38, 30) scale(1.85)" opacity="0.85">
-        <StampArtContent cities={cities} />
-      </g>
-      {/* city names — full names, one per line, italic serif */}
-      {shown.map((c, i) => (
-        <text
-          key={c + i}
-          x="60"
-          y={(bottomText ? 78 : 76) + i * 9}
-          textAnchor="middle"
-          fontSize={bottomText ? '7' : '7.5'}
-          fontStyle="italic"
-          letterSpacing="0.6"
-          fill="currentColor"
-          opacity="0.9"
-          style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-        >
-          {c}
-        </text>
-      ))}
-      {extra > 0 && (
-        <text x="60" y={76 + shown.length * 9} textAnchor="middle" fontSize="6.5" fill="currentColor" opacity="0.6" fontStyle="italic">
-          +{extra} more
-        </text>
-      )}
-      {/* bottom arc overprint, e.g. IMMIGRATION CLEARED */}
-      {bottomText && (
-        <text fontSize="6" fontWeight="800" letterSpacing="1.8" fill="currentColor" opacity="0.95">
-          <textPath href={`#${arcBotId}`} startOffset="50%" textAnchor="middle">
-            {bottomText.toUpperCase()}
-          </textPath>
-        </text>
-      )}
-      {/* year flanked by tiny stars */}
-      <text x="48" y="105.5" textAnchor="middle" fontSize="6" fill="currentColor" opacity="0.8">✦</text>
-      <text x="72" y="105.5" textAnchor="middle" fontSize="6" fill="currentColor" opacity="0.8">✦</text>
-      <text
-        x="60"
-        y="106"
-        textAnchor="middle"
-        fontSize="8.5"
-        fontWeight="700"
-        letterSpacing="2"
-        fill="currentColor"
-        style={{ fontFamily: 'ui-monospace, monospace' }}
-      >
-        {year}
-      </text>
-    </svg>
+    <div className={`relative rounded-full border-[3px] border-current p-[5%] flex items-center justify-center text-center ${className}`} aria-label={`${displayCountry}, ${cityLine}, ${year}`}>
+      <div className="absolute inset-[3%] rounded-full border border-dashed border-current opacity-60 pointer-events-none" />
+      <div className="relative w-full h-full rounded-full border border-current/40 flex flex-col items-center justify-center gap-[2%] px-[8%] bg-current/[0.025]">
+        <div className="text-[clamp(8px,1.05vw,13px)] leading-tight font-black tracking-[0.08em] uppercase break-words max-w-full" style={{fontFamily:'Georgia,serif'}}>{displayCountry}</div>
+        <div className="relative h-[36%] aspect-square rounded-full border border-white/90 bg-white shadow-[inset_-4px_-5px_8px_rgba(0,0,0,0.18),0_2px_5px_rgba(0,0,0,0.15)] flex items-center justify-center overflow-hidden" aria-label={`${displayCountry} flag ball`}>
+          <span className="block leading-none select-none" style={{fontSize:'clamp(34px,4vw,57px)', transform:'scale(1.24)',lineHeight:1}}>{flag}</span>
+          <span className="absolute inset-0 rounded-full pointer-events-none" style={{background:'radial-gradient(ellipse at 27% 18%, rgba(255,255,255,.72), transparent 42%), linear-gradient(135deg, rgba(255,255,255,.17), transparent 45%, rgba(0,0,0,.18))'}} />
+        </div>
+        <div className="max-w-full text-[clamp(8px,0.9vw,11px)] leading-tight font-semibold break-words" style={{fontFamily:'Georgia,serif'}}>{cityLine || (bottomText ? '' : displayCountry)}</div>
+        <div className="text-[clamp(7px,0.85vw,11px)] font-black tracking-[0.13em] uppercase">{bottomText ? 'HOME' : '✦ '+year+' ✦'}</div>
+      </div>
+    </div>
   );
 };

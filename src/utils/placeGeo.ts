@@ -471,6 +471,8 @@ export interface LegRoute {
   driveMin: number;
   /** True when the measurement came back from the routing engine. */
   measured: boolean;
+  /** Coordinates of the same route used for the distance, as [latitude, longitude]. */
+  geometry: [number, number][];
 }
 
 const routeCache = new Map<string, LegRoute | null>();
@@ -502,15 +504,23 @@ export const fetchLegRoute = (a: [number, number], b: [number, number]): void =>
   routePending.add(key);
   void (async () => {
     try {
-      const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`;
+      const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&alternatives=true`;
       const res = await fetch(url);
+      if (!res.ok) throw new Error(`Routing service returned ${res.status}`);
       const json = await res.json();
-      const leg = json?.routes?.[0];
-      if (json?.code === 'Ok' && leg && typeof leg.distance === 'number') {
+      // Choose the shortest returned drivable route, not an arbitrary alternative.
+      const candidates = Array.isArray(json?.routes) ? json.routes : [];
+      const leg = [...candidates].sort((x, y) => x.distance - y.distance)[0];
+      // An inaccurate geocode can snap onto a distant road and inflate distance.
+      const badSnap = json?.waypoints?.some((w: { distance?: number }) =>
+        typeof w.distance === 'number' && w.distance > 10000
+      );
+      if (json?.code === 'Ok' && !badSnap && leg && typeof leg.distance === 'number' && Array.isArray(leg.geometry?.coordinates)) {
         routeCache.set(key, {
           km: leg.distance / 1000,
           driveMin: (leg.duration || 0) / 60,
-          measured: true
+          measured: true,
+          geometry: leg.geometry.coordinates.map(([lng, lat]: [number, number]) => [lat, lng] as [number, number])
         });
       } else {
         routeCache.set(key, null);
@@ -757,14 +767,18 @@ export const optimizeStopOrder = <T extends { geo: PlaceGeo | null }>(items: T[]
 
 /** Distinct, colour-blind-friendly hues for Day 1..N route lines. */
 export const DAY_ROUTE_COLORS = [
-  '#f43f5e',
-  '#f59e0b',
-  '#10b981',
-  '#3b82f6',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316'
+  '#D65A62', // 01 Coral
+  '#D69A35', // 02 Amber
+  '#438C75', // 03 Sage
+  '#4C79B7', // 04 Ocean
+  '#9274BC', // 05 Lavender
+  '#C97852', // 06 Terracotta
+  '#31999B', // 07 Teal
+  '#C46F91', // 08 Rose
+  '#87974A', // 09 Olive
+  '#6671B2', // 10 Indigo
+  '#B67C47', // 11 Copper
+  '#648C9F'  // 12 Slate
 ];
 
 export const dayRouteColor = (dayNumber: number) =>

@@ -9,6 +9,7 @@ import { MapContainer, TileLayer, Marker, CircleMarker, GeoJSON, useMap } from '
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import COUNTRIES_GEO from '../data/countriesGeo';
+import { WanderlustEqualEarthMap } from './WanderlustEqualEarthMap';
 import { landmarkArtFor } from '../utils/landmarkArt';
 import {
   MapPin,
@@ -307,23 +308,13 @@ const memoryLeadPhoto = (mem: TravelMemory): string | null => {
   return real[0] || null;
 };
 
-/** Water-droplet pin for MY memory journal entries — photo pinned at its location. */
-const memoryDropletIcon = (photo: string | null, color: string, isDream: boolean) =>
-  L.divIcon({
-    className: 'wl-mem',
-    iconSize: [40, 48],
-    iconAnchor: [20, 46],
-    html: `<div style="
-      position:relative;width:36px;height:36px;border-radius:9999px 9999px 9999px 3px;
-      transform:rotate(-45deg);background:#fff;border:2.5px solid ${color};
-      box-shadow:0 8px 18px -6px ${color}99;overflow:hidden;${isDream ? 'opacity:.85;border-style:dashed;' : ''}">
-      ${
-        photo
-          ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.42);" draggable="false"/>`
-          : `<div style="width:100%;height:100%;background:${GALAXY_BG};"><div style="width:100%;height:100%;background-image:${GALAXY_STARS};"></div></div>`
-      }
-    </div>`
-  });
+/** Compact interactive dots replace the oversized droplet pins. */
+const memoryDotIcon = (color: string, isDream: boolean) => L.divIcon({
+  className: 'wl-memory-dot',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+  html: `<span style="display:block;width:14px;height:14px;margin:3px;border-radius:50%;background:${color};border:2px ${isDream ? 'dashed' : 'solid'} white;box-shadow:0 0 0 1px ${color},0 2px 7px #0005;"></span>`
+});
 
 /** Keeps map zoom state in React for the zoom pill. */
 const ZoomWatcher: React.FC<{ onZoom: (z: number) => void }> = ({ onZoom }) => {
@@ -445,7 +436,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
   // When set, the modal edits this existing memory instead of creating a new one
   const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null);
   // Map legend collapsed/expanded
-  const [legendCollapsed, setLegendCollapsed] = useState(false);
+  // The redundant floating legend was removed; pinpoint layer controls remain.
   // Full-screen map mode (viewport-filling overlay) — opens inline so the top nav stays
   // reachable; go full-screen with the maximise button (Esc / minimise to exit).
   const [isMapFullscreen, setIsMapFullscreen] = useState(false);
@@ -1012,11 +1003,10 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
       {!embedded && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 rounded-full mb-2 border border-violet-300/70 dark:border-violet-800/40">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{getTranslation('navJournal')}</span>
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-[#C9AA8A] mb-2">
+            MOMENTS THAT MATTER
           </div>
-          <h2 className="font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+          <h2 className="wl-typo-page-title font-display text-2xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
             {getTranslation('navJournal')}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
@@ -1040,7 +1030,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
 
       {/* Map Card — wraps inline; in full-screen mode the map overlays escape the card */}
       <div className={isMapFullscreen ? 'contents' : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl overflow-hidden shadow-sm'}>
-        {/* Interactive real world map (OpenStreetMap/CARTO tiles — zoom & pan native) */}
+        {/* Interactive real world map (OpenStreetMap tiles — zoom & pan native) */}
         <div
           className={
             isMapFullscreen
@@ -1048,64 +1038,17 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
               : 'relative w-full h-[62vh] min-h-[26rem] z-0'
           }
         >
-          <MapContainer
-            key={isMapFullscreen ? 'map-fullscreen' : 'map-inline'}
-            center={[30, 15]}
-            zoom={2.2}
-            minZoom={2}
-            maxZoom={16}
-            worldCopyJump
-            zoomControl={false}
-            attributionControl={false}
-            className="w-full h-full"
-            style={{ background: 'transparent' }}
-          >
-            <TileLayer
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              maxZoom={19}
-            />
-            <ZoomWatcher onZoom={setMapZoom} />
-            <MapFlyer target={memoryFly} />
-
-            {/* Country colouring — Visited / Current / Dream countries filled on the world map */}
-            <GeoJSON
-              key={geoLayerKey || 'geo-base'}
-              data={COUNTRIES_GEO as any}
-              style={styleCountryFeature as any}
-            />
-
-            {/* Microstate colouring — tiny countries the boundary dataset
-                omits get a coloured dot at their own coordinates */}
-            <MicroDotLayer dots={microCountryDots} />
-
-            
-
-            {/* My memory journal CITY dots — dark halo ring + solid colour dot so cities
-                stand out clearly from the filled country shapes underneath */}
-            
-
-            {/* Water-droplet journal pins — the traveller's passport profile
-                pic pinned at each memory's location (memory photo as fallback).
-                Tap one to fly to its place on the timeline below. */}
-            {visibleMemoryDots.map(({ mem, pin }) => (
-                <Marker
-                  key={`drop-${mem.id}`}
-                  position={[pin.lat, pin.lng]}
-                  icon={memoryDropletIcon(
-                    currentUser.avatar || memoryLeadPhoto(mem),
-                    STATUS_STYLES[mem.status].dot,
-                    mem.status === 'Dream Next' || pin.approx
-                  )}
-                  eventHandlers={{ click: () => flyToMemory(mem) }}
-                />
-              ))}
-
-            
-
-
-            
-          </MapContainer>
+          <WanderlustEqualEarthMap
+            countries={COUNTRIES_GEO}
+            countryStyle={styleCountryFeature}
+            locations={visibleMemoryDots.map(({ mem, pin }) => ({
+              id: String(mem.id), lat: pin.lat, lng: pin.lng,
+              label: [mem.destination, mem.country].filter(Boolean).join(', '),
+              color: STATUS_STYLES[mem.status].dot,
+              onSelect: () => flyToMemory(mem)
+            }))}
+            microstates={microCountryDots}
+          />
 
           {/* Full-screen controls row — compact layer toggles floating on the map */}
           {isMapFullscreen && (
@@ -1131,53 +1074,7 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
             </div>
           )}
 
-          {/* Zoom hint / level pill */}
-          <div className="absolute top-3 left-3 z-[500] pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900/70 text-white text-[10px] font-bold backdrop-blur shadow-md">
-              <LocateFixed className="w-3 h-3 text-emerald-300" />
-              {mapZoom > 3
-                ? `Zoom ${mapZoom.toFixed(1)}×`
-                : 'Scroll / pinch to zoom · drag to explore'}
-            </span>
-          </div>
-
           {/* Full-screen toggle */}
-          {/* Pinpoint layers — expand to choose what shows on the map */}
-          <div className="absolute top-3 right-12 z-[600]">
-            <button
-              type="button"
-              onClick={() => setPinPanelOn((v) => !v)}
-              className="w-8 h-8 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-stone-200 dark:border-stone-700 shadow-lg flex items-center justify-center text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer transition-colors"
-              title="Choose which pinpoints show on the map"
-            >
-              {pinPanelOn ? <MapPinOff className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
-            </button>
-            {pinPanelOn && (
-              <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-200 dark:border-stone-700 rounded-2xl shadow-xl p-2.5 space-y-1 text-[11px] font-semibold text-stone-700 dark:text-stone-200">
-                <div className="px-1 pb-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">
-                  Map pinpoints
-                </div>
-                {([
-                  ['current', '#10b981', 'Current', pinLayers.current, () => setPinLayers((pl) => ({ ...pl, current: !pl.current }))],
-                  ['visited', '#0ea5e9', 'Visited', pinLayers.visited, () => setPinLayers((pl) => ({ ...pl, visited: !pl.visited }))],
-                  ['dream', '#f59e0b', 'Dream Next', pinLayers.dream, () => setPinLayers((pl) => ({ ...pl, dream: !pl.dream }))]
-                ] as const).map(([key, color, label, on, toggle]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={toggle as any}
-                    className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full" style={{ background: on ? (color as string) : '#a8a29e' }} />
-                      {label}
-                    </span>
-                    {on ? <Eye className="w-3.5 h-3.5 text-stone-500" /> : <EyeOff className="w-3.5 h-3.5 text-stone-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <button
             type="button"
             onClick={() => setIsMapFullscreen((v) => !v)}
@@ -1187,45 +1084,6 @@ export const TravelMapMemoriesView: React.FC<TravelMapMemoriesViewProps> = ({
             {isMapFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
 
-          {/* Map legend — country fills vs city dots (collapsible) */}
-          <div className="absolute top-14 right-3 z-[500] hidden sm:block">
-            {legendCollapsed ? (
-              <button
-                type="button"
-                onClick={() => setLegendCollapsed(false)}
-                className="w-8 h-8 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-stone-200 dark:border-stone-700 shadow-lg flex items-center justify-center text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer transition-colors"
-                title="Show map legend"
-              >
-                <Info className="w-4 h-4" />
-              </button>
-            ) : (
-              <div className="bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-stone-200 dark:border-stone-700 rounded-2xl px-3 py-2 shadow-lg space-y-1 text-[10px] font-semibold text-stone-600 dark:text-stone-300 pointer-events-auto">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-stone-400">Map legend</div>
-                  <button
-                    type="button"
-                    onClick={() => setLegendCollapsed(true)}
-                    className="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 cursor-pointer -mr-0.5 p-0.5"
-                    title="Minimise legend"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#10b981' }} />
-                Current
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#0ea5e9' }} />
-                Visited
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#f59e0b' }} />
-                Dream Next
-              </div>
-              </div>
-            )}
-          </div>
 
         </div>
 
