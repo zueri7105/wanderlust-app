@@ -18,26 +18,17 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ── Daybreak theme (light mode): blue-sky base, violet accents ──
-   Light mode is a first-class identity, not an afterthought: a fresh
-   sky gradient with sun-lit clouds replaces the default flat light page,
-   so switching Bright ↔ Dark feels like changing worlds. Dark-mode
-   surfaces everywhere already carry explicit dark: overrides, so this
-   stays purely additive. */
-body {
-  background:
-    radial-gradient(ellipse 70% 50% at 82% -8%, rgba(2, 132, 199, 0.35), transparent 72%),
-    radial-gradient(ellipse 55% 40% at 6% 108%, rgba(67, 56, 202, 0.25), transparent 72%),
-    radial-gradient(ellipse 60% 40% at 50% 50%, rgba(56, 189, 248, 0.18), transparent 78%),
-    linear-gradient(180deg, #3a645f 0%, #3b3c2a 38%, #3b3c2a 72%, #3b3c2a 100%);
+/* Modern Atlas foundation: warm ivory surfaces, muted teal and bronze.
+   Replaces the legacy blue/violet Daybreak background without changing layout. */
+html:not(.dark) body {
+  background: radial-gradient(ellipse 80% 48% at 90% -10%, rgba(112,153,145,.12), transparent 72%),
+              linear-gradient(180deg, #f8f6f0 0%, #f1f0e8 100%);
+  color: #263d3a;
 }
 html.dark body {
-  background:
-    radial-gradient(ellipse 55% 40% at 72% 6%, rgba(139, 92, 246, 0.22), transparent 70%),
-    radial-gradient(ellipse 45% 35% at 10% 80%, rgba(76, 29, 149, 0.30), transparent 70%),
-    radial-gradient(ellipse 32% 26% at 90% 64%, rgba(219, 39, 119, 0.12), transparent 70%),
-    radial-gradient(ellipse 42% 32% at 28% 34%, rgba(59, 7, 100, 0.24), transparent 75%),
-    linear-gradient(180deg, #386061, #386061);
+  background: radial-gradient(ellipse 70% 45% at 80% -10%, rgba(73,120,111,.14), transparent 72%),
+              linear-gradient(180deg, #172522 0%, #101b19 100%);
+  color: #e7e9e1;
 }
 
 /* Daybreak: a few light-mode-only surfaces that read flat against the sky
@@ -66,21 +57,21 @@ html:not(.dark) .bg-stone-950 .text-violet-300 {
 /* Daybreak: the onboarding / question wizard backdrop swaps its dark-space
    purple gradient for a bright sky wash so it matches the Daybreak layout. */
 html:not(.dark) .wl-onboard-backdrop {
-  background: linear-gradient(180deg, #24211c 0%, #3b3c2a 45%, #3b3c2a 100%) !important;
+  background: linear-gradient(180deg, #e7ece5 0%, #f7f5ef 55%, #edece3 100%) !important;
 }
 html:not(.dark) .wl-onboard-backdrop .bg-violet-600\/20 {
-  background: rgba(56, 189, 248, 0.28) !important;
+  background: rgba(78, 126, 116, 0.22) !important;
 }
 html:not(.dark) .wl-onboard-backdrop .bg-rose-500\/10 {
-  background: rgba(244, 114, 182, 0.16) !important;
+  background: rgba(172, 132, 82, 0.13) !important;
 }
 
 /* Daybreak: the passport cover page becomes a crisp sky document — the
    constellation, globe watermark and dotted flight path stay, just drawn in
    deep indigo on a bright gradient so they read in the light theme too. */
 html:not(.dark) .wl-passport-cover {
-  background: linear-gradient(160deg, #ffffff 0%, #24211c 55%, #24211c 100%) !important;
-  border: 1px solid #3b3c2a !important;
+  background: linear-gradient(160deg, #fbfaf5 0%, #e5ece6 55%, #d9e5dd 100%) !important;
+  border: 1px solid #aabdb2 !important;
   color: #386061 !important;
 }
 html:not(.dark) .wl-passport-cover .text-white { color: #386061 !important; }
@@ -92,11 +83,11 @@ html:not(.dark) .wl-passport-cover .text-violet-300 { color: #386061 !important;
 html:not(.dark) .wl-passport-cover .text-violet-300\/50,
 html:not(.dark) .wl-passport-cover .text-violet-300\/60,
 html:not(.dark) .wl-passport-cover .text-violet-300\/70,
-html:not(.dark) .wl-passport-cover .text-violet-300\/80 { color: rgba(91, 75, 196, 0.62) !important; }
-html:not(.dark) .wl-passport-cover .text-violet-200\/10 { color: rgba(91, 75, 196, 0.12) !important; }
+html:not(.dark) .wl-passport-cover .text-violet-300\/80 { color: rgba(56, 96, 97, 0.72) !important; }
+html:not(.dark) .wl-passport-cover .text-violet-200\/10 { color: rgba(56, 96, 97, 0.12) !important; }
 html:not(.dark) .wl-passport-cover .bg-violet-300 { background-color: #3a645f !important; }
-html:not(.dark) .wl-passport-cover .border-violet-300\/70 { border-color: rgba(139, 122, 230, 0.75) !important; }
-html:not(.dark) .wl-passport-cover [stroke="rgba(196,181,253,0.4)"] { stroke: rgba(91, 75, 196, 0.5) !important; }
+html:not(.dark) .wl-passport-cover .border-violet-300\/70 { border-color: rgba(56, 96, 97, 0.65) !important; }
+html:not(.dark) .wl-passport-cover [stroke="rgba(196,181,253,0.4)"] { stroke: rgba(56, 96, 97, 0.5) !important; }
 
 /* Passport spine: hug the page edge on both sides — the page carries an
    8px left margin for the binding, so the spine sits inset the same amount
