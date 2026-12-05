@@ -113,6 +113,44 @@ const DAY_TIME_ROWS: Array<{
 
 const SWIPE_DELETE_WIDTH = 88;
 
+/** "2026-10-22" → local midnight (new Date(iso) parses as UTC and shifts the day for anyone east/west of London). */
+const parseLocalDate = (iso: string): Date => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(NaN);
+};
+/* Countdown from today to the travel date. kind: future (>0 days out),
+   today (departure day), now (trip under way), past (trip ended). */
+const countdownFor = (start: string, end: string): { kind: 'future' | 'today' | 'now' | 'past'; days: number } => {
+  const s = parseLocalDate(start);
+  if (isNaN(s.getTime())) return { kind: 'past', days: 0 };
+  const e = parseLocalDate(end || start);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  s.setHours(0, 0, 0, 0);
+  if (!isNaN(e.getTime())) e.setHours(0, 0, 0, 0);
+  const days = Math.round((s.getTime() - today.getTime()) / 86400000);
+  if (days > 0) return { kind: 'future', days };
+  if (days === 0) return { kind: 'today', days: 0 };
+  if (!isNaN(e.getTime()) && today.getTime() <= e.getTime()) return { kind: 'now', days: 0 };
+  return { kind: 'past', days: 0 };
+};
+
+
+/** Date → "YYYY-MM-DD" in local time (toISOString() would use UTC and can land on the wrong day). */
+const toLocalIso = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** "22 Oct – 28 Oct 2026" style range; drops the repeated year/month. */
+const formatRange = (start: string, end: string): string => {
+  const a = parseLocalDate(start);
+  const b = parseLocalDate(end || start);
+  if (isNaN(a.getTime())) return start || '';
+  const lang = (typeof localStorage !== 'undefined' && localStorage.getItem('wanderlust_app_lang')) || undefined;
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(lang, o);
+  if (isNaN(b.getTime()) || a.getTime() === b.getTime()) return fmt(a, { day: 'numeric', month: 'short', year: 'numeric' });
+  const sameYear = a.getFullYear() === b.getFullYear();
+  return `${fmt(a, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+};
+
 
 /** Split a morning/afternoon/evening block into individual tasks ("a · b", "a; b"). */
 const splitTasks = (text: string): string[] =>
@@ -184,6 +222,7 @@ const SwipeableTripCard: React.FC<{ onDelete: () => void; children: React.ReactN
     if ((e.target as HTMLElement).closest('button, input, textarea, a')) return;
     // No pointer capture yet — capturing here would retarget the coming click
     // to this wrapper and the card's own click-to-open would never fire.
+    swiped.current = false;
     drag.current = { startX: e.clientX, startY: e.clientY, active: true, decided: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -234,7 +273,7 @@ const SwipeableTripCard: React.FC<{ onDelete: () => void; children: React.ReactN
           type="button"
           onClick={() => {
             close();
-            onDelete();
+            if (window.confirm(getTranslation('confirmDeleteTrip'))) onDelete();
           }}
           className="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white flex items-center justify-center shadow-lg shadow-rose-900/40 hover:scale-105 active:scale-95 transition-all cursor-pointer"
           aria-label={getTranslation('deleteThisTrip')}
@@ -299,68 +338,21 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     : [...itineraries]
   ).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
-  // Type the traveller's personalised greeting first, then the new subtitle.
-  // The animation is presentation-only; profile data and trip logic are unchanged.
-  const travellerFirstName = (currentUser.name || '').trim().split(/\s+/)[0] || 'traveller';
-  const greetingText = tv('tripsGreeting', { name: travellerFirstName });
-  const subtitleText = 'Write your next chapter.';
-  const [typedGreeting, setTypedGreeting] = useState('');
-  const [typedSubtitle, setTypedSubtitle] = useState('');
-  useEffect(() => {
-    if (detailTripId) return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setTypedGreeting(greetingText);
-      setTypedSubtitle(subtitleText);
-      return;
-    }
-    setTypedGreeting('');
-    setTypedSubtitle('');
-    let greetingIndex = 0;
-    let subtitleIndex = 0;
-    let subtitleTimer: ReturnType<typeof setInterval> | undefined;
-    const greetingTimer = setInterval(() => {
-      greetingIndex += 1;
-      setTypedGreeting(greetingText.slice(0, greetingIndex));
-      if (greetingIndex >= greetingText.length) {
-        clearInterval(greetingTimer);
-        subtitleTimer = setInterval(() => {
-          subtitleIndex += 1;
-          setTypedSubtitle(subtitleText.slice(0, subtitleIndex));
-          if (subtitleIndex >= subtitleText.length) clearInterval(subtitleTimer);
-        }, 75);
-      }
-    }, 75);
-    return () => {
-      clearInterval(greetingTimer);
-      if (subtitleTimer) clearInterval(subtitleTimer);
-    };
-  }, [greetingText, detailTripId]);
+  const travellerFirstName = (currentUser.name || '').trim().split(/\s+/)[0] || '';
+  const greetingText = travellerFirstName
+    ? tv('tripsGreeting', { name: travellerFirstName })
+    : getTranslation('tripsGreetingAnon');
 
+  const filterLabel = (f: 'all' | 'upcoming' | 'ongoing' | 'completed') =>
+    getTranslation(f === 'all' ? 'filterAll' : f === 'upcoming' ? 'filterUpcoming' : f === 'ongoing' ? 'filterOngoing' : 'filterCompleted');
   const [tripFilter, setTripFilter] = useState<'all' | 'upcoming' | 'ongoing' | 'completed'>('all');
   const visibleItineraries = detailTripId ? sortedItineraries : sortedItineraries.filter(it => {
     if (tripFilter === 'all') return true;
-    const now = new Date(); now.setHours(0, 0, 0, 0);
-    const start = new Date(it.startDate); const end = new Date(it.endDate || it.startDate);
-    if (Number.isNaN(start.getTime())) return false;
-    return tripFilter === 'upcoming' ? start > now : tripFilter === 'completed' ? end < now : start <= now && end >= now;
+    const kind = countdownFor(it.startDate, it.endDate).kind;
+    if (tripFilter === 'upcoming') return kind === 'future';
+    if (tripFilter === 'completed') return kind === 'past';
+    return kind === 'today' || kind === 'now';
   });
-
-  /* Countdown from today to the travel date. kind: future (>0 days out),
-     today (departure day), now (trip under way), past (trip ended). */
-  const countdownFor = (start: string, end: string): { kind: 'future' | 'today' | 'now' | 'past'; days: number } => {
-    const s = new Date(start);
-    if (isNaN(s.getTime())) return { kind: 'past', days: 0 };
-    const e = new Date(end || start);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    s.setHours(0, 0, 0, 0);
-    if (!isNaN(e.getTime())) e.setHours(0, 0, 0, 0);
-    const days = Math.round((s.getTime() - today.getTime()) / 86400000);
-    if (days > 0) return { kind: 'future', days };
-    if (days === 0) return { kind: 'today', days: 0 };
-    if (!isNaN(e.getTime()) && today.getTime() <= e.getTime()) return { kind: 'now', days: 0 };
-    return { kind: 'past', days: 0 };
-  };
 
   const countdownLabel = (cd: { kind: 'future' | 'today' | 'now' | 'past'; days: number }): string => {
     if (cd.kind === 'today') return getTranslation('cdToday');
@@ -374,9 +366,21 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     return tv('cdInYears', { n: yrs });
   };
 
+  // One quiet line under the greeting: what's coming up next (nothing if there's nothing).
+  const nextTripLine = (() => {
+    const upcoming = itineraries
+      .map((it) => ({ it, cd: countdownFor(it.startDate, it.endDate) }))
+      .filter((x) => x.cd.kind !== 'past')
+      .sort((a, b) => parseLocalDate(a.it.startDate).getTime() - parseLocalDate(b.it.startDate).getTime())[0];
+    if (!upcoming) return '';
+    const label = (upcoming.it.name || '').trim() || (upcoming.it.destination || '').split(',')[0].trim();
+    if (!label) return '';
+    return tv('nextTripLine', { name: label, when: countdownLabel(upcoming.cd) });
+  })();
+
   // One-off celebration on the departure day: plane flyover + fireworks over
   // the trip card. Fires once per trip per day (sessionStorage flag).
-  const todayStamp = new Date().toISOString().slice(0, 10);
+  const todayStamp = toLocalIso(new Date());
   const [celebrating, setCelebrating] = useState<Record<string, boolean>>({});
   useEffect(() => {
     const out: Record<string, boolean> = {};
@@ -585,8 +589,8 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
   // Compute duration of stay automatically
   const computeStayDuration = (start: string, end: string) => {
     if (!start || !end) return { days: 1, nights: 0 };
-    const d1 = new Date(start).getTime();
-    const d2 = new Date(end).getTime();
+    const d1 = parseLocalDate(start).getTime();
+    const d2 = parseLocalDate(end).getTime();
     if (isNaN(d1) || isNaN(d2) || d2 < d1) return { days: 1, nights: 0 };
     const nights = Math.max(0, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
     const days = nights + 1;
@@ -603,7 +607,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
   const [quickDays, setQuickDays] = useState(3);
   const createBoxRef = useRef<HTMLDivElement | null>(null);
 
-  const isoOf = (d: Date) => d.toISOString().slice(0, 10);
+  const isoOf = toLocalIso;
   const addDaysIso = (iso: string, n: number) => {
     const d = new Date(`${iso}T12:00:00`);
     d.setDate(d.getDate() + n);
@@ -620,12 +624,21 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
   const changeStart = (v: string) => {
     setQuickStart(v);
     if (!v) return;
-    setQuickEnd((prev) => addDaysIso(v, quickDays - 1));
+    // Keep the trip length the traveller already set; only move the end date
+    // when there isn't one yet or it would now fall before the start.
+    setQuickEnd((prev) => (prev && prev >= v ? addDaysIso(v, Math.max(0, diffDays(quickStart || v, prev) - 1)) : addDaysIso(v, quickDays - 1)));
   };
   const changeEnd = (v: string) => {
-    setQuickEnd(v);
     const start = quickStart || defaultStartIso();
-    if (v && new Date(v) >= new Date(start)) setQuickDays(diffDays(start, v));
+    if (v && v < start) {
+      // Picked an end before the start: pull the start back instead of ignoring the input.
+      setQuickStart(v);
+      setQuickEnd(v);
+      setQuickDays(1);
+      return;
+    }
+    setQuickEnd(v);
+    if (v) setQuickDays(diffDays(start, v));
   };
   const focusCreateBox = () => {
     createBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -650,7 +663,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     const dayCount = Math.max(1, Math.min(365, quickDays || (m ? Number(m[2]) : 3) || 3));
     const iso = isoOf;
     const startIso = quickStart || defaultStartIso();
-    const endIso = quickEnd && new Date(quickEnd) >= new Date(startIso)
+    const endIso = quickEnd && quickEnd >= startIso
       ? quickEnd
       : addDaysIso(startIso, dayCount - 1);
     const start = new Date(`${startIso}T12:00:00`);
@@ -666,9 +679,9 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
         dayNumber: i + 1,
         date: iso(d),
         title: '',
-        morningActivity: picks[0] ? `Visit ${picks[0].name}` : '',
-        afternoonActivity: picks[1] ? `Explore ${picks[1].name}` : '',
-        eveningActivity: picks[2] ? `Evening at ${picks[2].name}` : ''
+        morningActivity: picks[0]?.name || '',
+        afternoonActivity: picks[1]?.name || '',
+        eveningActivity: picks[2]?.name || ''
       };
     });
     // Any city/region resolves to its real country via the world gazetteer.
@@ -712,12 +725,14 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
-          <h1 className="wl-holiday-heading wl-typo-greeting text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">
-            {typedGreeting}
+          <h1 className="wl-holiday-heading wl-typo-greeting text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] ">
+            {greetingText}
           </h1>
-          <p className="wl-holiday-subtitle mt-2 min-h-[1.5em] text-xl sm:text-2xl text-stone-600 dark:text-stone-300 max-w-xl">
-            {typedSubtitle}
-          </p>
+          {nextTripLine && (
+            <p className="mt-2 text-base sm:text-lg text-stone-600 dark:text-stone-300 max-w-xl">
+              {nextTripLine}
+            </p>
+          )}
         </div>
 
         {/* One-box trip creation: search where, name it, pick dates + duration */}
@@ -725,21 +740,13 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           ref={createBoxRef}
           className="mt-6 max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
         >
-          {/* Designed header: gradient icon tile + title + hint.
-              Sky-blue in Daybreak, violet in Galaxy. */}
-          <div className="relative flex items-center gap-3.5 px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-r from-[#355E64]/10 via-[#355E64]/5 to-transparent dark:from-violet-400/10 dark:via-indigo-400/5 border-b border-stone-100 dark:border-stone-800">
-            <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#355E64]/10 dark:bg-violet-400/10 blur-2xl pointer-events-none" />
-            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-[#355E64] to-[#294B50] dark:from-violet-500 dark:to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <div className="relative min-w-0">
-              <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
-                {getTranslation('planNewItinerary')}
-              </h2>
-              <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
-                {getTranslation('whereToPh')}
-              </p>
-            </div>
+          <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-stone-100 dark:border-stone-800">
+            <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+              {getTranslation('planNewItinerary')}
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+              {getTranslation('createBoxHint')}
+            </p>
           </div>
 
           <div className="p-5 sm:p-6 space-y-4">
@@ -758,7 +765,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                 setQuickText(label);
               }}
               placeholder={getTranslation('whereToPh')}
-              className="w-full px-4 py-3.5 text-sm sm:text-base border border-stone-200 dark:border-stone-700 rounded-2xl bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-400"
+              className="w-full px-4 py-3.5 text-sm sm:text-base border border-stone-200 dark:border-stone-700 rounded-2xl bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#355E64]/50"
               wrapperClassName="w-full"
             />
           </div>
@@ -773,7 +780,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               value={quickName}
               onChange={(e) => setQuickName(e.target.value)}
               placeholder={getTranslation('tripNamePh')}
-              className="w-full px-4 py-3 text-sm border border-stone-200 dark:border-stone-700 rounded-2xl bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-400"
+              className="w-full px-4 py-3 text-sm border border-stone-200 dark:border-stone-700 rounded-2xl bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#355E64]/50"
             />
           </div>
 
@@ -795,7 +802,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     required
                     value={quickStart}
                     onChange={(e) => { changeStart(e.target.value); setDateMissing(false); }}
-                    className="block w-full max-w-full min-w-0 px-3 py-3 text-sm bg-transparent text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400 rounded-2xl [color-scheme:light] dark:[color-scheme:dark]"
+                    className="block w-full max-w-full min-w-0 px-3 py-3 text-sm bg-transparent text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]/50 rounded-2xl [color-scheme:light] dark:[color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -812,13 +819,18 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     value={quickEnd}
                     min={quickStart || undefined}
                     onChange={(e) => { changeEnd(e.target.value); setDateMissing(false); }}
-                    className="block w-full max-w-full min-w-0 px-3 py-3 text-sm bg-transparent text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-400 rounded-2xl [color-scheme:light] dark:[color-scheme:dark]"
+                    className="block w-full max-w-full min-w-0 px-3 py-3 text-sm bg-transparent text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#355E64]/50 rounded-2xl [color-scheme:light] dark:[color-scheme:dark]"
                   />
                 </div>
               </div>
             </div>
           </div>
 
+          {!dateMissing && quickStart && quickEnd && (
+            <p className="text-xs text-stone-500 dark:text-stone-400 -mt-2">
+              {formatRange(quickStart, quickEnd)} · {tv('stayNights', { d: diffDays(quickStart, quickEnd), n: Math.max(0, diffDays(quickStart, quickEnd) - 1) })}
+            </p>
+          )}
           {dateMissing && (
             <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 -mt-2">
               {getTranslation('datesRequired') || 'Please pick both dates to create your trip.'}
@@ -828,7 +840,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
             type="button"
             onClick={handleQuickCreate}
             disabled={!quickText.trim() || !quickStart || !quickEnd || isGeneratingGuide}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 text-sm font-bold transition-all hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer shadow-md"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#355E64] hover:bg-[#2c4f54] text-white text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
             <span>{getTranslation('createTripBtn')}</span>
@@ -857,23 +869,29 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
             <button key={filter} type="button" onClick={() => setTripFilter(filter)}
               aria-pressed={tripFilter === filter}
               className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${tripFilter === filter ? 'bg-[#355E64] text-white border-[#355E64]' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#355E64]'}`}>
-              {filter === 'all' ? 'All trips' : filter === 'upcoming' ? 'Upcoming' : filter === 'ongoing' ? 'Ongoing' : 'Completed'}
+              {filterLabel(filter)}
             </button>
           ))}
         </div>
       )}
 
-      {/* Itinerary Boxes Stacked Top to Bottom Sorted by Earlier Start Date */}
+      {!detailTripId && sortedItineraries.length > 0 && visibleItineraries.length === 0 && (
+        <p className="text-sm text-stone-500 dark:text-stone-400 py-6">
+          {tv('noTripsInFilter', { filter: filterLabel(tripFilter).toLowerCase() })}
+        </p>
+      )}
+
+      {/* Trips, soonest first */}
       {sortedItineraries.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
           <Calendar className="w-10 h-10 text-slate-400 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{getTranslation('noItinerariesYet')}</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
-            Create your first detailed itinerary box with multi-day morning, afternoon, and evening schedules.
+            {getTranslation('noTripsHint')}
           </p>
           <button
             onClick={focusCreateBox}
-            className="mt-4 inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 rounded-2xl cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold bg-[#355E64] hover:bg-[#2c4f54] text-white rounded-2xl cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{getTranslation('createItineraryBox')}</span>
@@ -938,6 +956,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                   const dur = computeStayDuration(itinerary.startDate, itinerary.endDate);
                   const cd = countdownFor(itinerary.startDate, itinerary.endDate);
                   const status = cd.kind === 'past' ? 'Completed' : cd.kind === 'future' ? 'Upcoming' : 'Ongoing';
+                  const statusText = cd.kind === 'past' ? getTranslation('filterCompleted') : cd.kind === 'future' ? countdownLabel(cd) : cd.kind === 'today' ? getTranslation('statusLeavingToday') : getTranslation('filterOngoing');
                   const country = itinerary.country || itinerary.destination || 'Destination';
                   const visa = guideNat ? visaVerdictFor(guideNat, `${itinerary.country || ''} ${itinerary.destination}`) : null;
                   return (
@@ -958,7 +977,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#A07854] dark:text-[#D0B18E]">{country}</p>
                           <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${status === 'Completed' ? 'bg-[#E3EBE5] text-[#355E64] border-[#C5D8CE]' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#F0F3EF] text-[#355E64] border-[#DEDCD2]'}`}>
-                            {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{status}
+                            {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{statusText}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 sm:gap-4">
@@ -966,14 +985,20 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                             <h3 className="wl-typo-card-title font-display font-bold text-lg leading-snug text-[#25383A] dark:text-white break-words">{cardName}</h3>
                             <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
                               <CalendarDays className="w-4 h-4 shrink-0" />
-                              <span>{itinerary.startDate} – {itinerary.endDate}</span>
+                              <span>{formatRange(itinerary.startDate, itinerary.endDate)}</span>
                             </div>
                             <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
                               <MapPin className="w-4 h-4 shrink-0" />
                               <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
                             </div>
                           </div>
-                          {cover && <img src={cover} alt={`${country} trip cover`} className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border border-[#DEDCD2]" />}
+                          {cover ? (
+                            <img src={cover} alt={`${country} trip cover`} className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border border-[#DEDCD2]" />
+                          ) : (
+                            <div aria-hidden className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl bg-[#E3EBE5] dark:bg-slate-800 text-[#355E64] dark:text-slate-300 flex items-center justify-center font-display text-2xl font-bold">
+                              {(itinerary.destination || country).trim().charAt(0).toUpperCase()}
+                            </div>
+                          )}
                         </div>
                         <div className="pt-2 border-t border-[#DEDCD2] dark:border-slate-800 flex items-center justify-between gap-2">
                           <div className="min-w-0 text-[11px] text-[#7C807B] dark:text-slate-400">

@@ -46,16 +46,17 @@ export async function importGuestData(userId: string) {
   localStorage.removeItem(IMPORT_PREFIX + userId);
 }
 export async function saveAccountData(userId: string): Promise<void> {
-  if (!supabase || activeOwner !== userId || localStorage.getItem(OWNER_KEY) !== userId) return;
+  const client = supabase;
+  if (!client || activeOwner !== userId || localStorage.getItem(OWNER_KEY) !== userId) return;
   const data = snapshot();
   const serial = JSON.stringify(data);
   if (serial === lastSaved) return;
   const currentGeneration = generation;
   const task = pendingSave.catch(() => undefined).then(async () => {
     if (generation !== currentGeneration || activeOwner !== userId || localStorage.getItem(OWNER_KEY) !== userId) return;
-    const { data: auth, error: authError } = await supabase.auth.getUser();
+    const { data: auth, error: authError } = await client.auth.getUser();
     if (authError || auth.user?.id !== userId) throw new Error('Account session changed; cloud save cancelled.');
-    const { error } = await supabase.from('user_app_data').upsert({ user_id: userId, data }, { onConflict: 'user_id' });
+    const { error } = await client.from('user_app_data').upsert({ user_id: userId, data }, { onConflict: 'user_id' });
     if (error) throw error;
     if (generation === currentGeneration && activeOwner === userId) lastSaved = serial;
   });
@@ -64,13 +65,14 @@ export async function saveAccountData(userId: string): Promise<void> {
 }
 
 export async function loadAccountData(userId: string) {
-  if (!supabase) throw new Error('Cloud login is not configured');
+  const client = supabase;
+  if (!client) throw new Error('Cloud login is not configured');
   await pendingSave;
   const previousOwner = localStorage.getItem(OWNER_KEY);
-  const { data: auth, error: authError } = await supabase.auth.getUser();
+  const { data: auth, error: authError } = await client.auth.getUser();
   if (authError || auth.user?.id !== userId) throw new Error('Account session mismatch.');
   // Fetch before touching local data: network failures must never erase trips.
-  const {data,error} = await supabase.from('user_app_data').select('data').eq('user_id',userId).maybeSingle();
+  const {data,error} = await client.from('user_app_data').select('data').eq('user_id',userId).maybeSingle();
   if (error) throw error;
   if (previousOwner !== userId) {
     backup(previousOwner || 'guest');

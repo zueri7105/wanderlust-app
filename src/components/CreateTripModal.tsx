@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TravelTrip, SoloTraveler, TravelPace, BudgetTier, TripScope } from '../types/travel';
+import { PlaceTypeahead } from './PlaceTypeahead';
+import kyotoImg from '../assets/images/destination_kyoto_bamboo_1792119350483.jpg';
+import oaxacaImg from '../assets/images/destination_oaxaca_market_1792119352389.jpg';
+import amalfiImg from '../assets/images/destination_amalfi_boat_1792119352021.jpg';
+import companionsImg from '../assets/images/hero_travel_companions_1792119350242.jpg';
 
 interface CreateTripModalProps {
   currentUser: SoloTraveler;
@@ -22,60 +27,91 @@ const AVAILABLE_INTERESTS = [
   'Trail Running'
 ];
 
-export const CreateTripModal: React.FC<CreateTripModalProps> = ({
-  currentUser,
-  isOpen,
-  onClose,
-  onSaveTrip
-}) => {
-  if (!isOpen) return null;
+const SCOPES: TripScope[] = ['Full Trip', 'Part of Trip', 'Flexible (Full or Part)'];
 
-  const [destination, setDestination] = useState('Kyoto, Japan');
-  const [country, setCountry] = useState('Japan');
-  const [region, setRegion] = useState('Kansai');
-  const [startDate, setStartDate] = useState('2026-10-22');
-  const [endDate, setEndDate] = useState('2026-10-28');
+const field =
+  'w-full px-3 py-2.5 text-sm border border-stone-300 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#355E64]/50';
+const label = 'block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1';
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const pickCover = (destination: string): string => {
+  const d = destination.toLowerCase();
+  if (d.includes('oaxaca') || d.includes('mexico')) return oaxacaImg;
+  if (d.includes('amalfi') || d.includes('italy')) return amalfiImg;
+  if (d.includes('lisbon') || d.includes('portugal')) return companionsImg;
+  return kyotoImg;
+};
+
+export const CreateTripModal: React.FC<CreateTripModalProps> = ({ isOpen, onClose, onSaveTrip }) => {
+  // Hooks must run on every render, so the `isOpen` early return comes after them.
+  const [destination, setDestination] = useState('');
+  const [country, setCountry] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [flexibilityDays, setFlexibilityDays] = useState(1);
   const [tripScope, setTripScope] = useState<TripScope>('Flexible (Full or Part)');
   const [desiredPace, setDesiredPace] = useState<TravelPace>('Moderate Explorer');
   const [budgetTier, setBudgetTier] = useState<BudgetTier>('$$');
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    'Photography',
-    'Street Food',
-    'Day Hikes'
-  ]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [headline, setHeadline] = useState('');
   const [description, setDescription] = useState('');
   const [plannedActivities, setPlannedActivities] = useState('');
+  const [error, setError] = useState('');
 
-  const handleInterestToggle = (interest: string) => {
-    if (selectedInterests.includes(interest)) {
-      if (selectedInterests.length > 1) {
-        setSelectedInterests(selectedInterests.filter((i) => i !== interest));
-      }
-    } else {
-      setSelectedInterests([...selectedInterests, interest]);
-    }
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const reset = () => {
+    setDestination('');
+    setCountry('');
+    setStartDate('');
+    setEndDate('');
+    setFlexibilityDays(1);
+    setTripScope('Flexible (Full or Part)');
+    setDesiredPace('Moderate Explorer');
+    setBudgetTier('$$');
+    setSelectedInterests([]);
+    setHeadline('');
+    setDescription('');
+    setPlannedActivities('');
+    setError('');
+  };
+
+  const toggleInterest = (interest: string) =>
+    setSelectedInterests((prev) => (prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]));
+
+  const handleStart = (v: string) => {
+    setStartDate(v);
+    setError('');
+    if (v && (!endDate || endDate < v)) setEndDate(v);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!destination || !startDate || !endDate || !headline) return;
+    const place = destination.trim();
+    if (!place) return setError('Where are you going?');
+    if (!startDate || !endDate) return setError('Pick your start and end dates.');
+    if (endDate < startDate) return setError('The end date is before the start date.');
 
-    let coverImage = '/src/assets/images/destination_kyoto_bamboo_1792119350483.jpg';
-    if (destination.toLowerCase().includes('oaxaca') || destination.toLowerCase().includes('mexico')) {
-      coverImage = '/src/assets/images/destination_oaxaca_market_1792119352389.jpg';
-    } else if (destination.toLowerCase().includes('amalfi') || destination.toLowerCase().includes('italy')) {
-      coverImage = '/src/assets/images/destination_amalfi_boat_1792119352021.jpg';
-    } else if (destination.toLowerCase().includes('lisbon') || destination.toLowerCase().includes('portugal')) {
-      coverImage = '/src/assets/images/hero_travel_companions_1792119350242.jpg';
-    }
+    // "Kyoto, Japan" → country "Japan" when the traveller typed it rather than picking a suggestion.
+    const tail = place.includes(',') ? place.split(',').pop()!.trim() : '';
+    const resolvedCountry = country || tail || place;
 
     onSaveTrip({
-      destination,
-      country,
-      region,
-      coverImage,
+      destination: place,
+      country: resolvedCountry,
+      region: '',
+      coverImage: pickCover(place),
       startDate,
       endDate,
       flexibilityDays: Number(flexibilityDays),
@@ -83,179 +119,156 @@ export const CreateTripModal: React.FC<CreateTripModalProps> = ({
       desiredPace,
       budgetTier,
       interests: selectedInterests,
-      headline,
-      description: description || `Solo traveler looking to connect with potential travel buddies for ${destination} (full or part of trip).`,
+      headline: headline.trim() || `${place.split(',')[0].trim()}, looking for company`,
+      description: description.trim(),
       plannedActivities: plannedActivities
-        ? plannedActivities.split(',').map((s) => s.trim())
-        : ['Scenic morning walk', 'Local food tasting']
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
     });
+    reset();
+    onClose();
+  };
 
+  const close = () => {
+    reset();
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl border border-slate-200 max-w-lg w-full p-6 shadow-xl relative max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Post a trip"
+        className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-lg w-full p-6 shadow-xl relative max-h-[90vh] overflow-y-auto"
+      >
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer"
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="absolute top-4 right-4 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-lg leading-none cursor-pointer"
         >
           ✕
         </button>
 
-        <h3 className="font-display font-bold text-lg text-slate-950">
-          Post Your Upcoming Trip
-        </h3>
-        <p className="text-xs text-slate-500 mt-1">
-          Specify where and when you're traveling, and whether you want a companion for the whole trip or part of it.
+        <h3 className="font-display font-bold text-lg text-stone-950 dark:text-stone-50">Post a trip</h3>
+        <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
+          Tell other travellers where and when you're going, and whether you'd like company for all of it or just part.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
-              Destination City & Country
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Kyoto, Japan or Oaxaca, Mexico"
+            <label className={label}>Where to?</label>
+            <PlaceTypeahead
               value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              onChange={(v) => {
+                setDestination(v);
+                setCountry('');
+                setError('');
+              }}
+              onPick={(hit) => {
+                setDestination(hit.kind === 'country' ? hit.name : `${hit.name}, ${hit.countryName}`);
+                setCountry(hit.countryName);
+              }}
+              placeholder="e.g. Kyoto, Japan"
+              className={field}
+              wrapperClassName="w-full"
             />
           </div>
 
-          {/* Travel Scope Selection: Key Feature */}
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
-            <label className="block font-semibold text-slate-800 mb-1">
-              How do you wish to travel together?
-            </label>
-            <p className="text-[11px] text-slate-500 mb-2">
-              Choose your preference for finding a travel companion:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {(['Full Trip', 'Part of Trip', 'Flexible (Full or Part)'] as TripScope[]).map((scope) => (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={label}>From</label>
+              <input
+                type="date"
+                min={todayIso()}
+                value={startDate}
+                onChange={(e) => handleStart(e.target.value)}
+                className={`${field} [color-scheme:light] dark:[color-scheme:dark]`}
+              />
+            </div>
+            <div>
+              <label className={label}>To</label>
+              <input
+                type="date"
+                min={startDate || todayIso()}
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setError('');
+                }}
+                className={`${field} [color-scheme:light] dark:[color-scheme:dark]`}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={label}>Company wanted for</label>
+            <div className="grid grid-cols-3 gap-2">
+              {SCOPES.map((scope) => (
                 <button
                   type="button"
                   key={scope}
                   onClick={() => setTripScope(scope)}
-                  className={`p-2 rounded text-center transition-colors cursor-pointer text-xs ${
+                  aria-pressed={tripScope === scope}
+                  className={`px-2 py-2 rounded-lg text-xs text-center transition-colors cursor-pointer ${
                     tripScope === scope
-                      ? 'bg-slate-900 text-white font-semibold'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-[#355E64] text-white font-semibold'
+                      : 'bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700'
                   }`}
                 >
-                  {scope}
+                  {scope === 'Flexible (Full or Part)' ? 'Either' : scope}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                Start Date
-              </label>
-              <input
-                type="date"
-                required
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                End Date
-              </label>
-              <input
-                type="date"
-                required
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900"
-              />
-            </div>
-          </div>
-
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                Flexibility
-              </label>
-              <select
-                value={flexibilityDays}
-                onChange={(e) => setFlexibilityDays(Number(e.target.value))}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-              >
-                <option value={0}>Fixed Dates</option>
-                <option value={1}>± 1 Day</option>
-                <option value={2}>± 2 Days</option>
+              <label className={label}>Dates</label>
+              <select value={flexibilityDays} onChange={(e) => setFlexibilityDays(Number(e.target.value))} className={field}>
+                <option value={0}>Fixed</option>
+                <option value={1}>± 1 day</option>
+                <option value={2}>± 2 days</option>
               </select>
             </div>
-
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                Travel Pace
-              </label>
-              <select
-                value={desiredPace}
-                onChange={(e) => setDesiredPace(e.target.value as TravelPace)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-              >
-                <option value="Chill & Scenic">Chill & Scenic</option>
-                <option value="Moderate Explorer">Moderate</option>
-                <option value="Brisk & Fast-Paced">Brisk</option>
+              <label className={label}>Pace</label>
+              <select value={desiredPace} onChange={(e) => setDesiredPace(e.target.value as TravelPace)} className={field}>
+                <option value="Chill & Scenic">Slow</option>
+                <option value="Moderate Explorer">Steady</option>
+                <option value="Brisk & Fast-Paced">Fast</option>
               </select>
             </div>
-
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                Budget Tier
-              </label>
-              <select
-                value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value as BudgetTier)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-              >
-                <option value="$">$ (Backpacker)</option>
-                <option value="$$">$$ (Moderate)</option>
-                <option value="$$$">$$$ (Premium)</option>
+              <label className={label}>Budget</label>
+              <select value={budgetTier} onChange={(e) => setBudgetTier(e.target.value as BudgetTier)} className={field}>
+                <option value="$">$ · Lean</option>
+                <option value="$$">$$ · Mid</option>
+                <option value="$$$">$$$ · Comfortable</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
-              Headline
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Seeking travel partner for autumn temples, scenic drives & food crawls"
-              value={headline}
-              onChange={(e) => setHeadline(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-
-          <div>
-            <label className="block font-medium text-slate-700 mb-1.5">
-              Select Your Interests:
-            </label>
+            <label className={label}>Interests</label>
             <div className="flex flex-wrap gap-1.5">
               {AVAILABLE_INTERESTS.map((interest) => {
-                const isSelected = selectedInterests.includes(interest);
+                const on = selectedInterests.includes(interest);
                 return (
                   <button
                     type="button"
                     key={interest}
-                    onClick={() => handleInterestToggle(interest)}
-                    className={`px-2.5 py-1 rounded text-[11px] transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-slate-900 text-white font-medium'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    onClick={() => toggleInterest(interest)}
+                    aria-pressed={on}
+                    className={`px-2.5 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                      on
+                        ? 'bg-[#355E64] text-white font-medium'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
                     }`}
                   >
                     {interest}
@@ -266,44 +279,63 @@ export const CreateTripModal: React.FC<CreateTripModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
-              Planned Activities (Comma separated)
+            <label className={label}>
+              Title <span className="text-stone-400 font-normal">(optional)</span>
             </label>
             <input
               type="text"
-              placeholder="e.g. Sunrise photo walk, local market cooking class, scenic road trip"
-              value={plannedActivities}
-              onChange={(e) => setPlannedActivities(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              placeholder="e.g. Autumn temples and food crawls"
+              value={headline}
+              onChange={(e) => setHeadline(e.target.value)}
+              className={field}
             />
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">
-              Trip Details & Travel Style
+            <label className={label}>
+              Things you'd like to do <span className="text-stone-400 font-normal">(separate with commas)</span>
             </label>
-            <textarea
-              rows={3}
-              placeholder="Describe what kind of travel buddy you are looking for, shared interests, and your travel philosophy..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            <input
+              type="text"
+              placeholder="Sunrise at Fushimi Inari, cooking class, day trip to Nara"
+              value={plannedActivities}
+              onChange={(e) => setPlannedActivities(e.target.value)}
+              className={field}
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end gap-3">
+          <div>
+            <label className={label}>
+              About the trip <span className="text-stone-400 font-normal">(optional)</span>
+            </label>
+            <textarea
+              rows={3}
+              placeholder="What's the plan, and who would you get along with?"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className={field}
+            />
+          </div>
+
+          {error && (
+            <p role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-400">
+              {error}
+            </p>
+          )}
+
+          <div className="pt-3 border-t border-stone-200 dark:border-stone-800 flex justify-end gap-3">
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 bg-slate-100 rounded-md hover:bg-slate-200 cursor-pointer"
+              onClick={close}
+              className="px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#355E64] rounded-lg hover:bg-[#2c4f54] cursor-pointer"
             >
-              Post Trip
+              Post trip
             </button>
           </div>
         </form>

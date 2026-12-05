@@ -1631,8 +1631,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                             <p className="text-xs text-[#747D77] mt-1">{dayDate(dayIdx)} · {tv('jdStops', { n: stops.length })}</p>
                           </div>
                           <button type="button" onClick={() => setRescueDay(d)} disabled={stops.length < 2}
-                            className="shrink-0 rounded-full px-3 py-1.5 text-xs text-[#355E64] border border-[#CED8D1] hover:bg-[#EDF3EF] disabled:opacity-40" title="Optimize this day">
-                            <Sparkles className="inline w-3.5 h-3.5 mr-1" />Rescue
+                            className="shrink-0 rounded-full px-3 py-1.5 text-xs text-[#355E64] border border-[#CED8D1] hover:bg-[#EDF3EF] disabled:opacity-40" title="Re-order this day to cut backtracking">
+                            Re-plan day
                           </button>
                         </div>
                       )}
@@ -1643,14 +1643,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                         </div>
                       )}
 
-                      {!editing && stops.length === 0 && SLOT_KEYS.map(({ key, labelKey }) => {
-                        const SectionIcon = SLOT_HEADER_ICONS[key] || Sun;
-                        return <div key={key} className="flex items-center gap-2 py-2 min-h-12" data-drop-slot={key}>
-                          <SectionIcon className="w-4 h-4 shrink-0" style={{ color: dayColor }} />
-                          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A07854]">{getTranslation(labelKey)}</span>
-                          <span className="flex-1 h-px bg-[#D8DED8]" />
-                        </div>;
-                      })}
                       {!editing &&
                         stops.map((stop, idx) => {
                           const cat = categorize(stop.label);
@@ -1669,20 +1661,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           const stopImage = activityImageUrl(stop.label, itinerary.destination);
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
-                              {slotHeader && SLOT_KEYS.filter(({ key }) =>
-                                !stops.some((s) => s.slotKey === key) &&
-                                SLOT_KEYS.findIndex((slot) => slot.key === key) < SLOT_KEYS.findIndex((slot) => slot.key === stop.slotKey) &&
-                                (idx === 0 || SLOT_KEYS.findIndex((slot) => slot.key === key) > SLOT_KEYS.findIndex((slot) => slot.key === stops[idx - 1].slotKey))
-                              ).map(({ key, labelKey }) => {
-                                const SectionIcon = SLOT_HEADER_ICONS[key] || Sun;
-                                return <div key={key} className="flex items-center gap-2 py-2 min-h-12" data-drop-slot={key}>
-                                  <SectionIcon className="w-4 h-4 shrink-0" style={{ color: dayColor }} />
-                                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A07854]">{getTranslation(labelKey)}</span>
-                                  <span className="flex-1 h-px bg-[#D8DED8]" />
-                                </div>;
-                              })}
                               {slotHeader && (
-                                <div className="flex items-center gap-2 pt-1" data-drop-slot={stop.slotKey}>
+                                <div className="flex items-center gap-2 pt-1">
                                   <SlotIcon className="w-3.5 h-3.5 shrink-0" style={{ color: dayColor }} />
                                   <span className="text-[10px] font-black uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">
                                     {getTranslation(stop.slotLabelKey)}
@@ -1692,14 +1672,15 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                               )}
                               {idx > 0 && (
                                 <div className="py-1 space-y-1">
-                                  <div className="flex w-full items-center justify-center text-center">
+                                  <div className="flex items-center justify-center gap-2">
+                                    <span className="h-px flex-1 bg-[#D8DED8]" />
                                     {leg && LegIcon && (
                                       <button
                                         type="button"
                                         onClick={() =>
                                           setOpenLegPicker((cur) => (cur === legPickerKey ? null : legPickerKey))
                                         }
-                                        className="inline-flex mx-auto items-center justify-center gap-2 text-center text-xs font-semibold text-stone-500 dark:text-stone-400 bg-stone-100/80 dark:bg-stone-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-700 dark:hover:text-violet-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-stone-500 dark:text-stone-400 bg-stone-100/80 dark:bg-stone-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-700 dark:hover:text-violet-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
                                         title={getTranslation('travelModeTitle')}
                                       >
                                         <LegIcon className="w-3 h-3" />
@@ -1713,6 +1694,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                       </button>
                                     )}
                                   </div>
+                                  <span className="block h-px bg-[#D8DED8]" />
                                   {/* Inline transport picker — tap the leg chip, pick a mode,
                                       compare the minutes, choose what suits best */}
                                   {leg && openLegPicker === legPickerKey && (
@@ -1868,17 +1850,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                             </React.Fragment>
                           );
                         })}
-                      {!editing && stops.length > 0 && SLOT_KEYS.filter(({ key }) =>
-                        !stops.some((stop) => stop.slotKey === key) &&
-                        SLOT_KEYS.findIndex((slot) => slot.key === key) > SLOT_KEYS.findIndex((slot) => slot.key === stops[stops.length - 1].slotKey)
-                      ).map(({ key, labelKey }) => {
-                        const SectionIcon = SLOT_HEADER_ICONS[key] || Sun;
-                        return <div key={key} className="flex items-center gap-2 py-2 min-h-12" data-drop-slot={key}>
-                          <SectionIcon className="w-4 h-4 shrink-0" style={{ color: dayColor }} />
-                          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A07854]">{getTranslation(labelKey)}</span>
-                          <span className="flex-1 h-px bg-[#D8DED8]" />
-                        </div>;
-                      })}
                     </div>
                   </div>
                 );
