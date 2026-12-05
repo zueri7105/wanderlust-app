@@ -908,3 +908,13 @@ html:not(.dark) .wl-global-shell::after {content:"";pointer-events:none;position
 .wl-transport-leg > div:first-child > button { display:inline-flex !important; flex:0 1 auto !important; max-width:75% !important; align-items:center !important; justify-content:center !important; white-space:normal !important; background:transparent !important; padding:5px 8px !important; margin:0 !important; color:#355e64 !important; font-size:12px !important; }
 .wl-stop-notes { display:block; box-sizing:border-box; resize:vertical; }
 @media(max-width:640px){ .wl-transport-leg > div:first-child {gap:6px !important;} .wl-transport-leg > div:first-child > button {max-width:84% !important; font-size:11px !important;} }
+
+/* WanderLust pre-Flutter itinerary layout restoration — explicit component rules. */
+.wl-transport-leg-v2 { display:block !important; width:100% !important; margin:12px 0 16px !important; padding:8px 0 !important; }
+.wl-transport-leg-v2 .wl-transport-leg-track { display:grid !important; grid-template-columns:minmax(12px,1fr) auto minmax(12px,1fr) !important; align-items:center !important; gap:14px !important; width:100% !important; }
+.wl-transport-leg-v2 .wl-transport-rule { display:block !important; width:100% !important; min-width:0 !important; height:1px !important; background:#d5d9d2 !important; }
+.wl-transport-leg-v2 .wl-transport-leg-track > button { justify-self:center !important; max-width:100% !important; display:inline-flex !important; align-items:center !important; gap:8px !important; font-size:13px !important; color:#355e64 !important; background:transparent !important; border:0 !important; white-space:normal !important; }
+.wl-activity-card-v2 { border-radius:18px !important; box-shadow:0 2px 8px rgba(31,57,50,.05) !important; }
+.wl-activity-details-v2 textarea { min-height:96px !important; border:1px solid #d7dcd6 !important; border-radius:14px !important; padding:14px !important; background:#fff !important; font-size:14px !important; }
+.wl-activity-details-v2 input { border:1px solid #d7dcd6 !important; border-radius:999px !important; padding:12px !important; font-size:13px !important; }
+@media(max-width:640px){ .wl-transport-leg-v2 .wl-transport-leg-track{gap:8px !important}.wl-transport-leg-v2 .wl-transport-leg-track > button{font-size:12px !important} }

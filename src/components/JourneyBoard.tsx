@@ -1430,7 +1430,16 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
           <div className="space-y-4">
               {itinerary.days.filter((d) => d.dayNumber === activeDay).map((d, dayIdx) => {
                 const dayColor = dayRouteColor(d.dayNumber);
-                const stops = stopsOf(d, geoContext);
+                const rawStops = stopsOf(d, geoContext);
+                // Legacy imports often placed every stop in Morning. When a day has
+                // three or more such stops, present a chronological morning / afternoon /
+                // evening timeline without changing any saved trip data.
+                const legacyMorningOnly = rawStops.length >= 3 &&
+                  rawStops.every((item) => item.slotKey === 'morningActivity');
+                const stops = legacyMorningOnly ? rawStops.map((item, index) => {
+                  const section = Math.min(2, Math.floor(index * 3 / rawStops.length));
+                  return { ...item, slotKey: SLOT_KEYS[section].key, slotLabelKey: SLOT_KEYS[section].labelKey };
+                }) : rawStops;
                 const legs = legsOf(d, geoContext, geoVer);
                 const editing = editingDay === d.dayNumber;
                 return (
@@ -1662,9 +1671,9 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
                               {idx > 0 && (
-                                <div className="wl-transport-leg py-3 space-y-1">
-                                  <div className="flex items-center justify-center gap-2">
-                                    <span className="h-px flex-1 bg-[#D8DED8]" />
+                                <div className="wl-transport-leg wl-transport-leg-v2 py-3 space-y-1">
+                                  <div className="wl-transport-leg-track">
+                                    <span className="wl-transport-rule" />
                                     {leg && LegIcon && (
                                       <button
                                         type="button"
@@ -1684,6 +1693,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         </span>
                                       </button>
                                     )}
+                                    <span className="wl-transport-rule" />
                                   </div>
                                   {/* Inline transport picker — tap the leg chip, pick a mode,
                                       compare the minutes, choose what suits best */}
@@ -1774,7 +1784,8 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                   </div>
                                   {/* notes + photos for this activity — flat, no nested box;
                                       write straight in, saves as you type */}
-                                  {stopExpanded && <div className="border-t border-[#E4E8E3] dark:border-slate-700 p-3">
+                                  {stopExpanded && <div className="wl-activity-details-v2 border-t border-[#E4E8E3] dark:border-slate-700 p-4 space-y-3">
+                                    <label className="block text-sm font-semibold text-[#355E64]">Notes</label>
                                     <textarea
                                       value={d.stopDetails?.[stop.label] ?? ''}
                                       onChange={(e) => setStopDetail(d, stop.label, e.target.value)}
@@ -1787,6 +1798,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         the EXACT spot; candidates drop down so
                                         you pick the right one */}
                                     <div className="relative">
+                                      <label className="block text-sm font-semibold text-[#355E64] mb-2">Location</label>
                                       <div className="flex items-center gap-1.5 pb-1">
                                         <MapPin className="w-3 h-3 text-stone-400 shrink-0" />
                                         <input
