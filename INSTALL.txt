@@ -1,0 +1,4 @@
+Modern Atlas light-mode UI colour standardisation.
+Replace src/index.css in your passport-map-redesign repository.
+No other files changed. Dark mode, route map, layouts and functionality retained.
+Run npm run build, commit and push; verify Deploy Preview #2.

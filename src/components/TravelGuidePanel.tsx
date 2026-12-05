@@ -428,7 +428,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-xs">
+      <div className="wl-atlas-guide-surface bg-[#FDFCF8] dark:bg-slate-900 border border-[#DEDCD2] dark:border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950 flex items-center justify-center font-bold text-xs">
@@ -453,16 +453,16 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
         </div>
 
         {/* Visa & Entry — short verdict strip; details live in a popup */}
-        <div className="p-4 sm:p-5 bg-violet-50/70 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 sm:p-5 bg-[#F0F3EF] dark:bg-violet-950/20 border border-[#DEDCD2] dark:border-violet-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-violet-500 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#355E64] flex items-center justify-center shrink-0">
               <Stamp className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
               <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                 {getTranslation('visaEntryLabel')} · {guideKb.name}
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-violet-500 dark:text-violet-400">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[#355E64] dark:text-violet-400">
                 {guideNat ? tv('forPassport', { nat: guideNat }) : getTranslation('visaNeedNatShort')}
               </div>
             </div>
@@ -505,7 +505,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
             <button
               type="button"
               onClick={() => setVisaPopupOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-800 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-[#355E64] dark:text-violet-300 bg-white dark:bg-slate-900 border border-[#DEDCD2] dark:border-violet-800 rounded-lg hover:bg-[#E3EBE5] dark:hover:bg-violet-950/40 transition-colors cursor-pointer"
             >
               {getTranslation('moreDetails')}
             </button>
@@ -697,7 +697,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
                         <button
                           type="button"
                           onClick={() => setTaxTipsCountry(countryNameFor(`${itinerary.country || ''} ${itinerary.destination}`))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 rounded-lg hover:bg-violet-100 transition-colors cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-[#355E64] dark:text-violet-300 bg-[#F0F3EF] dark:bg-violet-950/40 border border-[#DEDCD2] dark:border-violet-800 rounded-lg hover:bg-violet-100 transition-colors cursor-pointer shrink-0"
                           title={getTranslation('taxBack')}
                         >
                           {getTranslation('taxTips')}
@@ -725,25 +725,11 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
               <Smartphone className="w-4 h-4 text-blue-600" />
               <span>{getTranslation('connectivityTitle')}</span>
             </div>
-            <span className="text-[10px] text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded font-medium">
-              {getTranslation('criticalAdvice')}
-            </span>
             {guideToggleBtn('navigation')}
           </div>
 
           {guideOpen.navigation && (
           <>
-          {/* Connectivity & VPN guidance */}
-          {itinerary.travelGuide.arrivalRulesAndApps?.connectivityAdvice && (
-            <div className="p-3 bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/80 rounded-lg text-slate-800 dark:text-slate-200">
-              <div className="font-semibold text-blue-900 dark:text-blue-300 text-xs mb-0.5">
-                {getTranslation('connectivityAdvice')}
-              </div>
-              <p className="leading-relaxed text-xs">
-                {itinerary.travelGuide.arrivalRulesAndApps.connectivityAdvice}
-              </p>
-            </div>
-          )}
 
           {/* Recommended Apps — concrete apps locals actually use */}
           <div>
@@ -864,14 +850,6 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
               </div>
             )}
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            {itinerary.travelGuide.soloSafetyAdvisories?.map((adv, idx) => (
-              <div key={idx} className="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-                {adv}
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -897,7 +875,7 @@ export const TravelGuidePanel: React.FC<TravelGuidePanelProps> = ({ itinerary, c
                   <h3 className="font-display font-bold text-lg text-slate-950 dark:text-slate-50">
                     {getTranslation('visaEntryLabel')} · {kb.name}
                   </h3>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-violet-500 dark:text-violet-400 mt-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#355E64] dark:text-violet-400 mt-0.5">
                     {nat ? tv('forPassport', { nat }) : getTranslation('visaNeedNatShort')}
                   </p>
                 </div>

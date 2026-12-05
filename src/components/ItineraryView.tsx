@@ -299,6 +299,52 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     : [...itineraries]
   ).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
+  // Type the traveller's personalised greeting first, then the new subtitle.
+  // The animation is presentation-only; profile data and trip logic are unchanged.
+  const travellerFirstName = (currentUser.name || '').trim().split(/\s+/)[0] || 'traveller';
+  const greetingText = tv('tripsGreeting', { name: travellerFirstName });
+  const subtitleText = 'Write your next chapter.';
+  const [typedGreeting, setTypedGreeting] = useState('');
+  const [typedSubtitle, setTypedSubtitle] = useState('');
+  useEffect(() => {
+    if (detailTripId) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setTypedGreeting(greetingText);
+      setTypedSubtitle(subtitleText);
+      return;
+    }
+    setTypedGreeting('');
+    setTypedSubtitle('');
+    let greetingIndex = 0;
+    let subtitleIndex = 0;
+    let subtitleTimer: ReturnType<typeof setInterval> | undefined;
+    const greetingTimer = setInterval(() => {
+      greetingIndex += 1;
+      setTypedGreeting(greetingText.slice(0, greetingIndex));
+      if (greetingIndex >= greetingText.length) {
+        clearInterval(greetingTimer);
+        subtitleTimer = setInterval(() => {
+          subtitleIndex += 1;
+          setTypedSubtitle(subtitleText.slice(0, subtitleIndex));
+          if (subtitleIndex >= subtitleText.length) clearInterval(subtitleTimer);
+        }, 75);
+      }
+    }, 75);
+    return () => {
+      clearInterval(greetingTimer);
+      if (subtitleTimer) clearInterval(subtitleTimer);
+    };
+  }, [greetingText, detailTripId]);
+
+  const [tripFilter, setTripFilter] = useState<'all' | 'upcoming' | 'ongoing' | 'completed'>('all');
+  const visibleItineraries = detailTripId ? sortedItineraries : sortedItineraries.filter(it => {
+    if (tripFilter === 'all') return true;
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const start = new Date(it.startDate); const end = new Date(it.endDate || it.startDate);
+    if (Number.isNaN(start.getTime())) return false;
+    return tripFilter === 'upcoming' ? start > now : tripFilter === 'completed' ? end < now : start <= now && end >= now;
+  });
+
   /* Countdown from today to the travel date. kind: future (>0 days out),
      today (departure day), now (trip under way), past (trip ended). */
   const countdownFor = (start: string, end: string): { kind: 'future' | 'today' | 'now' | 'past'; days: number } => {
@@ -661,33 +707,33 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     <div className="space-y-10">
       {/* ── Studio header: editorial greeting + command-bar creation (list view only) ── */}
       {!detailTripId && (
-      <div className="space-y-7">
-        <div className="max-w-2xl">
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400 mb-2.5">
+      <div className="space-y-0">
+        <div className="max-w-5xl flex flex-col justify-start">
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A07854] dark:text-violet-400 mb-2.5">
             {getTranslation('myTripsTitle')}
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-stone-950 dark:text-stone-50 leading-[1.05]">
-            {tv('tripsGreeting', { name: currentUser.name.split(' ')[0] })}
+          <h1 className="wl-holiday-heading wl-typo-greeting text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] min-h-[1.2em]">
+            {typedGreeting}
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-stone-500 dark:text-stone-400 max-w-xl">
-            {getTranslation('tripsHeroSub')}
+          <p className="wl-holiday-subtitle mt-2 min-h-[1.5em] text-xl sm:text-2xl text-stone-600 dark:text-stone-300 max-w-xl">
+            {typedSubtitle}
           </p>
         </div>
 
         {/* One-box trip creation: search where, name it, pick dates + duration */}
         <div
           ref={createBoxRef}
-          className="max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
+          className="mt-6 max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
         >
           {/* Designed header: gradient icon tile + title + hint.
               Sky-blue in Daybreak, violet in Galaxy. */}
-          <div className="relative flex items-center gap-3.5 px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-r from-sky-500/10 via-blue-500/5 to-transparent dark:from-violet-400/10 dark:via-indigo-400/5 border-b border-stone-100 dark:border-stone-800">
-            <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-sky-500/10 dark:bg-violet-400/10 blur-2xl pointer-events-none" />
-            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 dark:from-violet-500 dark:to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="relative flex items-center gap-3.5 px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-r from-[#355E64]/10 via-[#355E64]/5 to-transparent dark:from-violet-400/10 dark:via-indigo-400/5 border-b border-stone-100 dark:border-stone-800">
+            <div className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-[#355E64]/10 dark:bg-violet-400/10 blur-2xl pointer-events-none" />
+            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-[#355E64] to-[#294B50] dark:from-violet-500 dark:to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
               <MapPin className="w-5 h-5" />
             </div>
             <div className="relative min-w-0">
-              <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+              <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
                 {getTranslation('planNewItinerary')}
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
@@ -796,13 +842,25 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
       {/* My trips */}
       {!detailTripId && (
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
+        <h2 className="wl-typo-section-title font-display text-xl font-bold text-stone-950 dark:text-stone-50 tracking-tight">
           {getTranslation('myTripsTitle')}
         </h2>
         <span className="text-xs font-medium text-stone-400 font-mono tabular-nums">
           {sortedItineraries.length}
         </span>
       </div>
+      )}
+
+      {!detailTripId && sortedItineraries.length > 0 && (
+        <div className="flex flex-wrap gap-2" aria-label="Filter trips">
+          {(['all', 'upcoming', 'ongoing', 'completed'] as const).map(filter => (
+            <button key={filter} type="button" onClick={() => setTripFilter(filter)}
+              aria-pressed={tripFilter === filter}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${tripFilter === filter ? 'bg-[#355E64] text-white border-[#355E64]' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#355E64]'}`}>
+              {filter === 'all' ? 'All trips' : filter === 'upcoming' ? 'Upcoming' : filter === 'ongoing' ? 'Ongoing' : 'Completed'}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* Itinerary Boxes Stacked Top to Bottom Sorted by Earlier Start Date */}
@@ -822,11 +880,11 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
-          {sortedItineraries.map((itinerary, cardIdx) => {
+        <div className={detailTripId ? 'space-y-6 w-full max-w-none min-w-0' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start'}>
+          {visibleItineraries.map((itinerary, cardIdx) => {
             const isExpanded = !!expandedIds[itinerary.id];
             // The traveller's own name for the trip — unnamed trips read "Untitled trip".
-            const cardName = (itinerary.name || '').trim() || getTranslation('untitledTrip');
+            const cardName = (itinerary.name || '').trim() || `${(itinerary.country || itinerary.destination || 'My').trim()} Trip`;
             // Traveller nationality drives the visa chip on the card header
             const guideNat = (itinerary.travelGuide?.travelerNationality || currentUser.country || '').trim();
             // Pi-style card stat: total planned stops across every day & slot
@@ -861,7 +919,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                     <Plane className="absolute top-5 w-6 h-6 text-violet-500 dark:text-violet-300 wl-plane-fly" />
                     {[
                       { left: '12%', top: '18%', color: '#f59e0b', delay: '0.2s' },
-                      { left: '78%', top: '12%', color: '#8b5cf6', delay: '0.7s' },
+                      { left: '78%', top: '12%', color: '#856a47', delay: '0.7s' },
                       { left: '55%', top: '30%', color: '#ec4899', delay: '1.1s' },
                       { left: '32%', top: '8%', color: '#10b981', delay: '1.5s' }
                     ].map((p, i) => (
@@ -874,188 +932,57 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                   </div>
                 )}
 
-                {/* Trip card — the whole card is tappable and opens the trip page */}
+                {/* Compact photo-led trip card; existing saved cover is used when present. */}
                 {(() => {
                   const cover = getTripCover(itinerary.id);
                   const dur = computeStayDuration(itinerary.startDate, itinerary.endDate);
                   const cd = countdownFor(itinerary.startDate, itinerary.endDate);
-                  // Big-number form for the countdown badge: 30 + days, 8 + months…
-                  const cdUnit = (() => {
-                    if (cd.kind !== 'future') return null;
-                    if (cd.days === 1) return { n: 1, unit: getTranslation('cdU_Day') };
-                    if (cd.days < 45) return { n: cd.days, unit: getTranslation('cdU_Days') };
-                    if (cd.days < 320) return { n: Math.max(2, Math.round(cd.days / 30.44)), unit: getTranslation('cdU_Months') };
-                    if (cd.days < 550) return { n: 1, unit: getTranslation('cdU_Year') };
-                    return { n: Math.round((cd.days / 365.25) * 10) / 10, unit: getTranslation('cdU_Years') };
-                  })();
-                  const cdCls =
-                    cd.kind === 'today'
-                      ? 'bg-violet-600 text-white border-violet-500'
-                      : cd.kind === 'now'
-                      ? 'bg-emerald-500 text-white border-emerald-400'
-                      : cd.kind === 'past'
-                      ? 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-700'
-                      : 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800';
+                  const status = cd.kind === 'past' ? 'Completed' : cd.kind === 'future' ? 'Upcoming' : 'Ongoing';
+                  const country = itinerary.country || itinerary.destination || 'Destination';
+                  const visa = guideNat ? visaVerdictFor(guideNat, `${itinerary.country || ''} ${itinerary.destination}`) : null;
                   return (
-                <div
-                  onClick={() => {
-                    if (!detailTripId && onOpenTripDetail) {
-                      onOpenTripDetail(itinerary);
-                      return;
-                    }
-                    setExpandedIds((prev) => ({
-                      ...prev,
-                      [itinerary.id]: !prev[itinerary.id]
-                    }));
-                  }}
-                  className={`relative p-5 sm:p-6 cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800 ${
-                    cover
-                      ? ''
-                      : 'bg-gradient-to-r from-stone-100/80 via-stone-50/50 to-transparent dark:from-stone-800/40 dark:via-stone-800/20 dark:to-transparent hover:from-stone-100 dark:hover:from-stone-800/60'
-                  }`}
-                >
-                  {/* Cover picture background (chosen inside the trip) */}
-                  {cover && (
-                    <>
-                      <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-950/60 to-stone-950/35" />
-                    </>
-                  )}
-
-                  <div className="relative">
-                    {/* Row 1: the countdown box sits alone — bigger, single row */}
-                    <div className={`flex w-fit items-center gap-2 px-4 py-2.5 rounded-2xl shrink-0 shadow-xs ${
-                      cover
-                        ? 'bg-white/15 backdrop-blur-sm text-white border border-white/20'
-                        : 'bg-stone-950 dark:bg-violet-400 text-violet-300 dark:text-stone-950'
-                    }`}>
-                      {cd.kind === 'today' || cd.kind === 'now' ? (
-                        <Sparkles className="w-5 h-5" />
-                      ) : cd.kind === 'past' ? (
-                        <CheckCircle2 className="w-5 h-5 opacity-90" />
-                      ) : (
-                        <Clock className="w-5 h-5 opacity-90" />
-                      )}
-                      <span className="whitespace-nowrap leading-none">
-                        {cdUnit ? (
-                          <>
-                            <span className="font-display text-xl font-extrabold tabular-nums leading-none">
-                              {cdUnit.n}
-                            </span>{' '}
-                            <span className="text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
-                              {cdUnit.unit}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-xs font-black uppercase tracking-wider leading-none">
-                            {countdownLabel(cd)}
+                    <div role="button" tabIndex={0}
+                      onClick={() => {
+                        if (onOpenTripDetail) onOpenTripDetail(itinerary);
+                        else setExpandedIds(prev => ({...prev, [itinerary.id]: !prev[itinerary.id]}));
+                      }}
+                      onKeyDown={event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          if (onOpenTripDetail) onOpenTripDetail(itinerary);
+                          else setExpandedIds(prev => ({...prev, [itinerary.id]: !prev[itinerary.id]}));
+                        }
+                      }}
+                      className="group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#355E64]">
+                      <div className="p-4 sm:p-5 space-y-2.5 bg-[#FDFCF8] dark:bg-slate-900">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#A07854] dark:text-[#D0B18E]">{country}</p>
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${status === 'Completed' ? 'bg-[#E3EBE5] text-[#355E64] border-[#C5D8CE]' : status === 'Ongoing' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[#F0F3EF] text-[#355E64] border-[#DEDCD2]'}`}>
+                            {status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}{status}
                           </span>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Rows below: title + visa, date, location, notes, multi-city — each its own line */}
-                    <div className="mt-2 space-y-1.5">
-                      {/* Trip name + visa chip row */}
-                      <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <h3 className={`font-display font-bold text-lg ${cover ? 'text-white' : 'text-slate-950 dark:text-slate-50'}`}>
-                          {cardName}
-                        </h3>
-                        {/* Visa chip — passport × destination specific, from official sources */}
-                        {!guideNat && (
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border ${cover ? 'text-white/90 bg-white/10 border-white/25' : 'text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/60 border-stone-300/80 dark:border-stone-700'}`}>
-                            <Stamp className="w-3 h-3" />
-                            {getTranslation('visaNeedNat')}
-                          </span>
-                        )}
-                        {guideNat && (() => {
-                          const destText = `${itinerary.country || ''} ${itinerary.destination}`;
-                          const v = visaVerdictFor(guideNat, destText);
-                          const daysStr = v.days ? tv('visaDaysShort', { n: v.days }) : '';
-                          const label = v.status === 'home'
-                            ? getTranslation('visaChipHome')
-                            : v.status === 'free'
-                            ? `${getTranslation('visaChipFree')}${v.days ? ` · ${daysStr}` : ''}`
-                            : v.status === 'eta'
-                            ? (v.etaName || getTranslation('visaChipEta'))
-                            : v.status === 'evisa'
-                            ? (v.etaName || getTranslation('visaChipEvisa'))
-                            : v.status === 'voa'
-                            ? `${getTranslation('visaChipVoa')}${v.days ? ` · ${daysStr}` : ''}`
-                            : v.status === 'required'
-                            ? getTranslation('visaChipRequired')
-                            : getTranslation('visaChipCheck');
-                          const cls = v.tone === 'free'
-                            ? 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800'
-                            : v.tone === 'online'
-                            ? 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200/80 dark:border-amber-800'
-                            : v.tone === 'embassy'
-                            ? 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border-rose-200/80 dark:border-rose-800'
-                            : 'text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800/60 border-stone-300/80 dark:border-stone-700';
-                          return (
-                            <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border ${cls}`}
-                              title={`${v.verdict}${v.note ? ` — ${v.note}` : ''}`}
-                            >
-                              <Stamp className="w-3 h-3" />
-                              {label}
-                            </span>
-                          );
-                        })()}
-                      </div>
-
-                      {/* Date row — calendar symbol + days/nights worked out from the dates */}
-                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${cover ? 'text-white/90' : 'text-slate-600 dark:text-slate-400'}`}>
-                        <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-                        <span className="font-mono tabular-nums">{itinerary.startDate} – {itinerary.endDate}</span>
-                        <span className={cover ? 'text-white/70' : 'text-slate-400 dark:text-slate-500'}>
-                          ({tv('stayNights', { d: dur.days, n: dur.nights })})
-                        </span>
-                      </div>
-
-                      {/* Location row — country · countdown to the travel date · planned places */}
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className={`inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded border ${
-                          cover
-                            ? 'text-white bg-white/15 border-white/25'
-                            : 'text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                        }`}>
-                          <MapPin className="w-3 h-3" />
-                          {itinerary.country || itinerary.destination || getTranslation('untitledTrip')}
-                          <span className="opacity-50">·</span>
-                          {tv('placesCount', { n: placesCount })}
-                        </span>
-                      </div>
-
-                      {itinerary.notes && (
-                        <p className={`text-xs mt-0.5 line-clamp-1 ${cover ? 'text-white/75' : 'text-slate-600 dark:text-slate-400'}`}>
-                          {itinerary.notes}
-                        </p>
-                      )}
-
-                      {/* Multi-city route chips */}
-                      {itinerary.cities && itinerary.cities.length > 1 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
-                          <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                          {itinerary.cities.map((c, i) => (
-                            <span key={c} className="inline-flex items-center gap-1">
-                              <span className="px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900 font-semibold">
-                                {c}
-                              </span>
-                              {i < itinerary.cities!.length - 1 && (
-                                <ArrowRight className="w-3 h-3 text-slate-400" />
-                              )}
-                            </span>
-                          ))}
-                          <span className={`ml-1 ${cover ? 'text-white/60' : 'text-slate-400'}`}>{getTranslation('multiCityTrip')}</span>
                         </div>
-                      )}
-
-                      {/* Companion goals live on the profile instead — tap a
-                          traveller's bio to see what they're looking for. */}
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <h3 className="wl-typo-card-title font-display font-bold text-lg leading-snug text-[#25383A] dark:text-white break-words">{cardName}</h3>
+                            <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
+                              <CalendarDays className="w-4 h-4 shrink-0" />
+                              <span>{itinerary.startDate} – {itinerary.endDate}</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-xs text-[#7C807B] dark:text-slate-300">
+                              <MapPin className="w-4 h-4 shrink-0" />
+                              <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
+                            </div>
+                          </div>
+                          {cover && <img src={cover} alt={`${country} trip cover`} className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border border-[#DEDCD2]" />}
+                        </div>
+                        <div className="pt-2 border-t border-[#DEDCD2] dark:border-slate-800 flex items-center justify-between gap-2">
+                          <div className="min-w-0 text-[11px] text-[#7C807B] dark:text-slate-400">
+                            {visa && <span className="inline-flex items-center gap-1.5"><Stamp className="w-3.5 h-3.5" />{visa.status === 'home' ? getTranslation('visaChipHome') : visa.status === 'required' ? getTranslation('visaChipRequired') : visa.status === 'free' ? getTranslation('visaChipFree') : visa.verdict}</span>}
+                          </div>
+                          <ArrowRight className="w-4 h-4 shrink-0 text-[#355E64] group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
                   );
                 })()}
 
