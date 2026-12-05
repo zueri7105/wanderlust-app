@@ -855,3 +855,32 @@ html:not(.dark) .wl-atlas-guide-surface .wl-atlas-inner-surface { background:#F0
 .wl-reference-add-day, .dark .wl-reference-add-day {background:#355E64 !important;color:#FFFFFF !important;}
 .wl-reference-dayrows [data-drag-handle] {touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;}
 .wl-reference-dayrows [data-day-drop].wl-drop-target {outline:2px solid #355E64;outline-offset:2px;background:#E3EBE5 !important;}
+
+/* Pre-Flutter editorial restoration: homepage, dayparts and transport. */
+.wl-editorial-subtitle { font-family: "Cormorant Garamond", Georgia, serif !important; font-size: clamp(24px,3vw,32px) !important; font-style: italic; color:#53635E !important; }
+.wl-create-card { border-radius: 30px !important; box-shadow:0 3px 15px rgba(40,65,57,.09) !important; }
+.wl-create-card-heading { background:linear-gradient(115deg,#F0F5F2 0%,#F9FAF8 80%) !important; padding-top:24px !important; padding-bottom:24px !important; }
+.wl-daypart-heading { margin-top: 12px; border-radius: 9px; }
+.wl-daypart-heading svg { width:18px !important; height:18px !important; }
+.wl-transport-leg { width:100%; text-align:center; }
+.wl-transport-leg > div:first-child { width:100%; justify-content:center !important; }
+.wl-transport-leg button { max-width: min(92%, 540px); white-space:normal; text-align:center; }
+@media (max-width:640px) { .wl-create-card { border-radius:26px !important; } .wl-transport-leg button { font-size:10px !important; } }
+
+/* Final pre-Flutter screenshot alignment: editorial travel identity. */
+html:not(.dark) .wl-global-shell {position:relative;isolation:isolate;background:#f8f7f2 !important;}
+html:not(.dark) .wl-global-shell::before {content:"";pointer-events:none;position:absolute;z-index:-1;top:0;right:0;width:min(76vw,850px);height:520px;background:radial-gradient(ellipse at 80% 45%,rgba(203,227,238,.30),transparent 68%);}
+html:not(.dark) .wl-global-shell::after {content:"";pointer-events:none;position:absolute;z-index:-1;top:30px;right:0;width:min(64vw,700px);height:330px;opacity:.55;background:linear-gradient(165deg,rgba(209,233,243,.58),rgba(223,239,244,.15));clip-path:polygon(0 100%,17% 72%,30% 84%,48% 28%,60% 51%,76% 15%,100% 74%,100% 100%);}
+.wl-editorial-subtitle {font-size:clamp(24px,3vw,31px) !important;color:#5a625c !important;}
+.wl-create-card {background:#fff !important;border:1px solid #e5e7e3 !important;border-radius:30px !important;box-shadow:0 2px 7px rgba(41,61,55,.12) !important;}
+.wl-create-card-heading {background:linear-gradient(115deg,#f0f5f2,#fff 85%) !important;border-bottom:1px solid #edf0ed !important;}
+.wl-create-icon {width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:20px;background:#315e62;color:white;box-shadow:0 5px 12px rgba(49,94,98,.17);}
+.wl-create-card input {background:#fff !important;}
+.wl-daypart-heading {margin-top:16px !important;margin-bottom:6px !important;}
+.wl-daypart-heading svg {width:18px !important;height:18px !important;}
+.wl-transport-leg {display:flex;flex-direction:column;align-items:center;width:100%;margin:4px auto 8px !important;}
+.wl-transport-leg > div:first-child {display:flex;justify-content:center;align-items:center;width:100%;}
+.wl-transport-leg > div:first-child > span {min-width:14px;}
+.wl-transport-leg > span {width:100%;}
+.wl-transport-leg button {flex-shrink:0;text-align:center;}
+@media(max-width:640px){html:not(.dark) .wl-global-shell::after {width:95vw;height:230px;top:20px;opacity:.4;}.wl-create-icon {width:54px;height:54px;border-radius:18px;}.wl-create-card-heading {padding:22px 20px !important;}}

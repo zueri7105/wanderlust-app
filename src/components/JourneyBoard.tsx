@@ -31,7 +31,7 @@ import {
   Pencil,
   Sunrise,
   Sun,
-  Sunset
+  MoonStar
 } from 'lucide-react';
 
 /* Slot section headers for the day view — each part of the day gets its own
@@ -39,7 +39,7 @@ import {
 const SLOT_HEADER_ICONS: Record<string, typeof Sunrise> = {
   morningActivity: Sunrise,
   afternoonActivity: Sun,
-  eveningActivity: Sunset
+  eveningActivity: MoonStar
 };
 import { TravelItinerary, ItineraryDay } from '../types/travel';
 import { TripRouteMap } from './TripRouteMap';
@@ -1662,7 +1662,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
                               {slotHeader && (
-                                <div className="flex items-center gap-2 pt-1">
+                                <div className="wl-daypart-heading flex items-center gap-2 pt-2 pb-1">
                                   <SlotIcon className="w-3.5 h-3.5 shrink-0" style={{ color: dayColor }} />
                                   <span className="text-[10px] font-black uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">
                                     {getTranslation(stop.slotLabelKey)}
@@ -1671,7 +1671,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                 </div>
                               )}
                               {idx > 0 && (
-                                <div className="py-1 space-y-1">
+                                <div className="wl-transport-leg py-2 space-y-1">
                                   <div className="flex items-center justify-center gap-2">
                                     <span className="h-px flex-1 bg-[#D8DED8]" />
                                     {leg && LegIcon && (
@@ -1680,11 +1680,11 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                         onClick={() =>
                                           setOpenLegPicker((cur) => (cur === legPickerKey ? null : legPickerKey))
                                         }
-                                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-stone-500 dark:text-stone-400 bg-stone-100/80 dark:bg-stone-800/60 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-700 dark:hover:text-violet-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#355E64] dark:text-stone-200 bg-[#EFF4F0] dark:bg-stone-800/60 hover:bg-[#DFEBE5] px-3 py-1 rounded-full transition-colors cursor-pointer"
                                         title={getTranslation('travelModeTitle')}
                                       >
                                         <LegIcon className="w-3 h-3" />
-                                        <span className="font-bold text-violet-600 dark:text-violet-300">
+                                        <span className="font-bold text-[#355E64] dark:text-[#B7D4C8]">
                                           {legOperatorFor(leg.mode, itinerary.country, leg.from, leg.to) ??
                                             getTranslation(LEG_MODE_CHOICES.find((c) => c.mode === leg.mode)?.labelKey || '')}
                                         </span>
@@ -1698,7 +1698,7 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                   {/* Inline transport picker — tap the leg chip, pick a mode,
                                       compare the minutes, choose what suits best */}
                                   {leg && openLegPicker === legPickerKey && (
-                                    <div className="flex flex-wrap gap-1 ml-7">
+                                    <div className="flex flex-wrap justify-center gap-1">
                                       {LEG_MODE_CHOICES.map(({ mode, labelKey }) => {
                                         const MIcon = modeIcon(mode);
                                         const active = leg.mode === mode;

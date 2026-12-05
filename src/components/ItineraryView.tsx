@@ -58,6 +58,7 @@ import { PlaceTypeahead } from './PlaceTypeahead';
 import { JourneyBoard } from './JourneyBoard';
 import { findPlaceGeo, estimateLeg, optimizeStopOrder, suggestPlacesFor, type TravelMode } from '../utils/placeGeo';
 import { getTripCover } from '../utils/tripCovers';
+import { activityImageUrl } from '../utils/activityImages';
 
 interface ItineraryViewProps {
   itineraries: TravelItinerary[];
@@ -728,25 +729,26 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           <h1 className="wl-holiday-heading wl-typo-greeting text-[clamp(2.2rem,4.3vw,4rem)] font-semibold tracking-[-0.025em] text-stone-950 dark:text-stone-50 leading-[1.12] ">
             {greetingText}
           </h1>
-          {nextTripLine && (
-            <p className="mt-2 text-base sm:text-lg text-stone-600 dark:text-stone-300 max-w-xl">
-              {nextTripLine}
-            </p>
-          )}
+          <p className="wl-editorial-subtitle mt-2 text-base sm:text-lg text-stone-600 dark:text-stone-300 max-w-xl">Write your next chapter.</p>
         </div>
 
         {/* One-box trip creation: search where, name it, pick dates + duration */}
         <div
           ref={createBoxRef}
-          className="mt-6 max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
+          className="wl-create-card mt-6 max-w-2xl overflow-hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm"
         >
-          <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-stone-100 dark:border-stone-800">
-            <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
-              {getTranslation('planNewItinerary')}
-            </h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              {getTranslation('createBoxHint')}
-            </p>
+          <div className="wl-create-card-heading px-5 sm:px-6 pt-5 pb-4 border-b border-stone-100 dark:border-stone-800">
+            <div className="wl-create-heading-inner flex items-center gap-4">
+              <div className="wl-create-icon" aria-hidden="true"><MapPin size={24} strokeWidth={2} /></div>
+              <div>
+                <h2 className="wl-typo-section-title font-display text-lg sm:text-xl font-bold tracking-tight text-stone-950 dark:text-stone-50">
+                  {getTranslation('planNewItinerary')}
+                </h2>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  {getTranslation('createBoxHint')}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="p-5 sm:p-6 space-y-4">
@@ -992,13 +994,12 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                               <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
                             </div>
                           </div>
-                          {cover ? (
-                            <img src={cover} alt={`${country} trip cover`} className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl object-cover border border-[#DEDCD2]" />
-                          ) : (
-                            <div aria-hidden className="w-[72px] h-[72px] sm:w-24 sm:h-24 shrink-0 rounded-xl bg-[#E3EBE5] dark:bg-slate-800 text-[#355E64] dark:text-slate-300 flex items-center justify-center font-display text-2xl font-bold">
-                              {(itinerary.destination || country).trim().charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <img
+                            src={cover || activityImageUrl(itinerary.destination || country, country, 'card')}
+                            alt={`${itinerary.destination || country} destination artwork`}
+                            loading="lazy"
+                            className="w-[88px] h-[88px] sm:w-28 sm:h-28 shrink-0 rounded-2xl object-cover border border-[#DEDCD2]"
+                          />
                         </div>
                         <div className="pt-2 border-t border-[#DEDCD2] dark:border-slate-800 flex items-center justify-between gap-2">
                           <div className="min-w-0 text-[11px] text-[#7C807B] dark:text-slate-400">
