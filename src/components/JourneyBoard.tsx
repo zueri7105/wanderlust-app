@@ -1662,12 +1662,12 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                           return (
                             <React.Fragment key={`${idx}_${stop.label}`}>
                               {slotHeader && (
-                                <div className="wl-daypart-heading flex items-center gap-2 pt-2 pb-1">
-                                  <SlotIcon className="w-3.5 h-3.5 shrink-0" style={{ color: dayColor }} />
-                                  <span className="text-[10px] font-black uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">
+                                <div className="wl-daypart-heading flex items-center gap-2 pt-3 pb-2">
+                                  <SlotIcon className="w-4.5 h-4.5 shrink-0" style={{ color: '#A07854' }} />
+                                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#A07854] dark:text-[#D0B18E]">
                                     {getTranslation(stop.slotLabelKey)}
                                   </span>
-                                  <span className="flex-1 h-px bg-gradient-to-r from-stone-200 dark:from-stone-700 to-transparent" />
+                                  <span className="flex-1 h-px bg-[#DEDCD2] dark:bg-stone-700" />
                                 </div>
                               )}
                               {idx > 0 && (
@@ -1694,7 +1694,6 @@ export const JourneyBoard: React.FC<JourneyBoardProps> = ({
                                       </button>
                                     )}
                                   </div>
-                                  <span className="block h-px bg-[#D8DED8]" />
                                   {/* Inline transport picker — tap the leg chip, pick a mode,
                                       compare the minutes, choose what suits best */}
                                   {leg && openLegPicker === legPickerKey && (

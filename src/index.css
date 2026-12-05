@@ -884,3 +884,16 @@ html:not(.dark) .wl-global-shell::after {content:"";pointer-events:none;position
 .wl-transport-leg > span {width:100%;}
 .wl-transport-leg button {flex-shrink:0;text-align:center;}
 @media(max-width:640px){html:not(.dark) .wl-global-shell::after {width:95vw;height:230px;top:20px;opacity:.4;}.wl-create-icon {width:54px;height:54px;border-radius:18px;}.wl-create-card-heading {padding:22px 20px !important;}}
+
+/* Pre-Flutter trip cards: a cover is optional, never a letter or stock placeholder. */
+.wl-trip-card { border:1px solid #dddcd5 !important; border-radius:22px !important; background:#fffdfa !important; box-shadow:0 1px 4px rgba(35,56,53,.045) !important; }
+.wl-trip-card:hover {box-shadow:0 7px 18px rgba(35,56,53,.10) !important;}
+.wl-trip-card > [role="button"] > div {background:#fffdfa !important;}
+.wl-trip-card img {aspect-ratio:1;object-fit:cover;}
+.wl-daypart-heading {margin-top:20px !important; margin-bottom:10px !important;}
+.wl-daypart-heading span:first-of-type {letter-spacing:.10em !important;}
+.wl-transport-leg {margin:10px 0 12px !important; width:100% !important;}
+.wl-transport-leg > div:first-child {display:flex !important;align-items:center !important;justify-content:center !important;gap:12px !important;}
+.wl-transport-leg > div:first-child > span {height:1px !important;flex:1 1 0 !important;background:#d9ded9 !important;}
+.wl-transport-leg button {background:transparent !important; border-radius:8px !important; padding:4px 7px !important; box-shadow:none !important; font-size:12px !important;}
+@media(max-width:640px){.wl-trip-card{border-radius:19px !important}.wl-transport-leg button{font-size:11px !important}.wl-daypart-heading{margin-top:14px !important}}

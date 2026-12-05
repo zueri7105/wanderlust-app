@@ -21,6 +21,7 @@ export const setTripCover = (itineraryId: string, url: string | null) => {
     if (url) all[itineraryId] = url;
     else delete all[itineraryId];
     localStorage.setItem(KEY, JSON.stringify(all));
+    window.dispatchEvent(new CustomEvent('wanderlust:trip-cover-changed', { detail: { itineraryId } }));
   } catch {
     /* storage full / unavailable — cover just won't persist */
   }

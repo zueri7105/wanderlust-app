@@ -58,7 +58,6 @@ import { PlaceTypeahead } from './PlaceTypeahead';
 import { JourneyBoard } from './JourneyBoard';
 import { findPlaceGeo, estimateLeg, optimizeStopOrder, suggestPlacesFor, type TravelMode } from '../utils/placeGeo';
 import { getTripCover } from '../utils/tripCovers';
-import { activityImageUrl } from '../utils/activityImages';
 
 interface ItineraryViewProps {
   itineraries: TravelItinerary[];
@@ -930,7 +929,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               ) : (
               <SwipeableTripCard onDelete={() => onDeleteItinerary?.(itinerary.id)}>
               <div
-                className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md overflow-hidden transition-all"
+                className="wl-trip-card relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md overflow-hidden transition-all"
               >
                 {/* Departure-day celebration: one-off plane flyover + fireworks */}
                 {celebrating[itinerary.id] && (
@@ -994,12 +993,14 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
                               <span>{tv('placesCount', { n: placesCount })} · {tv('stayNights', { d: dur.days, n: dur.nights })}</span>
                             </div>
                           </div>
-                          <img
-                            src={cover || activityImageUrl(itinerary.destination || country, country, 'card')}
-                            alt={`${itinerary.destination || country} destination artwork`}
-                            loading="lazy"
-                            className="w-[88px] h-[88px] sm:w-28 sm:h-28 shrink-0 rounded-2xl object-cover border border-[#DEDCD2]"
-                          />
+                          {cover && (
+                            <img
+                              src={cover}
+                              alt={`Cover photo for ${cardName}`}
+                              loading="lazy"
+                              className="w-[88px] h-[88px] sm:w-28 sm:h-28 shrink-0 rounded-2xl object-cover border border-[#DEDCD2]"
+                            />
+                          )}
                         </div>
                         <div className="pt-2 border-t border-[#DEDCD2] dark:border-slate-800 flex items-center justify-between gap-2">
                           <div className="min-w-0 text-[11px] text-[#7C807B] dark:text-slate-400">
